@@ -1,4 +1,4 @@
-<div class="rapira-profile-page">
+<div class="rapira-profile-page rh-profile-dashboard">
   <div class="container">
     
     <!-- Profile Completion Banner (Shown if age or heardFrom is missing) -->
@@ -136,14 +136,6 @@
               <span>My Refund Requests</span>
             </a>
 
-            <% if (canBecomeArtist) { %>
-              <a href="/artist-applications/select-level" class="rh-profile-nav-pill">
-                <i class="bi bi-music-note-beamed"></i>
-                <span>Become an Artist</span>
-                <i class="bi bi-box-arrow-up-right ms-auto small text-muted"></i>
-              </a>
-            <% } %>
-
             <a href="/users/job-portal" class="rh-profile-nav-pill">
               <i class="bi bi-briefcase-fill"></i>
               <span>Job Portal</span>
@@ -176,49 +168,75 @@
             </a>
           </div>
 
-          <!-- Mobile Action Navigation Grid (d-lg-none) -->
-          <div class="rh-profile-mobile-nav-grid d-lg-none">
-            <a href="/users/edit-profile" class="rh-profile-mobile-nav-item">
-              <i class="bi bi-pencil-square"></i>
-              <span class="rh-profile-mobile-nav-label">Edit Profile</span>
+          <!-- Mobile Navigation Wrap (d-lg-none): Full parity with desktop -->
+          <div class="rh-profile-mobile-nav-wrap d-lg-none">
+            <!-- Active My Profile Indicator -->
+            <a href="/users/profile" class="rh-profile-mobile-active-pill active">
+              <i class="bi bi-house-door-fill"></i>
+              <span>My Profile</span>
             </a>
 
-            <a href="/users/change-password" class="rh-profile-mobile-nav-item">
-              <i class="bi bi-lock-fill"></i>
-              <span class="rh-profile-mobile-nav-label">Change Password</span>
-            </a>
-
-            <a href="/users/venue-requests" class="rh-profile-mobile-nav-item">
-              <i class="bi bi-building"></i>
-              <span class="rh-profile-mobile-nav-label">My Venue Requests</span>
-            </a>
-
-            <a href="/users/venues" class="rh-profile-mobile-nav-item">
-              <i class="bi bi-buildings-fill"></i>
-              <span class="rh-profile-mobile-nav-label">My Venues</span>
-            </a>
-
-            <a href="/refund-requests/my-requests" class="rh-profile-mobile-nav-item">
-              <i class="bi bi-arrow-counterclockwise"></i>
-              <span class="rh-profile-mobile-nav-label">My Refund Requests</span>
-            </a>
-
-            <% if (canBecomeArtist) { %>
-              <a href="/artist-applications/select-level" class="rh-profile-mobile-nav-item">
-                <i class="bi bi-music-note-beamed"></i>
-                <span class="rh-profile-mobile-nav-label">Become an Artist</span>
+            <!-- Mobile Action Grid (2-col on <360px, 3-col on >=360px) -->
+            <div class="rh-profile-mobile-nav-grid">
+              <a href="/users/edit-profile" class="rh-profile-mobile-nav-item">
+                <i class="bi bi-pencil-square"></i>
+                <span class="rh-profile-mobile-nav-label">Edit Profile</span>
               </a>
-            <% } else if (pendingApplication) { %>
-              <a href="/artist-applications/status" class="rh-profile-mobile-nav-item">
-                <i class="bi bi-hourglass-split"></i>
-                <span class="rh-profile-mobile-nav-label">Artist Status</span>
+
+              <a href="/users/change-password" class="rh-profile-mobile-nav-item">
+                <i class="bi bi-lock-fill"></i>
+                <span class="rh-profile-mobile-nav-label">Change Password</span>
               </a>
-            <% } else { %>
+
+              <a href="/users/venue-requests" class="rh-profile-mobile-nav-item">
+                <i class="bi bi-building"></i>
+                <span class="rh-profile-mobile-nav-label">My Venue Requests</span>
+              </a>
+
+              <a href="/users/venues" class="rh-profile-mobile-nav-item">
+                <i class="bi bi-buildings-fill"></i>
+                <span class="rh-profile-mobile-nav-label">My Venues</span>
+              </a>
+
+              <a href="/refund-requests/my-requests" class="rh-profile-mobile-nav-item">
+                <i class="bi bi-arrow-counterclockwise"></i>
+                <span class="rh-profile-mobile-nav-label">My Refund Requests</span>
+              </a>
+
               <a href="/users/job-portal" class="rh-profile-mobile-nav-item">
                 <i class="bi bi-briefcase-fill"></i>
                 <span class="rh-profile-mobile-nav-label">Job Portal</span>
               </a>
-            <% } %>
+
+              <% if (pendingApplication) { %>
+                <a href="/artist-applications/status" class="rh-profile-mobile-nav-item">
+                  <i class="bi bi-hourglass-split"></i>
+                  <span class="rh-profile-mobile-nav-label">Artist Status</span>
+                </a>
+              <% } %>
+
+              <% if (typeof userRoles !== 'undefined' && Array.isArray(userRoles) && userRoles.some(role => role && role.toLowerCase() === 'producer')) { %>
+                <a href="/producer-dashboard" class="rh-profile-mobile-nav-item">
+                  <i class="bi bi-mic-fill"></i>
+                  <span class="rh-profile-mobile-nav-label">Producer Hub</span>
+                </a>
+              <% } %>
+
+              <% if (typeof userRoles !== 'undefined' && Array.isArray(userRoles) && userRoles.some(role => role && role.toLowerCase() === 'distributor')) { %>
+                <a href="/distributor-dashboard" class="rh-profile-mobile-nav-item">
+                  <i class="bi bi-broadcast"></i>
+                  <span class="rh-profile-mobile-nav-label">Distributor Hub</span>
+                </a>
+              <% } %>
+            </div>
+
+            <!-- Visually Separate Destructive Action -->
+            <div class="rh-profile-mobile-danger-wrap">
+              <a href="/users/confirm-delete-account" class="rh-profile-mobile-danger-btn">
+                <i class="bi bi-trash-fill"></i>
+                <span>Delete Account</span>
+              </a>
+            </div>
           </div>
 
           <!-- About User Box (Optional) -->
@@ -289,8 +307,8 @@
           <div class="rh-profile-card-body p-0">
             <% if (typeof tickets !== 'undefined' && tickets.length > 0) { %>
               
-              <!-- Desktop Tickets Table (d-none d-md-block) -->
-              <div class="rh-profile-table-wrap d-none d-md-block">
+              <!-- Desktop Tickets Table (d-none d-lg-block) -->
+              <div class="rh-profile-table-wrap d-none d-lg-block">
                 <table class="rh-profile-table">
                   <thead>
                     <tr>
@@ -341,8 +359,8 @@
                 </table>
               </div>
 
-              <!-- Mobile Ticket Cards (d-md-none) -->
-              <div class="rh-profile-ticket-cards-mobile d-md-none p-3">
+              <!-- Mobile & Tablet Ticket Cards (d-lg-none) -->
+              <div class="rh-profile-ticket-cards-mobile d-lg-none p-3">
                 <% tickets.forEach(ticket => { %>
                   <div class="rh-profile-ticket-card-mobile">
                     <div class="rh-profile-tc-top">
@@ -367,14 +385,15 @@
                         <i class="bi bi-geo-alt-fill"></i>
                         <span><%= ticket.concert && ticket.concert.venue ? (ticket.concert.venue.name || ticket.concert.venue) : 'N/A' %></span>
                       </div>
+                      <div class="rh-profile-tc-meta-row">
+                        <i class="bi bi-ticket-detailed"></i>
+                        <span><%= ticket.quantity %> Ticket<%= ticket.quantity > 1 ? 's' : '' %></span>
+                      </div>
                     </div>
 
                     <div class="rh-profile-tc-bottom">
-                      <div class="small text-muted fw-semibold">
-                        <i class="bi bi-ticket-detailed me-1"></i> <%= ticket.quantity %> Ticket<%= ticket.quantity > 1 ? 's' : '' %>
-                      </div>
-                      <a href="/tickets/<%= ticket._id %>" class="rh-btn-outline-view">
-                        <i class="bi bi-ticket-perforated"></i> View
+                      <a href="/tickets/<%= ticket._id %>" class="rh-btn-outline-view rh-profile-tc-view-btn">
+                        <i class="bi bi-ticket-perforated"></i> View Ticket
                       </a>
                     </div>
                   </div>
@@ -412,8 +431,8 @@
 
           <div class="rh-profile-card-body">
             <% if (typeof hasActiveSubscription !== 'undefined' && hasActiveSubscription && activeSubscription) { %>
-              <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
-                <div class="d-flex align-items-center gap-2">
+              <div class="rh-profile-sub-header d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
                   <span class="rh-badge-completed">
                     <i class="bi bi-check-circle-fill"></i> Active
                   </span>
@@ -422,31 +441,27 @@
                 <%
                   const daysRemaining = Math.ceil((new Date(activeSubscription.expiryDate) - new Date()) / (1000 * 60 * 60 * 24));
                 %>
-                <span class="badge bg-light text-dark border">
-                  <%= daysRemaining > 0 ? (daysRemaining + ' days left') : 'Expires today' %>
+                <span class="rh-profile-sub-days-pill">
+                  <i class="bi bi-clock me-1"></i><%= daysRemaining > 0 ? (daysRemaining + ' days left') : 'Expires today' %>
                 </span>
               </div>
 
-              <div class="row g-3 mb-3">
-                <div class="col-sm-6">
-                  <div class="p-3 bg-light rounded-3 border">
-                    <small class="text-muted d-block mb-1">Expires On</small>
-                    <div class="fw-semibold text-dark"><%= toISTDateString(activeSubscription.expiryDate) %></div>
-                  </div>
+              <div class="rh-profile-sub-info-grid mb-3">
+                <div class="rh-profile-sub-info-box">
+                  <small class="rh-profile-sub-info-label d-block mb-1">Expires On</small>
+                  <div class="fw-semibold text-dark"><%= toISTDateString(activeSubscription.expiryDate) %></div>
                 </div>
-                <div class="col-sm-6">
-                  <div class="p-3 bg-light rounded-3 border">
-                    <small class="text-muted d-block mb-1">Benefits</small>
-                    <div class="fw-semibold text-success">
-                      <i class="bi bi-tag-fill me-1"></i>
-                      <%= activeSubscription.plan && activeSubscription.plan.discountPercentage ? (activeSubscription.plan.discountPercentage + '% discount on tickets') : 'Exclusive Member Discounts' %>
-                    </div>
+                <div class="rh-profile-sub-info-box">
+                  <small class="rh-profile-sub-info-label d-block mb-1">Benefits</small>
+                  <div class="fw-semibold rh-profile-sub-benefit-text">
+                    <i class="bi bi-tag-fill me-1"></i>
+                    <span><%= activeSubscription.plan && activeSubscription.plan.discountPercentage ? (activeSubscription.plan.discountPercentage + '% discount on tickets') : 'Exclusive Member Discounts' %></span>
                   </div>
                 </div>
               </div>
 
-              <div class="d-flex justify-content-end">
-                <a href="/subscriptions/my-subscriptions" class="rh-btn-secondary">
+              <div class="rh-profile-sub-cta-wrap">
+                <a href="/subscriptions/my-subscriptions" class="rh-btn-secondary rh-profile-sub-cta-btn">
                   <i class="bi bi-star me-1"></i> View Subscription Details
                 </a>
               </div>
@@ -533,3 +548,212 @@
     </div>
   </div>
 </div>
+
+<style>
+  .rh-profile-dashboard {
+    overflow-x: hidden;
+  }
+
+  .rh-profile-dashboard .rh-profile-main-col,
+  .rh-profile-dashboard .rh-profile-card,
+  .rh-profile-dashboard .rh-profile-card-body {
+    min-width: 0;
+  }
+
+  /* Scoped Mobile Navigation Parity */
+  .rh-profile-dashboard .rh-profile-mobile-nav-wrap {
+    margin-top: 14px;
+    text-align: left;
+  }
+
+  .rh-profile-dashboard .rh-profile-mobile-active-pill.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    background: #9F190E;
+    color: #FFFFFF;
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(159, 25, 14, 0.22);
+  }
+
+  .rh-profile-dashboard .rh-profile-mobile-nav-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .rh-profile-dashboard .rh-profile-mobile-nav-item {
+    min-width: 0;
+    min-height: 68px;
+    padding: 10px 6px;
+    word-break: break-word;
+  }
+
+  .rh-profile-dashboard .rh-profile-card-header {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+
+  .rh-profile-dashboard .rh-profile-card-link {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  @media (min-width: 768px) and (max-width: 991.98px) {
+    .rh-profile-dashboard .rh-profile-ticket-cards-mobile {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .rh-profile-dashboard .rh-profile-ticket-card-mobile {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      margin-bottom: 0 !important;
+    }
+  }
+
+  .rh-profile-dashboard .rh-profile-mobile-danger-wrap {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed #EAC8B7;
+  }
+
+  .rh-profile-dashboard .rh-profile-mobile-danger-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid #F7B5B5;
+    background: #FFF6F6;
+    color: #B91C1C;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.16s ease, border-color 0.16s ease;
+  }
+
+  .rh-profile-dashboard .rh-profile-mobile-danger-btn:hover,
+  .rh-profile-dashboard .rh-profile-mobile-danger-btn:focus-visible {
+    background: #FEEBEB;
+    border-color: #DC2626;
+    color: #991B1B;
+  }
+
+  /* Scoped Mobile Ticket Card Layout (prevents corner chat-widget overlap) */
+  .rh-profile-dashboard .rh-profile-tc-bottom {
+    display: block;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #F3DFD3;
+  }
+
+  .rh-profile-dashboard .rh-profile-tc-view-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 14px;
+    text-align: center;
+  }
+
+  /* Scoped Subscription Status Grid */
+  .rh-profile-dashboard .rh-profile-sub-days-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #FAF2EC;
+    border: 1px solid #EAC8B7;
+    color: #4A372D;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .rh-profile-dashboard .rh-profile-sub-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+  }
+
+  .rh-profile-dashboard .rh-profile-sub-info-box {
+    min-width: 0;
+    padding: 14px 16px;
+    background: #FAF2EC;
+    border: 1px solid #EAC8B7;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .rh-profile-dashboard .rh-profile-sub-info-label {
+    color: #78675E;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .rh-profile-dashboard .rh-profile-sub-benefit-text {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    color: #166534;
+    line-height: 1.4;
+  }
+
+  .rh-profile-dashboard .rh-profile-sub-benefit-text i {
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .rh-profile-dashboard .rh-profile-sub-cta-wrap {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  @media (max-width: 767.98px) {
+    .rh-profile-dashboard {
+      padding-bottom: 6rem;
+    }
+
+    .rh-profile-dashboard .rh-profile-sub-info-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .rh-profile-dashboard .rh-profile-sub-cta-wrap {
+      display: block;
+    }
+
+    .rh-profile-dashboard .rh-profile-sub-cta-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 44px;
+    }
+  }
+
+  @media (max-width: 359.98px) {
+    .rh-profile-dashboard .rh-profile-mobile-nav-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

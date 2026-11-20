@@ -1,187 +1,602 @@
-<div class="container py-5">
-  <div class="row mb-4 animate__animated animate__fadeIn">
-    <div class="col-12 text-center">
-      <h1 class="display-4 fw-bold text-gradient">Career & Opportunities Hub</h1>
-      <p class="text-secondary fs-5">Empower your dreams by applying for various roles and registrations.</p>
-      <hr class="w-25 mx-auto border-3 border-primary opacity-50">
+<div class="rh-job-portal-page">
+  <div class="container rh-job-portal-container">
+    <!-- Top Back to Profile Button -->
+    <div class="rh-job-top-nav">
+      <a href="/users/profile" class="rh-job-back-btn">
+        <i class="bi bi-arrow-left"></i>
+        <span>Back to Profile</span>
+      </a>
     </div>
-  </div>
 
-  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-    <!-- Artist Section -->
-    <div class="col animate__animated animate__fadeInUp" style="animation-delay: 0.1s;">
-      <div class="card h-100 border-0 shadow-lg job-card">
-        <div class="card-body p-4 text-center">
-          <div class="icon-box-purple mb-4 mx-auto">
-            <i class="bi bi-music-note-beamed fs-1"></i>
+    <!-- Page Header -->
+    <header class="rh-job-header">
+      <h1 class="rh-job-title">Career &amp; Opportunities Hub</h1>
+      <p class="rh-job-subtitle">
+        Join RAPIRA and turn your passion into a profession. Explore opportunities across music, production and distribution.
+        <span class="visually-hidden">Empower your dreams by applying for various roles and registrations.</span>
+      </p>
+    </header>
+
+    <!-- Opportunity Cards Grid -->
+    <div class="rh-job-grid">
+      <!-- 1. Artist Card -->
+      <div class="rh-job-card">
+        <div class="rh-job-card-main">
+          <div class="rh-job-icon-wrap" aria-hidden="true">
+            <i class="bi bi-music-note-beamed"></i>
           </div>
-          <h3 class="card-title fw-bold" style="color: white !important;">Artist</h3>
-          <p class="card-text text-secondary mb-4" style="color: white !important;">
-            Showcase your talent and reach thousands of fans on our platform!
-          </p>
-          
+          <div class="rh-job-card-content">
+            <h2 class="rh-job-card-title">Artist</h2>
+            <p class="rh-job-card-desc">
+              Showcase your talent and reach thousands of fans on our platform.
+            </p>
+          </div>
+        </div>
+        <div class="rh-job-card-action">
           <% if (isArtist) { %>
-            <div class="alert alert-success d-flex align-items-center justify-content-center py-2">
-              <i class="bi bi-check-circle-fill me-2"></i>
+            <div class="rh-job-status-badge rh-status-active">
+              <i class="bi bi-check-circle-fill"></i>
               <span>Already an Artist</span>
             </div>
           <% } else if (pendingArtistApplication) { %>
-            <a href="/artist-applications/status" class="btn btn-outline-info w-100 py-2">
-              <i class="bi bi-hourglass-split me-2"></i> Application Status
+            <a href="/artist-applications/status" class="rh-job-status-btn rh-status-pending">
+              <i class="bi bi-hourglass-split"></i>
+              <span>Application Status</span>
             </a>
           <% } else { %>
-            <a href="/artist-applications/select-level" class="btn btn-purple-force w-100 py-2" style="background-color: #6f42c1 !important; color: white !important; border-color: #6f42c1 !important;">
-              <i class="bi bi-person-plus me-2"></i> Apply Now
+            <a href="/artist-applications/select-level" class="rh-job-apply-btn">
+              <i class="bi bi-person-plus"></i>
+              <span>Apply Now</span>
             </a>
           <% } %>
         </div>
       </div>
-    </div>
 
-    <!-- Producer Section -->
-    <div class="col animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">
-      <div class="card h-100 border-0 shadow-lg job-card">
-        <div class="card-body p-4 text-center">
-          <div class="icon-box-dark mb-4 mx-auto">
-            <i class="bi bi-mic fs-1 text-white"></i>
+      <!-- 2. Producer Card -->
+      <div class="rh-job-card">
+        <div class="rh-job-card-main">
+          <div class="rh-job-icon-wrap" aria-hidden="true">
+            <i class="bi bi-mic"></i>
           </div>
-          <h3 class="card-title fw-bold" style="color: white !important;">Producer</h3>
-          <p class="card-text text-secondary mb-4" style="color: white !important;">
-            Create, produce, and collaborate. Join as a Producer to monetize your talent.
-          </p>
-
+          <div class="rh-job-card-content">
+            <h2 class="rh-job-card-title">Producer</h2>
+            <p class="rh-job-card-desc">
+              Create, produce, and collaborate. Join as a Producer to monetize your talent.
+            </p>
+          </div>
+        </div>
+        <div class="rh-job-card-action">
           <% if (hasProducerRole) { %>
-            <div class="alert alert-success d-flex align-items-center justify-content-center py-2">
-              <i class="bi bi-check-circle-fill me-2"></i>
+            <div class="rh-job-status-badge rh-status-active">
+              <i class="bi bi-check-circle-fill"></i>
               <span>Already a Producer</span>
             </div>
           <% } else if (pendingProducerApplication) { %>
-            <a href="/producer-applications/status" class="btn btn-outline-info w-100 py-2">
-              <i class="bi bi-hourglass-split me-2"></i> Application Status
+            <a href="/producer-applications/status" class="rh-job-status-btn rh-status-pending">
+              <i class="bi bi-hourglass-split"></i>
+              <span>Application Status</span>
             </a>
           <% } else { %>
-            <a href="/producer-applications/apply" class="btn btn-purple-force w-100 py-2" style="background-color: #6f42c1 !important; color: white !important; border-color: #6f42c1 !important;">
-              <i class="bi bi-plus-circle me-2"></i> Apply Now
+            <a href="/producer-applications/apply" class="rh-job-apply-btn">
+              <i class="bi bi-plus-circle"></i>
+              <span>Apply Now</span>
             </a>
           <% } %>
         </div>
       </div>
-    </div>
 
-    <!-- Music Distributor Section -->
-    <div class="col animate__animated animate__fadeInUp" style="animation-delay: 0.3s;">
-      <div class="card h-100 border-0 shadow-lg job-card">
-        <div class="card-body p-4 text-center">
-          <div class="icon-box-purple mb-4 mx-auto" style="background: #eef2ff; color: #4338ca;">
-            <i class="bi bi-broadcast fs-1"></i>
+      <!-- 3. Distributor Card -->
+      <div class="rh-job-card">
+        <div class="rh-job-card-main">
+          <div class="rh-job-icon-wrap" aria-hidden="true">
+            <i class="bi bi-broadcast"></i>
           </div>
-          <h3 class="card-title fw-bold" style="color: white !important;">Distributor</h3>
-          <p class="card-text text-secondary mb-4" style="color: white !important;">
-            Distribute music to Spotify, Apple Music, and more. Set your packages and manage artists.
-          </p>
-
+          <div class="rh-job-card-content">
+            <h2 class="rh-job-card-title">Distributor</h2>
+            <p class="rh-job-card-desc">
+              Distribute music to Spotify, Apple Music, and more. Set your packages and manage artists.
+            </p>
+          </div>
+        </div>
+        <div class="rh-job-card-action">
           <% if (hasDistributorRole) { %>
-            <div class="alert alert-success d-flex align-items-center justify-content-center py-2">
-              <i class="bi bi-check-circle-fill me-2"></i>
+            <div class="rh-job-status-badge rh-status-active">
+              <i class="bi bi-check-circle-fill"></i>
               <span>Already a Distributor</span>
             </div>
           <% } else if (pendingDistributorApplication) { %>
-            <a href="/distributor-applications/status" class="btn btn-outline-info w-100 py-2">
-              <i class="bi bi-hourglass-split me-2"></i> Application Status
+            <a href="/distributor-applications/status" class="rh-job-status-btn rh-status-pending">
+              <i class="bi bi-hourglass-split"></i>
+              <span>Application Status</span>
             </a>
           <% } else { %>
-            <a href="/distributor-applications/apply" class="btn btn-purple-force w-100 py-2" style="background-color: #6f42c1 !important; color: white !important; border-color: #6f42c1 !important;">
-              <i class="bi bi-plus-circle me-2"></i> Apply Now
+            <a href="/distributor-applications/apply" class="rh-job-apply-btn">
+              <i class="bi bi-plus-circle"></i>
+              <span>Apply Now</span>
             </a>
           <% } %>
         </div>
       </div>
     </div>
-  </div>
 
-  <div class="mt-5 text-center">
-    <a href="/users/profile" class="btn btn-link text-decoration-none">
-      <i class="bi bi-arrow-left me-1"></i> Back to Profile
-    </a>
+    <!-- Bottom Back to Profile Link -->
+    <div class="rh-job-bottom-nav">
+      <a href="/users/profile" class="rh-job-back-link">
+        <i class="bi bi-arrow-left"></i>
+        <span>Back to Profile</span>
+      </a>
+    </div>
   </div>
 </div>
 
 <style>
-  .text-gradient {
-    background: linear-gradient(135deg, #6f42c1 0%, #007bff 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+  /* ========================================================
+     RAPIRA Career & Opportunities Hub (Job Portal) Redesign
+     Scoped specifically to .rh-job-portal-page
+     ======================================================== */
+  .rh-job-portal-page {
+    background-color: #FCF0E4;
+    min-height: calc(100vh - 80px);
+    padding: 24px 0 95px 0;
+    color: #2B1810;
   }
 
-  .job-card {
-    transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
-    background: rgba(33, 37, 41, 0.85);
-    backdrop-filter: blur(15px);
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    color: white !important;
+  .rh-job-portal-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-left: 24px;
+    padding-right: 24px;
   }
 
-  .job-card h3, 
-  .job-card p {
-    color: white !important;
+  /* Top Navigation Button */
+  .rh-job-top-nav {
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: flex-start;
   }
 
-  .job-card .btn-primary,
-  .job-card .btn-dark,
-  .btn-purple-force {
-    background-color: #6f42c1 !important;
-    border-color: #6f42c1 !important;
-    color: white !important;
+  .rh-job-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 18px;
+    background: transparent;
+    color: #7A1A10;
+    border: 1.5px solid #8B2018;
+    border-radius: 50px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    line-height: 1.2;
   }
 
-  .job-card:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 1.5rem 4rem rgba(111, 66, 193, 0.2) !important;
+  .rh-job-back-btn:hover {
+    background: #F8DFD2;
+    color: #9F190E;
+    border-color: #9F190E;
+    transform: translateX(-2px);
   }
 
-  .icon-box-purple {
-    width: 80px;
-    height: 80px;
-    background: #f3effb;
-    color: #6f42c1;
+  .rh-job-back-btn i {
+    font-size: 0.95rem;
+    transition: transform 0.2s ease;
+  }
+
+  .rh-job-back-btn:hover i {
+    transform: translateX(-3px);
+  }
+
+  /* Header Section */
+  .rh-job-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .rh-job-title {
+    font-family: 'Titan One', 'Poppins', cursive, sans-serif;
+    font-size: clamp(2rem, 3.8vw, 2.85rem);
+    font-weight: 400;
+    color: #9F190E;
+    margin: 0 0 12px 0;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .rh-job-subtitle {
+    font-size: clamp(0.92rem, 1.4vw, 1.05rem);
+    color: #4A3E39;
+    max-width: 680px;
+    margin: 0 auto;
+    line-height: 1.5;
+    font-weight: 400;
+  }
+
+  /* Cards Grid */
+  .rh-job-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    align-items: stretch;
+  }
+
+  /* Job Card Base */
+  .rh-job-card {
+    background: #FFFDF8;
+    border: 1.5px solid #EAC8B7;
+    border-radius: 20px;
+    padding: 36px 26px 28px 26px;
+    box-shadow: 0 4px 18px rgba(159, 25, 14, 0.04);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    height: 100%;
+  }
+
+  .rh-job-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(159, 25, 14, 0.09);
+    border-color: #DFAFA0;
+  }
+
+  /* Card Main Inner Container */
+  .rh-job-card-main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    flex-grow: 1;
+  }
+
+  /* Icon Wrap */
+  .rh-job-icon-wrap {
+    width: 76px;
+    height: 76px;
+    min-width: 76px;
+    min-height: 76px;
+    border-radius: 50%;
+    background: #FCEEE5;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 20px;
+    margin-bottom: 22px;
+    color: #9F190E;
+    font-size: 2rem;
+    transition: transform 0.25s ease, background-color 0.25s ease;
   }
 
-  .icon-box-dark {
-    width: 80px;
-    height: 80px;
-    background: #212529;
-    color: #fff;
+  .rh-job-card:hover .rh-job-icon-wrap {
+    transform: scale(1.05);
+    background: #F8DFD2;
+  }
+
+  .rh-job-card-content {
+    flex-grow: 1;
     display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  .rh-job-card-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #9F190E;
+    margin: 0 0 12px 0;
+    line-height: 1.25;
+  }
+
+  .rh-job-card-desc {
+    font-size: 0.92rem;
+    color: #5A4A42;
+    line-height: 1.5;
+    margin: 0 0 24px 0;
+    max-width: 300px;
+  }
+
+  /* Card Action Container */
+  .rh-job-card-action {
+    width: 100%;
+    margin-top: auto;
+  }
+
+  /* Primary Apply Button */
+  .rh-job-apply-btn {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 20px;
+    gap: 8px;
+    width: 100%;
+    height: 46px;
+    min-height: 44px;
+    background: #9F190E;
+    color: #FFFFFF !important;
+    border: none;
+    border-radius: 50px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none !important;
+    box-shadow: 0 4px 12px rgba(159, 25, 14, 0.22);
+    transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    cursor: pointer;
   }
 
-  .icon-box-gray {
-    width: 80px;
-    height: 80px;
-    background: #f8f9fa;
-    color: #6c757d;
-    display: flex;
+  .rh-job-apply-btn:hover {
+    background: #83140B;
+    color: #FFFFFF !important;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(159, 25, 14, 0.32);
+  }
+
+  .rh-job-apply-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 2px 8px rgba(159, 25, 14, 0.2);
+  }
+
+  .rh-job-apply-btn i {
+    font-size: 1.05rem;
+  }
+
+  /* Status Pending Button */
+  .rh-job-status-btn.rh-status-pending {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 20px;
+    gap: 8px;
+    width: 100%;
+    height: 46px;
+    min-height: 44px;
+    background: #EEF6FC;
+    color: #1A6496 !important;
+    border: 1.5px solid #A2CBE6;
+    border-radius: 50px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: all 0.2s ease;
   }
 
-  .border-dashed {
-    border: 2px dashed #dee2e6 !important;
-    background: transparent !important;
+  .rh-job-status-btn.rh-status-pending:hover {
+    background: #DFEFF9;
+    color: #0E4871 !important;
+    border-color: #6DA9D1;
   }
 
-  .animate__fadeInUp {
-    animation-duration: 0.8s;
+  /* Status Active Badge */
+  .rh-job-status-badge.rh-status-active {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 46px;
+    min-height: 44px;
+    background: #EBF8F1;
+    color: #1B6E41;
+    border: 1.5px solid #A5DFBD;
+    border-radius: 50px;
+    font-size: 0.92rem;
+    font-weight: 600;
   }
 
-  .text-secondary {
-    color: #6c757d !important;
+  /* Bottom Back to Profile Link */
+  .rh-job-bottom-nav {
+    text-align: center;
+    margin-top: 36px;
+  }
+
+  .rh-job-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #7A1A10;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease, transform 0.2s ease;
+    padding: 6px 12px;
+  }
+
+  .rh-job-back-link:hover {
+    color: #9F190E;
+    text-decoration: underline;
+    transform: translateX(-2px);
+  }
+
+  /* ========================================================
+     Tablet Responsiveness (768px - 1199px)
+     ======================================================== */
+  @media (min-width: 768px) and (max-width: 1199.98px) {
+    .rh-job-portal-container {
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+
+    .rh-job-header {
+      margin-bottom: 32px;
+    }
+
+    .rh-job-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    /* 3rd Card balanced in center */
+    .rh-job-card:nth-child(3) {
+      grid-column: 1 / -1;
+      max-width: 540px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .rh-job-card {
+      padding: 30px 22px 24px 22px;
+    }
+  }
+
+  /* Tablet landscape (992px - 1199px): 3 columns with compact padding */
+  @media (min-width: 992px) and (max-width: 1199.98px) {
+    .rh-job-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .rh-job-card:nth-child(3) {
+      grid-column: auto;
+      max-width: none;
+      margin: 0;
+    }
+  }
+
+  /* ========================================================
+     Mobile Layout (< 768px): Matches Reference Screenshot Exactly
+     ======================================================== */
+  @media (max-width: 767.98px) {
+    .rh-job-portal-page {
+      padding: 16px 0 95px 0;
+    }
+
+    .rh-job-portal-container {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+
+    /* Top Back Button on Mobile */
+    .rh-job-top-nav {
+      margin-bottom: 16px;
+    }
+
+    .rh-job-back-btn {
+      padding: 5px 14px;
+      font-size: 0.82rem;
+    }
+
+    /* Left-aligned Mobile Header */
+    .rh-job-header {
+      text-align: left;
+      margin-bottom: 22px;
+    }
+
+    .rh-job-title {
+      font-size: clamp(1.6rem, 7vw, 1.95rem);
+      line-height: 1.15;
+      margin-bottom: 8px;
+    }
+
+    .rh-job-subtitle {
+      text-align: left;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      color: #5A4A42;
+      max-width: 100%;
+    }
+
+    /* Vertical Stack of Cards */
+    .rh-job-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Mobile Card */
+    .rh-job-card {
+      padding: 16px;
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(159, 25, 14, 0.03);
+    }
+
+    .rh-job-card:hover {
+      transform: none;
+    }
+
+    /* Horizontal Card Main: Icon on left, Title & Desc on right */
+    .rh-job-card-main {
+      flex-direction: row;
+      align-items: flex-start;
+      text-align: left;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    /* Squircle Icon Box on Mobile */
+    .rh-job-icon-wrap {
+      width: 52px;
+      height: 52px;
+      min-width: 52px;
+      min-height: 52px;
+      border-radius: 14px;
+      margin: 0;
+      font-size: 1.45rem;
+    }
+
+    .rh-job-card-content {
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .rh-job-card-title {
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+      line-height: 1.2;
+    }
+
+    .rh-job-card-desc {
+      font-size: 0.78rem;
+      line-height: 1.35;
+      margin-bottom: 0;
+      max-width: 100%;
+    }
+
+    /* Full-width Touch Button on Mobile */
+    .rh-job-apply-btn,
+    .rh-job-status-btn.rh-status-pending,
+    .rh-job-status-badge.rh-status-active {
+      height: 42px;
+      min-height: 42px;
+      font-size: 0.88rem;
+      border-radius: 50px;
+    }
+
+    .rh-job-bottom-nav {
+      margin-top: 24px;
+    }
+  }
+
+  /* Ultra-small phones (< 360px) */
+  @media (max-width: 359.98px) {
+    .rh-job-portal-container {
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+
+    .rh-job-card {
+      padding: 14px;
+    }
+
+    .rh-job-icon-wrap {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      font-size: 1.25rem;
+    }
+
+    .rh-job-card-title {
+      font-size: 0.98rem;
+    }
+
+    .rh-job-card-desc {
+      font-size: 0.74rem;
+    }
+
+    .rh-job-apply-btn,
+    .rh-job-status-btn.rh-status-pending,
+    .rh-job-status-badge.rh-status-active {
+      height: 40px;
+      min-height: 40px;
+      font-size: 0.82rem;
+    }
   }
 </style>

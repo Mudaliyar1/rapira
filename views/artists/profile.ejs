@@ -28,11 +28,6 @@
               <i class="bi bi-link-45deg me-2"></i> Share Profile
             </a>
           </li>
-          <li>
-            <a class="dropdown-item rh-cream-dropdown-item" href="/contact?subject=Report+Artist+<%= encodeURIComponent(artist.stageName || (artist.user && artist.user.name) || '') %>">
-              <i class="bi bi-flag me-2"></i> Report Artist
-            </a>
-          </li>
         </ul>
       </div>
     </div>
@@ -54,8 +49,12 @@
 
     <div class="rh-ap-header-card mb-3 mb-md-4">
       <!-- Cover Banner -->
+      <% const hasCustomBanner = bannerImg && !bannerImg.includes('default-banner'); %>
       <div class="rh-ap-banner-wrap">
-        <img src="<%= bannerImg %>" alt="<%= artistName %> Cover" class="rh-ap-banner-img" onerror="this.onerror=null; this.src='/images/default-banner.jpg';">
+        <% if (hasCustomBanner) { %>
+          <img src="<%= bannerImg %>" alt="" class="rh-ap-banner-bg" aria-hidden="true" onerror="this.style.display='none';">
+          <img src="<%= bannerImg %>" alt="<%= artistName %> Cover" class="rh-ap-banner-img" onload="if (this.naturalWidth && this.naturalHeight && (this.naturalWidth / this.naturalHeight) >= 1.9) { this.closest('.rh-ap-banner-wrap').classList.add('is-wide-banner'); }" onerror="this.style.display='none'; if (this.previousElementSibling) this.previousElementSibling.style.display='none';">
+        <% } %>
         <div class="rh-ap-banner-overlay" aria-hidden="true"></div>
       </div>
 
@@ -101,7 +100,7 @@
                   <% } %>
                 </div>
 
-                <!-- Action Buttons: Follow, Message, Share -->
+                <!-- Action Buttons: Follow & Share -->
                 <div class="rh-ap-actions-row mt-2 mt-md-3">
                   <% if (currentUser && currentUser.id.toString() !== artist.user._id.toString()) { %>
                     <a href="/follows/confirm/<%= isFollowing ? 'unfollow' : 'follow' %>/<%= artist.user._id %>" 
@@ -114,10 +113,6 @@
                       <i class="bi bi-plus-lg me-1"></i> Follow
                     </a>
                   <% } %>
-
-                  <a href="/messages/conversation/<%= artist.user._id %>" class="rh-ap-btn-message">
-                    <i class="bi bi-envelope me-1"></i> Message
-                  </a>
 
                   <button type="button" class="rh-ap-btn-share" onclick="copyArtistProfileLink()" title="Share Profile" aria-label="Share Profile">
                     <i class="bi bi-share"></i>

@@ -337,14 +337,16 @@
             <div class="col-xl-3 col-lg-3 col-md-6 col-12 rh-artist-col" data-aos="fade-up" data-aos-delay="<%= index * 100 %>">
               <div class="rh-artist-card">
                 <div class="rh-artist-img-frame">
-                  <% if (artistImg) { %>
-                    <img src="<%= artistImg %>" class="rh-artist-img" alt="<%= artistName %>" onerror="this.onerror=null; this.src='/images/artists/vashu.jpg';">
-                  <% } else { %>
-                    <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center bg-light text-center p-3">
-                      <i class="bi bi-person-fill fs-1 text-muted"></i>
-                      <span class="small text-muted mt-2 fw-bold"><%= artistName %></span>
-                    </div>
-                  <% } %>
+                  <div class="rh-artist-avatar-circle">
+                    <% if (artistImg) { %>
+                      <img src="<%= artistImg %>" class="rh-artist-img" alt="<%= artistName %>" onerror="this.onerror=null; this.src='/images/artists/vashu.jpg';">
+                    <% } else { %>
+                      <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center bg-light text-center p-3">
+                        <i class="bi bi-person-fill fs-1 text-muted"></i>
+                        <span class="small text-muted mt-1 fw-bold"><%= artistName %></span>
+                      </div>
+                    <% } %>
+                  </div>
                   
                   <% if (artist.verified) { %>
                     <div class="rh-verified-pill" title="Verified Artist">
@@ -611,26 +613,28 @@
 
     <!-- Section 6: Featured Merchandise (Rendered if products are present) -->
     <% if (featuredProducts && featuredProducts.length > 0) { %>
-    <section class="py-4">
+    <section class="py-4 rh-featured-merch-section">
       <div class="rh-section-header" data-aos="fade-up">
         <h2 class="rh-section-title">Featured Merchandise</h2>
         <a href="/shop" class="rh-section-btn">Explore Shop &rarr;</a>
       </div>
 
-      <div class="row g-4">
+      <div class="row g-2 g-sm-3 g-md-4 rh-featured-merch-grid">
         <% featuredProducts.forEach((product, index) => { 
              const productImg = (product.images && product.images.length > 0 && product.images[0]) ? product.images[0] : '/images/default-thumbnail.jpg';
         %>
-          <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="<%= index * 100 %>">
+          <div class="col-6 col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="<%= index * 100 %>">
             <div class="rh-merch-card">
-              <div class="rh-merch-img-wrap">
-                <img src="<%= productImg %>" alt="<%= product.name %>" onerror="this.onerror=null; this.src='/images/default-thumbnail.jpg';">
-              </div>
+              <a href="/shop/product/<%= product._id %>" class="rh-merch-img-wrap" title="<%= product.name %>">
+                <img src="<%= productImg %>" alt="<%= product.name %>" onerror="this.onerror=null; this.src='/images/default-thumbnail.jpg';" loading="lazy">
+              </a>
               <div class="rh-merch-body">
-                <h3 class="rh-merch-title text-truncate" title="<%= product.name %>"><%= product.name %></h3>
-                <div class="d-flex align-items-center justify-content-between mt-auto pt-2">
-                  <span class="rh-merch-price">₹<%= product.price.toLocaleString() %></span>
-                  <a href="/shop/product/<%= product._id %>" class="rh-section-btn py-1 px-3">View &rarr;</a>
+                <h3 class="rh-merch-title text-truncate" title="<%= product.name %>">
+                  <a href="/shop/product/<%= product._id %>"><%= product.name %></a>
+                </h3>
+                <div class="d-flex align-items-center justify-content-between mt-auto pt-2 gap-1 flex-wrap">
+                  <span class="rh-merch-price">₹<%= product.price ? product.price.toLocaleString('en-IN') : '0' %></span>
+                  <a href="/shop/product/<%= product._id %>" class="rh-section-btn rh-merch-view-btn py-1 px-2 px-sm-3">View &rarr;</a>
                 </div>
               </div>
             </div>

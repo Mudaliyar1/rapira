@@ -1,6 +1,6 @@
 <%- contentFor('body') %>
 
-<div class="rapira-profile-page">
+<div class="rapira-profile-page rh-select-level-page">
   <div class="container">
     <div class="rh-subpage-container" style="max-width: 1040px;">
       
@@ -10,39 +10,39 @@
           <i class="bi bi-arrow-left"></i>
         </a>
         <h1 class="rh-page-title mb-2">Become an Artist</h1>
-        <p class="text-muted mb-0">Select your artist tier to begin your verified RAPIRA journey</p>
+        <p class="rh-artist-subtitle mb-0">Select your artist tier to begin your verified RAPIRA journey</p>
       </div>
 
       <div class="row g-4 justify-content-center">
         <!-- Beginner Artist Card -->
         <div class="col-md-4">
-          <div class="rh-profile-card h-100 d-flex flex-column mb-0 position-relative" style="cursor: pointer;" onclick="window.location.href='/artist-applications/apply/Beginner'">
-            <div class="rh-profile-card-header py-3 bg-light">
+          <div class="rh-profile-card rh-artist-tier-card h-100 d-flex flex-column mb-0 position-relative" style="cursor: pointer;" onclick="window.location.href='/artist-applications/apply/Beginner'">
+            <div class="rh-profile-card-header py-3 rh-tier-card-header">
               <div class="d-flex align-items-center justify-content-between w-100">
-                <span class="badge bg-light text-dark border">Level 1</span>
+                <span class="rh-tier-badge rh-tier-badge-subtle">Level 1</span>
                 <i class="bi bi-music-note fs-4 text-danger"></i>
               </div>
             </div>
             
             <div class="rh-profile-card-body flex-grow-1 p-4 d-flex flex-column">
-              <h3 class="fs-4 fw-bold text-dark mb-2">Beginner</h3>
-              <p class="text-muted small mb-4">Perfect for artists starting their musical journey and building an early fanbase.</p>
+              <h3 class="fs-4 fw-bold rh-tier-name mb-2">Beginner</h3>
+              <p class="rh-tier-desc small mb-4">Perfect for artists starting their musical journey and building an early fanbase.</p>
               
-              <ul class="list-unstyled d-flex flex-column gap-2 small text-dark mb-4 flex-grow-1">
-                <li class="d-flex align-items-center gap-2">
+              <ul class="list-unstyled d-flex flex-column gap-2 small mb-4 flex-grow-1 rh-tier-feature-list">
+                <li class="d-flex align-items-center gap-2 rh-feature-available">
                   <i class="bi bi-check-circle-fill text-success fs-6"></i>
                   <span>Access to learning resources</span>
                 </li>
-                <li class="d-flex align-items-center gap-2">
+                <li class="d-flex align-items-center gap-2 rh-feature-available">
                   <i class="bi bi-check-circle-fill text-success fs-6"></i>
                   <span>Official artist profile page</span>
                 </li>
-                <li class="d-flex align-items-center gap-2">
+                <li class="d-flex align-items-center gap-2 rh-feature-available">
                   <i class="bi bi-check-circle-fill text-success fs-6"></i>
                   <span>Message music producers</span>
                 </li>
-                <li class="d-flex align-items-center gap-2 text-muted">
-                  <i class="bi bi-dash-circle text-muted fs-6"></i>
+                <li class="d-flex align-items-center gap-2 rh-feature-disabled">
+                  <i class="bi bi-dash-circle fs-6"></i>
                   <span>Cannot host ticketed concerts</span>
                 </li>
               </ul>
@@ -56,32 +56,32 @@
 
         <!-- Intermediate Artist Card -->
         <div class="col-md-4">
-          <div class="rh-profile-card h-100 d-flex flex-column mb-0 position-relative border-danger" style="cursor: pointer; border-width: 2px !important;" onclick="window.location.href='/artist-applications/apply/Intermediate'">
+          <div class="rh-profile-card rh-artist-tier-card h-100 d-flex flex-column mb-0 position-relative border-danger" style="cursor: pointer; border-width: 2px !important;" onclick="window.location.href='/artist-applications/apply/Intermediate'">
             <div class="rh-profile-card-header py-3" style="background-color: #FAF2EC;">
               <div class="d-flex align-items-center justify-content-between w-100">
-                <span class="badge" style="background-color: var(--rh-crimson, #9F190E); color: #fff;">Popular</span>
+                <span class="rh-tier-badge rh-tier-badge-popular">Popular</span>
                 <i class="bi bi-fire fs-4 text-danger"></i>
               </div>
             </div>
             
             <div class="rh-profile-card-body flex-grow-1 p-4 d-flex flex-column">
-              <h3 class="fs-4 fw-bold text-dark mb-2">Intermediate</h3>
-              <p class="text-muted small mb-4">For active rap artists with recorded tracks and a growing live performance audience.</p>
+              <h3 class="fs-4 fw-bold rh-tier-name mb-2">Intermediate</h3>
+              <p class="rh-tier-desc small mb-4">For active rap artists with recorded tracks and a growing live performance audience.</p>
               
-              <ul class="list-unstyled d-flex flex-column gap-2 small text-dark mb-4 flex-grow-1">
-                <li class="d-flex align-items-center gap-2">
+              <ul class="list-unstyled d-flex flex-column gap-2 small mb-4 flex-grow-1 rh-tier-feature-list">
+                <li class="d-flex align-items-center gap-2 rh-feature-available">
                   <i class="bi bi-check-circle-fill text-success fs-6"></i>
                   <span>Access to learning resources</span>
                 </li>
-                <li class="d-flex align-items-center gap-2">
+                <li class="d-flex align-items-center gap-2 rh-feature-available">
                   <i class="bi bi-check-circle-fill text-success fs-6"></i>
                   <span>Official artist profile page</span>
                 </li>
-                <li class="d-flex align-items-center gap-2">
+                <li class="d-flex align-items-center gap-2 rh-feature-available">
                   <i class="bi bi-check-circle-fill text-success fs-6"></i>
                   <span>Message all community roles</span>
                 </li>
-                <li class="d-flex align-items-center gap-2">
+                <li class="d-flex align-items-center gap-2 rh-feature-available">
                   <i class="bi bi-check-circle-fill text-success fs-6"></i>
                   <span>Host and sell concert tickets</span>
                 </li>
@@ -96,32 +96,32 @@
 
         <!-- Established Artist Card -->
         <div class="col-md-4">
-          <div class="rh-profile-card h-100 d-flex flex-column mb-0 position-relative" style="cursor: pointer;" onclick="window.location.href='/artist-applications/apply/Established'">
-            <div class="rh-profile-card-header py-3 bg-light">
+          <div class="rh-profile-card rh-artist-tier-card h-100 d-flex flex-column mb-0 position-relative" style="cursor: pointer;" onclick="window.location.href='/artist-applications/apply/Established'">
+            <div class="rh-profile-card-header py-3 rh-tier-card-header">
               <div class="d-flex align-items-center justify-content-between w-100">
-                <span class="badge bg-light text-dark border">Level 3</span>
+                <span class="rh-tier-badge rh-tier-badge-subtle">Level 3</span>
                 <i class="bi bi-award-fill fs-4 text-danger"></i>
               </div>
             </div>
             
             <div class="rh-profile-card-body flex-grow-1 p-4 d-flex flex-column">
-              <h3 class="fs-4 fw-bold text-dark mb-2">Established</h3>
-              <p class="text-muted small mb-4">For verified professional artists with released projects and nationwide concert tours.</p>
+              <h3 class="fs-4 fw-bold rh-tier-name mb-2">Established</h3>
+              <p class="rh-tier-desc small mb-4">For verified professional artists with released projects and nationwide concert tours.</p>
               
-              <ul class="list-unstyled d-flex flex-column gap-2 small text-dark mb-4 flex-grow-1">
-                <li class="d-flex align-items-center gap-2">
+              <ul class="list-unstyled d-flex flex-column gap-2 small mb-4 flex-grow-1 rh-tier-feature-list">
+                <li class="d-flex align-items-center gap-2 rh-feature-available">
                   <i class="bi bi-check-circle-fill text-success fs-6"></i>
                   <span>All Intermediate features</span>
                 </li>
-                <li class="d-flex align-items-center gap-2">
+                <li class="d-flex align-items-center gap-2 rh-feature-available">
                   <i class="bi bi-check-circle-fill text-success fs-6"></i>
                   <span>Priority concert promotion</span>
                 </li>
-                <li class="d-flex align-items-center gap-2">
+                <li class="d-flex align-items-center gap-2 rh-feature-available">
                   <i class="bi bi-check-circle-fill text-success fs-6"></i>
                   <span>Verified artist badge eligibility</span>
                 </li>
-                <li class="d-flex align-items-center gap-2">
+                <li class="d-flex align-items-center gap-2 rh-feature-available">
                   <i class="bi bi-check-circle-fill text-success fs-6"></i>
                   <span>Dedicated booking manager</span>
                 </li>
@@ -136,13 +136,13 @@
       </div>
 
       <!-- Info Banner -->
-      <div class="rh-profile-complete-banner mt-5 mb-0">
+      <div class="rh-profile-complete-banner rh-review-info-banner mt-5 mb-0">
         <div class="rh-profile-complete-left">
-          <div class="rh-profile-complete-icon">
+          <div class="rh-profile-complete-icon rh-review-icon">
             <i class="bi bi-info-circle-fill fs-5"></i>
           </div>
-          <div class="rh-profile-complete-text">
-            <strong>Application Review Process:</strong> All artist applications are individually verified by our team within 24–48 hours. You will receive real-time email notifications regarding approval.
+          <div class="rh-profile-complete-text rh-review-text">
+            <strong class="rh-review-strong">Application Review Process:</strong> All artist applications are individually verified by our team within 24–48 hours. You will receive real-time email notifications regarding approval.
           </div>
         </div>
       </div>
@@ -150,3 +150,94 @@
     </div>
   </div>
 </div>
+
+<style>
+  /* Scoped contrast and visibility fixes for Become an Artist (select-level) */
+  .rh-select-level-page .rh-artist-subtitle {
+    color: #75645B !important;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  .rh-select-level-page .rh-artist-tier-card {
+    background-color: #FFFCF8 !important;
+    border: 1.5px solid #EAC8B7;
+    border-radius: 16px;
+    box-shadow: 0 4px 18px rgba(159, 25, 14, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .rh-select-level-page .rh-artist-tier-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 26px rgba(159, 25, 14, 0.08);
+  }
+
+  .rh-select-level-page .rh-tier-card-header {
+    background-color: #FAF0E6 !important;
+    border-bottom: 1.5px solid #EAC8B7;
+  }
+
+  .rh-select-level-page .rh-tier-badge-subtle {
+    background-color: #FFFFFF !important;
+    color: #3B302B !important;
+    border: 1px solid #EAC8B7 !important;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.8rem;
+  }
+
+  .rh-select-level-page .rh-tier-badge-popular {
+    background-color: #9F190E !important;
+    color: #FFFFFF !important;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.8rem;
+  }
+
+  .rh-select-level-page .rh-tier-name {
+    color: #3B302B !important;
+    font-weight: 700;
+  }
+
+  .rh-select-level-page .rh-tier-desc {
+    color: #75645B !important;
+    line-height: 1.5;
+  }
+
+  .rh-select-level-page .rh-feature-available {
+    color: #3B302B !important;
+    font-weight: 500;
+  }
+
+  .rh-select-level-page .rh-feature-disabled {
+    color: #8A7B73 !important;
+  }
+
+  .rh-select-level-page .rh-feature-disabled i {
+    color: #A89890 !important;
+  }
+
+  .rh-select-level-page .rh-review-info-banner {
+    background-color: #FFFCF8 !important;
+    border: 1.5px solid #EAC8B7 !important;
+    border-radius: 14px;
+    padding: 16px 20px;
+  }
+
+  .rh-select-level-page .rh-review-icon i {
+    color: #9F190E !important;
+  }
+
+  .rh-select-level-page .rh-review-strong {
+    color: #9F190E !important;
+    font-weight: 700;
+  }
+
+  .rh-select-level-page .rh-review-text {
+    color: #3B302B !important;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+</style>

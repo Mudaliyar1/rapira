@@ -1,79 +1,698 @@
 <%- contentFor('body') %>
 
-<div class="container py-5" style="max-width: 900px;">
-  <div class="card">
-    <div class="card-header">
-      <h4 class="mb-0">Apply as Producer</h4>
+<div class="rh-app-form-page">
+  <div class="container rh-app-container">
+    
+    <!-- Top Back to Portal Button -->
+    <div class="rh-app-top-nav">
+      <a href="/users/job-portal" class="rh-app-back-btn">
+        <i class="bi bi-arrow-left"></i>
+        <span>Back to Portal</span>
+      </a>
     </div>
-    <div class="card-body">
-      <form action="/producer-applications/apply" method="POST" enctype="multipart/form-data" id="producerForm">
-        <div class="row g-3">
-          <div class="col-md-6">
-            <label class="form-label">Mobile Number *</label>
-            <input type="text" name="mobileNumber" class="form-control" maxlength="10" required>
-          </div>
-          <div class="col-md-6">
-            <label class="form-label">Years of Experience *</label>
-            <input type="number" name="yearsOfExperience" class="form-control" min="0" required>
-          </div>
-          <div class="col-md-6">
-            <label class="form-label">Instagram Link</label>
-            <input type="url" name="instagramLink" class="form-control" placeholder="https://instagram.com/yourprofile">
-          </div>
-          <div class="col-md-6">
-            <label class="form-label">YouTube Link</label>
-            <input type="url" name="youtubeLink" class="form-control" placeholder="https://youtube.com/@yourchannel">
-          </div>
-          <div class="col-md-6">
-            <label class="form-label">What you know (e.g. Beat, Mixing, Mastering) *</label>
-            <textarea name="skills" class="form-control" rows="3" required></textarea>
-          </div>
-          <div class="col-md-6">
-            <label class="form-label">Services you offer *</label>
-            <textarea name="services" class="form-control" rows="3" required></textarea>
-          </div>
-          <div class="col-md-6">
-            <label class="form-label">Location *</label>
-            <input type="text" name="location" class="form-control" required>
-          </div>
-          <div class="col-md-6">
-            <label class="form-label">ID Proof Type *</label>
-            <select name="idProofType" class="form-select" required>
-              <option value="">Select ID Proof</option>
-              <option value="Aadhaar Card">Aadhaar Card</option>
-              <option value="PAN Card">PAN Card</option>
-              <option value="Driving License">Driving License</option>
-              <option value="Passport">Passport</option>
-              <option value="Voter ID">Voter ID</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-          <div class="col-12">
-            <label class="form-label">Upload ID Proof (JPG/PNG, max 5MB) *</label>
-            <input type="file" name="idProofFile" class="form-control" accept=".jpg,.jpeg,.png" required>
-          </div>
-          <div class="col-12">
-            <div class="form-check">
-              <input class="form-check-input" type="checkbox" id="agree" name="agreedToTerms" required>
-              <label class="form-check-label" for="agree">
-                I agree to terms and conditions
-              </label>
-            </div>
-          </div>
-          <div class="col-12 d-flex gap-2">
-            <% const producerFee = (websiteSettings && websiteSettings.registrationFees && websiteSettings.registrationFees.producerRegistrationFee > 0) ? websiteSettings.registrationFees.producerRegistrationFee : 0; %>
-            <button type="submit" class="btn <%= producerFee > 0 ? 'btn-primary' : 'btn-success' %>">
-              <% if (producerFee > 0) { %>
-                <i class="bi bi-credit-card me-2"></i>Pay ₹<%= producerFee %> & Submit
-              <% } else { %>
-                <i class="bi bi-check-circle me-2"></i>Submit Application (Free)
-              <% } %>
-            </button>
-            <a href="/users/job-portal" class="btn btn-outline-secondary">Cancel</a>
-          </div>
+
+    <!-- Form Card Container -->
+    <div class="rh-app-card">
+      
+      <!-- Card Header -->
+      <div class="rh-app-card-header">
+        <div class="rh-app-header-badge">
+          <i class="bi bi-mic me-1"></i>
+          <span>Producer Role</span>
         </div>
-      </form>
+        <h1 class="rh-app-title">Apply as Producer</h1>
+        <p class="rh-app-subtitle">
+          Join our network of producers. Showcase your beat catalogue, offer mixing &amp; mastering services, and monetize your music production talent.
+        </p>
+      </div>
+
+      <!-- Card Body -->
+      <div class="rh-app-card-body">
+        <form action="/producer-applications/apply" method="POST" enctype="multipart/form-data" id="producerForm" novalidate>
+          <div class="row g-3 g-md-4">
+            
+            <!-- Mobile Number -->
+            <div class="col-md-6">
+              <label for="mobileNumber" class="rh-form-label">Mobile Number <span class="text-danger">*</span></label>
+              <div class="rh-input-group">
+                <span class="rh-input-prefix">+91</span>
+                <input type="tel" name="mobileNumber" id="mobileNumber" class="rh-form-control" maxlength="10" placeholder="10-digit mobile number" required pattern="[0-9]{10}">
+              </div>
+              <div class="rh-form-hint">Used for verification and producer communications.</div>
+            </div>
+
+            <!-- Years of Experience -->
+            <div class="col-md-6">
+              <label for="yearsOfExperience" class="rh-form-label">Years of Experience <span class="text-danger">*</span></label>
+              <input type="number" name="yearsOfExperience" id="yearsOfExperience" class="rh-form-control" min="0" max="60" placeholder="e.g. 3" required>
+              <div class="rh-form-hint">Your active years producing or engineering tracks.</div>
+            </div>
+
+            <!-- Instagram Link -->
+            <div class="col-md-6">
+              <label for="instagramLink" class="rh-form-label">Instagram Link</label>
+              <input type="url" name="instagramLink" id="instagramLink" class="rh-form-control" placeholder="https://instagram.com/yourprofile">
+              <div class="rh-form-hint">Optional. Link to your producer Instagram profile.</div>
+            </div>
+
+            <!-- YouTube Link -->
+            <div class="col-md-6">
+              <label for="youtubeLink" class="rh-form-label">YouTube Link</label>
+              <input type="url" name="youtubeLink" id="youtubeLink" class="rh-form-control" placeholder="https://youtube.com/@yourchannel">
+              <div class="rh-form-hint">Optional. Link to your beat channel or portfolio.</div>
+            </div>
+
+            <!-- What you know (Skills) -->
+            <div class="col-12">
+              <label for="skills" class="rh-form-label">What you know (e.g. Beat, Mixing, Mastering) <span class="text-danger">*</span></label>
+              <textarea name="skills" id="skills" class="rh-form-control" rows="3" placeholder="Describe your technical skills, DAWs used (FL Studio, Logic, Ableton), beat styles, mixing..." required></textarea>
+              <div class="rh-form-hint">Detail your expertise so artists know what you specialize in.</div>
+            </div>
+
+            <!-- Services you offer -->
+            <div class="col-12">
+              <label for="services" class="rh-form-label">Services you offer <span class="text-danger">*</span></label>
+              <textarea name="services" id="services" class="rh-form-control" rows="3" placeholder="Custom beat production, vocal mixing, audio mastering, stem arrangements..." required></textarea>
+              <div class="rh-form-hint">List the exact services you plan to offer through RAPIRA.</div>
+            </div>
+
+            <!-- Location -->
+            <div class="col-md-6">
+              <label for="location" class="rh-form-label">Location <span class="text-danger">*</span></label>
+              <input type="text" name="location" id="location" class="rh-form-control" placeholder="e.g. Mumbai, Maharashtra" required>
+              <div class="rh-form-hint">Your primary studio or operational location.</div>
+            </div>
+
+            <!-- ID Proof Type -->
+            <div class="col-md-6">
+              <label for="idProofType" class="rh-form-label">ID Proof Type <span class="text-danger">*</span></label>
+              <div class="rh-select-wrapper">
+                <select name="idProofType" id="idProofType" class="rh-form-select" required>
+                  <option value="">Select ID Proof</option>
+                  <option value="Aadhaar Card">Aadhaar Card</option>
+                  <option value="PAN Card">PAN Card</option>
+                  <option value="Driving License">Driving License</option>
+                  <option value="Passport">Passport</option>
+                  <option value="Voter ID">Voter ID</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="rh-form-hint">Government-issued identification document.</div>
+            </div>
+
+            <!-- File Upload -->
+            <div class="col-12">
+              <label class="rh-form-label">Upload ID Proof (JPG/PNG, max 5MB) <span class="text-danger">*</span></label>
+              <div class="rh-file-upload-card" id="fileUploadContainer">
+                <input type="file" name="idProofFile" id="idProofFile" class="rh-file-input visually-hidden" accept=".jpg,.jpeg,.png" required>
+                <label for="idProofFile" class="rh-file-dropzone" id="fileDropzone">
+                  <div class="rh-file-icon-box">
+                    <i class="bi bi-cloud-arrow-up"></i>
+                  </div>
+                  <div class="rh-file-meta">
+                    <span class="rh-file-title" id="fileTitleDisplay">Click or tap to upload ID Proof</span>
+                    <span class="rh-file-desc" id="fileDescDisplay">JPG, JPEG or PNG files up to 5MB</span>
+                  </div>
+                  <span class="rh-file-action-pill">Choose File</span>
+                </label>
+              </div>
+              <div id="fileUploadError" class="rh-form-error text-danger small mt-1 d-none"></div>
+            </div>
+
+            <!-- Terms & Conditions Consent Panel -->
+            <div class="col-12">
+              <div class="rh-consent-panel">
+                <div class="form-check rh-consent-check">
+                  <input class="form-check-input" type="checkbox" id="agree" name="agreedToTerms" required>
+                  <label class="form-check-label" for="agree">
+                    I agree to terms and conditions and certify that the information and documents provided are genuine.
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="col-12">
+              <div class="rh-form-actions">
+                <% const producerFee = (typeof websiteSettings !== 'undefined' && websiteSettings && websiteSettings.registrationFees && websiteSettings.registrationFees.producerRegistrationFee > 0) ? websiteSettings.registrationFees.producerRegistrationFee : 0; %>
+                <button type="submit" class="rh-btn-submit" id="producerSubmitBtn">
+                  <% if (producerFee > 0) { %>
+                    <i class="bi bi-credit-card"></i>
+                    <span>Pay ₹<%= producerFee %> &amp; Submit</span>
+                  <% } else { %>
+                    <i class="bi bi-check-circle"></i>
+                    <span>Submit Application (Free)</span>
+                  <% } %>
+                </button>
+                <a href="/users/job-portal" class="rh-btn-cancel">Cancel</a>
+              </div>
+            </div>
+
+          </div>
+        </form>
+      </div>
+
     </div>
   </div>
 </div>
 
+<style>
+  /* ========================================================
+     RAPIRA Application Forms (Producer & Distributor) Theme
+     Scoped to .rh-app-form-page
+     ======================================================== */
+  .rh-app-form-page {
+    background-color: #FCF0E4;
+    min-height: calc(100vh - 80px);
+    padding: 24px 0 95px 0;
+    color: #3B302B;
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .rh-app-container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  /* Top Navigation Button */
+  .rh-app-top-nav {
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .rh-app-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 18px;
+    background: transparent;
+    color: #7A1A10;
+    border: 1.5px solid #8B2018;
+    border-radius: 50px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    line-height: 1.2;
+  }
+
+  .rh-app-back-btn:hover {
+    background: #F8DFD2;
+    color: #9F190E;
+    border-color: #9F190E;
+    transform: translateX(-2px);
+  }
+
+  .rh-app-back-btn i {
+    font-size: 0.95rem;
+    transition: transform 0.2s ease;
+  }
+
+  .rh-app-back-btn:hover i {
+    transform: translateX(-3px);
+  }
+
+  /* Main Form Card */
+  .rh-app-card {
+    background: #FFFCF8;
+    border: 1.5px solid #EAC8B7;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(159, 25, 14, 0.05);
+    overflow: hidden;
+  }
+
+  /* Card Header */
+  .rh-app-card-header {
+    background: #FAF0E6;
+    border-bottom: 1.5px solid #EAC8B7;
+    padding: 28px 32px 24px 32px;
+  }
+
+  .rh-app-header-badge {
+    display: inline-flex;
+    align-items: center;
+    background: #F4DBD0;
+    color: #9F190E;
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .rh-app-title {
+    font-family: 'Titan One', 'Poppins', cursive, sans-serif;
+    font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+    font-weight: 400;
+    color: #9F190E;
+    margin: 0 0 8px 0;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .rh-app-subtitle {
+    font-size: 0.92rem;
+    color: #75645B;
+    margin: 0;
+    line-height: 1.5;
+    max-width: 680px;
+  }
+
+  /* Card Body */
+  .rh-app-card-body {
+    padding: 32px;
+  }
+
+  /* Form Labels */
+  .rh-form-label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #3B302B;
+    margin-bottom: 6px;
+  }
+
+  /* Helper Hint */
+  .rh-form-hint {
+    font-size: 0.78rem;
+    color: #75645B;
+    margin-top: 5px;
+    line-height: 1.4;
+  }
+
+  /* Inputs, Textareas, Selects */
+  .rh-form-control,
+  .rh-form-select {
+    width: 100%;
+    background-color: #FFFFFF !important;
+    color: #3B302B !important;
+    border: 1.5px solid #EAC8B7 !important;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .rh-form-control::placeholder {
+    color: #9A8980 !important;
+    opacity: 1;
+  }
+
+  .rh-form-control:focus,
+  .rh-form-select:focus {
+    border-color: #9F190E !important;
+    box-shadow: 0 0 0 3px rgba(159, 25, 14, 0.15) !important;
+    outline: none;
+    background-color: #FFFFFF !important;
+    color: #3B302B !important;
+  }
+
+  textarea.rh-form-control {
+    resize: vertical;
+    min-height: 80px;
+  }
+
+  /* Input Group with Prefix */
+  .rh-input-group {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .rh-input-prefix {
+    display: flex;
+    align-items: center;
+    padding: 10px 14px;
+    background-color: #FAF0E6;
+    border: 1.5px solid #EAC8B7;
+    border-right: none;
+    border-top-left-radius: 12px;
+    border-bottom-left-radius: 12px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #75645B;
+  }
+
+  .rh-input-group .rh-form-control {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  /* Select Styling with Custom Arrow */
+  .rh-select-wrapper {
+    position: relative;
+    width: 100%;
+  }
+
+  .rh-form-select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 36px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%239F190E' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 14px;
+    cursor: pointer;
+  }
+
+  .rh-form-select option {
+    background-color: #FFFFFF;
+    color: #3B302B;
+    padding: 8px 12px;
+  }
+
+  /* File Upload Card */
+  .rh-file-upload-card {
+    border: 2px dashed #DFAFA0;
+    background-color: #FAF0E6;
+    border-radius: 14px;
+    padding: 16px 20px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+
+  .rh-file-upload-card:hover,
+  .rh-file-upload-card.drag-over {
+    border-color: #9F190E;
+    background-color: #F8E7DB;
+  }
+
+  .rh-file-dropzone {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    width: 100%;
+    margin: 0;
+  }
+
+  .rh-file-icon-box {
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    border-radius: 12px;
+    background: #FFFCF8;
+    border: 1px solid #EAC8B7;
+    color: #9F190E;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+  }
+
+  .rh-file-meta {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .rh-file-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #3B302B;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rh-file-desc {
+    font-size: 0.76rem;
+    color: #75645B;
+    margin-top: 2px;
+  }
+
+  .rh-file-action-pill {
+    padding: 6px 14px;
+    background: #9F190E;
+    color: #FFFFFF;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.2s ease;
+  }
+
+  .rh-file-upload-card:hover .rh-file-action-pill {
+    background: #83140B;
+  }
+
+  /* Consent Panel (Light Cream/Off-white, NOT Black) */
+  .rh-consent-panel {
+    background-color: #FAF0E6;
+    border: 1.5px solid #EAC8B7;
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+
+  .rh-consent-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 0;
+  }
+
+  .rh-consent-check .form-check-input {
+    width: 1.25rem;
+    height: 1.25rem;
+    min-width: 1.25rem;
+    min-height: 1.25rem;
+    margin-top: 2px;
+    border: 1.5px solid #C49886;
+    border-radius: 4px;
+    accent-color: #9F190E;
+    cursor: pointer;
+  }
+
+  .rh-consent-check .form-check-input:checked {
+    background-color: #9F190E;
+    border-color: #9F190E;
+  }
+
+  .rh-consent-check .form-check-label {
+    font-size: 0.88rem;
+    color: #3B302B;
+    line-height: 1.45;
+    cursor: pointer;
+  }
+
+  /* Action Buttons */
+  .rh-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 8px;
+  }
+
+  .rh-btn-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 46px;
+    min-height: 44px;
+    padding: 0 28px;
+    background-color: #9F190E;
+    color: #FFFFFF !important;
+    border: none;
+    border-radius: 50px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none !important;
+    box-shadow: 0 4px 14px rgba(159, 25, 14, 0.25);
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+
+  .rh-btn-submit:hover {
+    background-color: #83140B;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(159, 25, 14, 0.35);
+  }
+
+  .rh-btn-submit:active {
+    transform: translateY(1px);
+  }
+
+  .rh-btn-cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 46px;
+    min-height: 44px;
+    padding: 0 24px;
+    background: transparent;
+    color: #7A1A10 !important;
+    border: 1.5px solid #8B2018;
+    border-radius: 50px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: all 0.2s ease;
+  }
+
+  .rh-btn-cancel:hover {
+    background-color: #F8DFD2;
+    color: #9F190E !important;
+    border-color: #9F190E;
+  }
+
+  /* Responsive Adjustments */
+  @media (max-width: 767.98px) {
+    .rh-app-form-page {
+      padding: 16px 0 95px 0;
+    }
+
+    .rh-app-container {
+      padding-left: 14px;
+      padding-right: 14px;
+    }
+
+    .rh-app-card {
+      border-radius: 16px;
+    }
+
+    .rh-app-card-header {
+      padding: 20px 18px;
+    }
+
+    .rh-app-card-body {
+      padding: 20px 16px;
+    }
+
+    .rh-app-title {
+      font-size: 1.6rem;
+    }
+
+    .rh-app-subtitle {
+      font-size: 0.85rem;
+    }
+
+    .rh-file-dropzone {
+      gap: 12px;
+    }
+
+    .rh-file-icon-box {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      font-size: 1.2rem;
+    }
+
+    .rh-file-action-pill {
+      display: none; /* Icon and text are clear on mobile */
+    }
+
+    .rh-form-actions {
+      flex-direction: column;
+      width: 100%;
+      gap: 10px;
+    }
+
+    .rh-btn-submit,
+    .rh-btn-cancel {
+      width: 100%;
+      height: 44px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+
+<script>
+  (function() {
+    const fileInput = document.getElementById('idProofFile');
+    const fileTitleDisplay = document.getElementById('fileTitleDisplay');
+    const fileDescDisplay = document.getElementById('fileDescDisplay');
+    const fileUploadError = document.getElementById('fileUploadError');
+    const fileDropzone = document.getElementById('fileUploadContainer');
+
+    if (fileInput) {
+      fileInput.addEventListener('change', function(e) {
+        handleFileSelection(this.files[0]);
+      });
+    }
+
+    function handleFileSelection(file) {
+      fileUploadError.classList.add('d-none');
+      fileUploadError.textContent = '';
+
+      if (!file) {
+        fileTitleDisplay.textContent = 'Click or tap to upload ID Proof';
+        fileDescDisplay.textContent = 'JPG, JPEG or PNG files up to 5MB';
+        return;
+      }
+
+      const validTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+      const maxBytes = 5 * 1024 * 1024;
+
+      if (!validTypes.includes(file.type) && !/\.(jpe?g|png)$/i.test(file.name)) {
+        fileUploadError.textContent = 'Invalid file type. Please upload a JPG or PNG image.';
+        fileUploadError.classList.remove('d-none');
+        fileInput.value = '';
+        fileTitleDisplay.textContent = 'Click or tap to upload ID Proof';
+        return;
+      }
+
+      if (file.size > maxBytes) {
+        fileUploadError.textContent = 'File exceeds 5MB size limit. Please choose a smaller image.';
+        fileUploadError.classList.remove('d-none');
+        fileInput.value = '';
+        fileTitleDisplay.textContent = 'Click or tap to upload ID Proof';
+        return;
+      }
+
+      const sizeStr = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+      fileTitleDisplay.textContent = file.name;
+      fileDescDisplay.textContent = sizeStr + ' • Ready to upload';
+    }
+
+    // Drag and drop handlers
+    if (fileDropzone) {
+      ['dragenter', 'dragover'].forEach(eventName => {
+        fileDropzone.addEventListener(eventName, e => {
+          e.preventDefault();
+          e.stopPropagation();
+          fileDropzone.classList.add('drag-over');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(eventName => {
+        fileDropzone.addEventListener(eventName, e => {
+          e.preventDefault();
+          e.stopPropagation();
+          fileDropzone.classList.remove('drag-over');
+        });
+      });
+
+      fileDropzone.addEventListener('drop', e => {
+        const dt = e.dataTransfer;
+        if (dt && dt.files && dt.files.length > 0) {
+          fileInput.files = dt.files;
+          handleFileSelection(dt.files[0]);
+        }
+      });
+    }
+
+    // Client-side form validation before submit
+    const producerForm = document.getElementById('producerForm');
+    if (producerForm) {
+      producerForm.addEventListener('submit', function(e) {
+        if (!this.checkValidity()) {
+          e.preventDefault();
+          e.stopPropagation();
+          // Highlight first invalid element
+          const firstInvalid = this.querySelector(':invalid');
+          if (firstInvalid) {
+            firstInvalid.focus();
+          }
+        }
+      });
+    }
+  })();
+</script>

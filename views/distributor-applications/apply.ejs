@@ -1,145 +1,870 @@
 <%- contentFor('body') %>
 
-<div class="container py-5" style="max-width: 900px;">
-  <div class="card shadow-sm">
-    <div class="card-header bg-dark text-white p-4">
-      <h4 class="mb-0 fw-bold">Apply as Music Distributor</h4>
-      <p class="mb-0 text-white-50">Join our network of distributors and help artists reach global platforms.</p>
+<div class="rh-app-form-page">
+  <div class="container rh-app-container">
+    
+    <!-- Top Back to Portal Button -->
+    <div class="rh-app-top-nav">
+      <a href="/users/job-portal" class="rh-app-back-btn">
+        <i class="bi bi-arrow-left"></i>
+        <span>Back to Portal</span>
+      </a>
     </div>
-    <div class="card-body p-4">
-      <form action="/distributor-applications/apply" method="POST" enctype="multipart/form-data" id="distributorForm">
-        <div class="row g-4">
-          <div class="col-md-6">
-            <label class="form-label fw-bold">Company/Individual Name *</label>
-            <input type="text" name="companyName" class="form-control" placeholder="Enter company or stage name" required>
-          </div>
-          <div class="col-md-6">
-            <label class="form-label fw-bold">Mobile Number *</label>
-            <input type="text" name="mobileNumber" class="form-control" maxlength="10" placeholder="10-digit mobile number" required>
-          </div>
-          <div class="col-md-6">
-            <label class="form-label fw-bold">Website</label>
-            <input type="url" name="website" class="form-control" placeholder="https://example.com">
-          </div>
-          <div class="col-md-6">
-            <label class="form-label fw-bold">Instagram Profile</label>
-            <input type="url" name="instagramLink" class="form-control" placeholder="https://instagram.com/yourprofile">
-          </div>
-          <div class="col-12">
-            <label class="form-label fw-bold">Experience in Music Distribution *</label>
-            <textarea name="experience" class="form-control" rows="3" placeholder="Tell us about your distribution history, number of clients, etc." required></textarea>
-          </div>
-          <div class="col-12">
-            <label class="form-label fw-bold">Platforms you distribute to *</label>
-            <div class="row row-cols-2 row-cols-sm-3 g-2 mt-1">
-              <% const platforms = ['Spotify', 'Apple Music', 'JioSaavn', 'Gaana', 'YouTube Music', 'Amazon Music', 'Tidal', 'Deezer', 'Boomplay']; %>
-              <% platforms.forEach(platform => { %>
-                <div class="col">
-                  <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="platforms" value="<%= platform %>" id="plat_<%= platform %>">
-                    <label class="form-check-label" for="plat_<%= platform %>"><%= platform %></label>
-                  </div>
-                </div>
-              <% }); %>
-            </div>
-          </div>
-          <div class="col-md-6">
-            <label class="form-label fw-bold">State *</label>
-            <select name="state" id="stateSelect" class="form-select" required onchange="updateLocationValue()">
-              <option value="">Select State</option>
-              <option value="Andhra Pradesh">Andhra Pradesh</option>
-              <option value="Arunachal Pradesh">Arunachal Pradesh</option>
-              <option value="Assam">Assam</option>
-              <option value="Bihar">Bihar</option>
-              <option value="Chhattisgarh">Chhattisgarh</option>
-              <option value="Goa">Goa</option>
-              <option value="Gujarat">Gujarat</option>
-              <option value="Haryana">Haryana</option>
-              <option value="Himachal Pradesh">Himachal Pradesh</option>
-              <option value="Jharkhand">Jharkhand</option>
-              <option value="Karnataka">Karnataka</option>
-              <option value="Kerala">Kerala</option>
-              <option value="Madhya Pradesh">Madhya Pradesh</option>
-              <option value="Maharashtra">Maharashtra</option>
-              <option value="Manipur">Manipur</option>
-              <option value="Meghalaya">Meghalaya</option>
-              <option value="Mizoram">Mizoram</option>
-              <option value="Nagaland">Nagaland</option>
-              <option value="Odisha">Odisha</option>
-              <option value="Punjab">Punjab</option>
-              <option value="Rajasthan">Rajasthan</option>
-              <option value="Sikkim">Sikkim</option>
-              <option value="Tamil Nadu">Tamil Nadu</option>
-              <option value="Telangana">Telangana</option>
-              <option value="Tripura">Tripura</option>
-              <option value="Uttar Pradesh">Uttar Pradesh</option>
-              <option value="Uttarakhand">Uttarakhand</option>
-              <option value="West Bengal">West Bengal</option>
-              <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
-              <option value="Chandigarh">Chandigarh</option>
-              <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option>
-              <option value="Delhi">Delhi</option>
-              <option value="Jammu and Kashmir">Jammu and Kashmir</option>
-              <option value="Ladakh">Ladakh</option>
-              <option value="Lakshadweep">Lakshadweep</option>
-              <option value="Puducherry">Puducherry</option>
-            </select>
-          </div>
-          <div class="col-md-6">
-            <label class="form-label fw-bold">City *</label>
-            <input type="text" name="city" id="cityInput" class="form-control" placeholder="Enter your city" required oninput="updateLocationValue()">
-          </div>
-          <input type="hidden" name="location" id="locationInput">
-          <div class="col-md-6">
-            <label class="form-label fw-bold">ID Proof Type *</label>
-            <select name="idProofType" class="form-select" required>
-              <option value="">Select ID Proof</option>
-              <option value="Aadhaar Card">Aadhaar Card</option>
-              <option value="PAN Card">PAN Card</option>
-              <option value="Driving License">Driving License</option>
-              <option value="GST Certificate">GST Certificate</option>
-              <option value="Passport">Passport</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-          <div class="col-12">
-            <label class="form-label fw-bold">Upload ID Proof (JPG/PNG, max 5MB) *</label>
-            <input type="file" name="idProofFile" class="form-control" accept=".jpg,.jpeg,.png" required>
-          </div>
-          <div class="col-12">
-            <div class="p-3 bg-black text-white rounded border d-flex align-items-start">
-              <input class="form-check-input me-3 mt-1 flex-shrink-0" type="checkbox" id="agree" name="agreedToTerms" required style="cursor: pointer; width: 1.25rem; height: 1.25rem;">
-              <label class="form-check-label small mb-0" for="agree" style="cursor: pointer; line-height: 1.5;">
-                I understand that my application is subject to review by the Rapira team. I agree to pay the registration fee (if applicable) and platform commission on successful distribution services.
-              </label>
-            </div>
-          </div>
-          <div class="col-12 d-flex gap-2 justify-content-end">
-            <% const distFee = (websiteSettings && websiteSettings.registrationFees && websiteSettings.registrationFees.distributorRegistrationFee > 0) ? websiteSettings.registrationFees.distributorRegistrationFee : 0; %>
-            <a href="/users/job-portal" class="btn btn-outline-secondary px-4">Cancel</a>
-            <button type="submit" class="btn px-5  text-white" style="background-color: #6f42c1; border-color: #6f42c1;">
-              <% if (distFee > 0) { %>
-                <i class="bi bi-credit-card me-2"></i>Pay ₹<%= distFee %> & Submit
-              <% } else { %>
-                <i class="bi bi-check-circle me-2"></i>Submit Application
-              <% } %>
-            </button>
-          </div>
+
+    <!-- Form Card Container -->
+    <div class="rh-app-card">
+      
+      <!-- Card Header -->
+      <div class="rh-app-card-header">
+        <div class="rh-app-header-badge">
+          <i class="bi bi-broadcast me-1"></i>
+          <span>Distributor Role</span>
         </div>
-      </form>
+        <h1 class="rh-app-title">Apply as Music Distributor</h1>
+        <p class="rh-app-subtitle">
+          Join our network of distributors and help artists reach global platforms. Set your packages, manage catalogue releases, and expand Indian hip-hop globally.
+        </p>
+      </div>
+
+      <!-- Card Body -->
+      <div class="rh-app-card-body">
+        <form action="/distributor-applications/apply" method="POST" enctype="multipart/form-data" id="distributorForm" novalidate>
+          <div class="row g-3 g-md-4">
+            
+            <!-- Company / Individual Name -->
+            <div class="col-md-6">
+              <label for="companyName" class="rh-form-label">Company/Individual Name <span class="text-danger">*</span></label>
+              <input type="text" name="companyName" id="companyName" class="rh-form-control" placeholder="Enter company or stage name" required>
+              <div class="rh-form-hint">Your legal entity or registered distributor trade name.</div>
+            </div>
+
+            <!-- Mobile Number -->
+            <div class="col-md-6">
+              <label for="mobileNumber" class="rh-form-label">Mobile Number <span class="text-danger">*</span></label>
+              <div class="rh-input-group">
+                <span class="rh-input-prefix">+91</span>
+                <input type="tel" name="mobileNumber" id="mobileNumber" class="rh-form-control" maxlength="10" placeholder="10-digit mobile number" required pattern="[0-9]{10}">
+              </div>
+              <div class="rh-form-hint">Primary contact for verification and distribution agreements.</div>
+            </div>
+
+            <!-- Website -->
+            <div class="col-md-6">
+              <label for="website" class="rh-form-label">Website</label>
+              <input type="url" name="website" id="website" class="rh-form-control" placeholder="https://example.com">
+              <div class="rh-form-hint">Optional. Link to your company website or portal.</div>
+            </div>
+
+            <!-- Instagram Profile -->
+            <div class="col-md-6">
+              <label for="instagramLink" class="rh-form-label">Instagram Profile</label>
+              <input type="url" name="instagramLink" id="instagramLink" class="rh-form-control" placeholder="https://instagram.com/yourprofile">
+              <div class="rh-form-hint">Optional. Official business or brand profile.</div>
+            </div>
+
+            <!-- Experience in Music Distribution -->
+            <div class="col-12">
+              <label for="experience" class="rh-form-label">Experience in Music Distribution <span class="text-danger">*</span></label>
+              <textarea name="experience" id="experience" class="rh-form-control" rows="3" placeholder="Tell us about your distribution history, number of clients, catalog size, previous releases..." required></textarea>
+              <div class="rh-form-hint">Brief summary of your track record in digital music distribution.</div>
+            </div>
+
+            <!-- Platforms You Distribute To -->
+            <div class="col-12">
+              <label class="rh-form-label">Platforms you distribute to <span class="text-danger">*</span></label>
+              <div class="rh-platforms-grid">
+                <% const platforms = ['Spotify', 'Apple Music', 'JioSaavn', 'Gaana', 'YouTube Music', 'Amazon Music', 'Tidal', 'Deezer', 'Boomplay']; %>
+                <% platforms.forEach(platform => { %>
+                  <label class="rh-platform-checkbox-card" for="plat_<%= platform.replace(/\s+/g, '') %>">
+                    <input class="form-check-input rh-platform-checkbox" type="checkbox" name="platforms" value="<%= platform %>" id="plat_<%= platform.replace(/\s+/g, '') %>">
+                    <span class="rh-platform-name"><%= platform %></span>
+                  </label>
+                <% }); %>
+              </div>
+              <div class="rh-form-hint">Select all streaming DSPs and digital platforms currently supported.</div>
+              <div id="platformsError" class="rh-form-error text-danger small mt-1 d-none">Please select at least one platform.</div>
+            </div>
+
+            <!-- State -->
+            <div class="col-md-6">
+              <label for="stateSelect" class="rh-form-label">State <span class="text-danger">*</span></label>
+              <div class="rh-select-wrapper">
+                <select name="state" id="stateSelect" class="rh-form-select" required onchange="updateLocationValue()">
+                  <option value="">Select State</option>
+                  <option value="Andhra Pradesh">Andhra Pradesh</option>
+                  <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                  <option value="Assam">Assam</option>
+                  <option value="Bihar">Bihar</option>
+                  <option value="Chhattisgarh">Chhattisgarh</option>
+                  <option value="Goa">Goa</option>
+                  <option value="Gujarat">Gujarat</option>
+                  <option value="Haryana">Haryana</option>
+                  <option value="Himachal Pradesh">Himachal Pradesh</option>
+                  <option value="Jharkhand">Jharkhand</option>
+                  <option value="Karnataka">Karnataka</option>
+                  <option value="Kerala">Kerala</option>
+                  <option value="Madhya Pradesh">Madhya Pradesh</option>
+                  <option value="Maharashtra">Maharashtra</option>
+                  <option value="Manipur">Manipur</option>
+                  <option value="Meghalaya">Meghalaya</option>
+                  <option value="Mizoram">Mizoram</option>
+                  <option value="Nagaland">Nagaland</option>
+                  <option value="Odisha">Odisha</option>
+                  <option value="Punjab">Punjab</option>
+                  <option value="Rajasthan">Rajasthan</option>
+                  <option value="Sikkim">Sikkim</option>
+                  <option value="Tamil Nadu">Tamil Nadu</option>
+                  <option value="Telangana">Telangana</option>
+                  <option value="Tripura">Tripura</option>
+                  <option value="Uttar Pradesh">Uttar Pradesh</option>
+                  <option value="Uttarakhand">Uttarakhand</option>
+                  <option value="West Bengal">West Bengal</option>
+                  <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+                  <option value="Chandigarh">Chandigarh</option>
+                  <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option>
+                  <option value="Delhi">Delhi</option>
+                  <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                  <option value="Ladakh">Ladakh</option>
+                  <option value="Lakshadweep">Lakshadweep</option>
+                  <option value="Puducherry">Puducherry</option>
+                </select>
+              </div>
+              <div class="rh-form-hint">State of legal operation.</div>
+            </div>
+
+            <!-- City -->
+            <div class="col-md-6">
+              <label for="cityInput" class="rh-form-label">City <span class="text-danger">*</span></label>
+              <input type="text" name="city" id="cityInput" class="rh-form-control" placeholder="Enter your city" required oninput="updateLocationValue()">
+              <div class="rh-form-hint">City of primary headquarters or office.</div>
+            </div>
+
+            <!-- Hidden Location Input synced from City & State -->
+            <input type="hidden" name="location" id="locationInput">
+
+            <!-- ID Proof Type -->
+            <div class="col-md-6">
+              <label for="idProofType" class="rh-form-label">ID Proof Type <span class="text-danger">*</span></label>
+              <div class="rh-select-wrapper">
+                <select name="idProofType" id="idProofType" class="rh-form-select" required>
+                  <option value="">Select ID Proof</option>
+                  <option value="Aadhaar Card">Aadhaar Card</option>
+                  <option value="PAN Card">PAN Card</option>
+                  <option value="Driving License">Driving License</option>
+                  <option value="GST Certificate">GST Certificate</option>
+                  <option value="Passport">Passport</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="rh-form-hint">Entity or authorized representative proof.</div>
+            </div>
+
+            <!-- File Upload -->
+            <div class="col-md-6">
+              <label class="rh-form-label">Upload ID Proof (JPG/PNG, max 5MB) <span class="text-danger">*</span></label>
+              <div class="rh-file-upload-card" id="fileUploadContainer">
+                <input type="file" name="idProofFile" id="idProofFile" class="rh-file-input visually-hidden" accept=".jpg,.jpeg,.png" required>
+                <label for="idProofFile" class="rh-file-dropzone" id="fileDropzone">
+                  <div class="rh-file-icon-box">
+                    <i class="bi bi-cloud-arrow-up"></i>
+                  </div>
+                  <div class="rh-file-meta">
+                    <span class="rh-file-title" id="fileTitleDisplay">Click or tap to upload ID Proof</span>
+                    <span class="rh-file-desc" id="fileDescDisplay">JPG, JPEG or PNG up to 5MB</span>
+                  </div>
+                  <span class="rh-file-action-pill">Choose File</span>
+                </label>
+              </div>
+              <div id="fileUploadError" class="rh-form-error text-danger small mt-1 d-none"></div>
+            </div>
+
+            <!-- Consent & Fee Agreement Panel (Light Cream/Off-white, NOT Black) -->
+            <div class="col-12">
+              <div class="rh-consent-panel">
+                <div class="form-check rh-consent-check">
+                  <input class="form-check-input" type="checkbox" id="agree" name="agreedToTerms" required>
+                  <label class="form-check-label" for="agree">
+                    I understand that my application is subject to review by the Rapira team. I agree to pay the registration fee (if applicable) and platform commission on successful distribution services.
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="col-12">
+              <div class="rh-form-actions">
+                <% const distFee = (typeof websiteSettings !== 'undefined' && websiteSettings && websiteSettings.registrationFees && websiteSettings.registrationFees.distributorRegistrationFee > 0) ? websiteSettings.registrationFees.distributorRegistrationFee : 0; %>
+                <button type="submit" class="rh-btn-submit" id="distributorSubmitBtn">
+                  <% if (distFee > 0) { %>
+                    <i class="bi bi-credit-card"></i>
+                    <span>Pay ₹<%= distFee %> &amp; Submit Application</span>
+                  <% } else { %>
+                    <i class="bi bi-check-circle"></i>
+                    <span>Submit Application</span>
+                  <% } %>
+                </button>
+                <a href="/users/job-portal" class="rh-btn-cancel">Cancel</a>
+              </div>
+            </div>
+
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
 </div>
+
+<style>
+  /* ========================================================
+     RAPIRA Application Forms (Producer & Distributor) Theme
+     Scoped to .rh-app-form-page
+     ======================================================== */
+  .rh-app-form-page {
+    background-color: #FCF0E4;
+    min-height: calc(100vh - 80px);
+    padding: 24px 0 95px 0;
+    color: #3B302B;
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .rh-app-container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  /* Top Navigation Button */
+  .rh-app-top-nav {
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .rh-app-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 18px;
+    background: transparent;
+    color: #7A1A10;
+    border: 1.5px solid #8B2018;
+    border-radius: 50px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    line-height: 1.2;
+  }
+
+  .rh-app-back-btn:hover {
+    background: #F8DFD2;
+    color: #9F190E;
+    border-color: #9F190E;
+    transform: translateX(-2px);
+  }
+
+  .rh-app-back-btn i {
+    font-size: 0.95rem;
+    transition: transform 0.2s ease;
+  }
+
+  .rh-app-back-btn:hover i {
+    transform: translateX(-3px);
+  }
+
+  /* Main Form Card */
+  .rh-app-card {
+    background: #FFFCF8;
+    border: 1.5px solid #EAC8B7;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(159, 25, 14, 0.05);
+    overflow: hidden;
+  }
+
+  /* Card Header */
+  .rh-app-card-header {
+    background: #FAF0E6;
+    border-bottom: 1.5px solid #EAC8B7;
+    padding: 28px 32px 24px 32px;
+  }
+
+  .rh-app-header-badge {
+    display: inline-flex;
+    align-items: center;
+    background: #F4DBD0;
+    color: #9F190E;
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .rh-app-title {
+    font-family: 'Titan One', 'Poppins', cursive, sans-serif;
+    font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+    font-weight: 400;
+    color: #9F190E;
+    margin: 0 0 8px 0;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .rh-app-subtitle {
+    font-size: 0.92rem;
+    color: #75645B;
+    margin: 0;
+    line-height: 1.5;
+    max-width: 680px;
+  }
+
+  /* Card Body */
+  .rh-app-card-body {
+    padding: 32px;
+  }
+
+  /* Form Labels */
+  .rh-form-label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #3B302B;
+    margin-bottom: 6px;
+  }
+
+  /* Helper Hint */
+  .rh-form-hint {
+    font-size: 0.78rem;
+    color: #75645B;
+    margin-top: 5px;
+    line-height: 1.4;
+  }
+
+  /* Inputs, Textareas, Selects */
+  .rh-form-control,
+  .rh-form-select {
+    width: 100%;
+    background-color: #FFFFFF !important;
+    color: #3B302B !important;
+    border: 1.5px solid #EAC8B7 !important;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .rh-form-control::placeholder {
+    color: #9A8980 !important;
+    opacity: 1;
+  }
+
+  .rh-form-control:focus,
+  .rh-form-select:focus {
+    border-color: #9F190E !important;
+    box-shadow: 0 0 0 3px rgba(159, 25, 14, 0.15) !important;
+    outline: none;
+    background-color: #FFFFFF !important;
+    color: #3B302B !important;
+  }
+
+  textarea.rh-form-control {
+    resize: vertical;
+    min-height: 80px;
+  }
+
+  /* Input Group with Prefix */
+  .rh-input-group {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .rh-input-prefix {
+    display: flex;
+    align-items: center;
+    padding: 10px 14px;
+    background-color: #FAF0E6;
+    border: 1.5px solid #EAC8B7;
+    border-right: none;
+    border-top-left-radius: 12px;
+    border-bottom-left-radius: 12px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #75645B;
+  }
+
+  .rh-input-group .rh-form-control {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  /* Select Styling with Custom Arrow */
+  .rh-select-wrapper {
+    position: relative;
+    width: 100%;
+  }
+
+  .rh-form-select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 36px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%239F190E' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 14px;
+    cursor: pointer;
+  }
+
+  .rh-form-select option {
+    background-color: #FFFFFF;
+    color: #3B302B;
+    padding: 8px 12px;
+  }
+
+  /* Platform Checkboxes Grid */
+  .rh-platforms-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .rh-platform-checkbox-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #FFFDF8;
+    border: 1.5px solid #EAC8B7;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+    margin: 0;
+  }
+
+  .rh-platform-checkbox-card:hover {
+    border-color: #9F190E;
+    background: #FAF0E6;
+  }
+
+  .rh-platform-checkbox-card:has(.rh-platform-checkbox:checked) {
+    background: #FAF0E6;
+    border-color: #9F190E;
+    box-shadow: 0 2px 6px rgba(159, 25, 14, 0.08);
+  }
+
+  .rh-platform-checkbox {
+    width: 1.15rem;
+    height: 1.15rem;
+    min-width: 1.15rem;
+    min-height: 1.15rem;
+    border: 1.5px solid #C49886;
+    border-radius: 4px;
+    accent-color: #9F190E;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  .rh-platform-name {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: #3B302B;
+  }
+
+  /* File Upload Card */
+  .rh-file-upload-card {
+    border: 2px dashed #DFAFA0;
+    background-color: #FAF0E6;
+    border-radius: 14px;
+    padding: 16px 20px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+
+  .rh-file-upload-card:hover,
+  .rh-file-upload-card.drag-over {
+    border-color: #9F190E;
+    background-color: #F8E7DB;
+  }
+
+  .rh-file-dropzone {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    width: 100%;
+    margin: 0;
+  }
+
+  .rh-file-icon-box {
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    border-radius: 12px;
+    background: #FFFCF8;
+    border: 1px solid #EAC8B7;
+    color: #9F190E;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+  }
+
+  .rh-file-meta {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .rh-file-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #3B302B;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rh-file-desc {
+    font-size: 0.76rem;
+    color: #75645B;
+    margin-top: 2px;
+  }
+
+  .rh-file-action-pill {
+    padding: 6px 14px;
+    background: #9F190E;
+    color: #FFFFFF;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.2s ease;
+  }
+
+  .rh-file-upload-card:hover .rh-file-action-pill {
+    background: #83140B;
+  }
+
+  /* Consent Panel (Light Cream/Off-white, NOT Black) */
+  .rh-consent-panel {
+    background-color: #FAF0E6;
+    border: 1.5px solid #EAC8B7;
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+
+  .rh-consent-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 0;
+  }
+
+  .rh-consent-check .form-check-input {
+    width: 1.25rem;
+    height: 1.25rem;
+    min-width: 1.25rem;
+    min-height: 1.25rem;
+    margin-top: 2px;
+    border: 1.5px solid #C49886;
+    border-radius: 4px;
+    accent-color: #9F190E;
+    cursor: pointer;
+  }
+
+  .rh-consent-check .form-check-input:checked {
+    background-color: #9F190E;
+    border-color: #9F190E;
+  }
+
+  .rh-consent-check .form-check-label {
+    font-size: 0.88rem;
+    color: #3B302B;
+    line-height: 1.45;
+    cursor: pointer;
+  }
+
+  /* Action Buttons */
+  .rh-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 8px;
+  }
+
+  .rh-btn-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 46px;
+    min-height: 44px;
+    padding: 0 28px;
+    background-color: #9F190E;
+    color: #FFFFFF !important;
+    border: none;
+    border-radius: 50px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none !important;
+    box-shadow: 0 4px 14px rgba(159, 25, 14, 0.25);
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+
+  .rh-btn-submit:hover {
+    background-color: #83140B;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(159, 25, 14, 0.35);
+  }
+
+  .rh-btn-submit:active {
+    transform: translateY(1px);
+  }
+
+  .rh-btn-cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 46px;
+    min-height: 44px;
+    padding: 0 24px;
+    background: transparent;
+    color: #7A1A10 !important;
+    border: 1.5px solid #8B2018;
+    border-radius: 50px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: all 0.2s ease;
+  }
+
+  .rh-btn-cancel:hover {
+    background-color: #F8DFD2;
+    color: #9F190E !important;
+    border-color: #9F190E;
+  }
+
+  /* Responsive Adjustments */
+  @media (max-width: 991.98px) {
+    .rh-platforms-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .rh-app-form-page {
+      padding: 16px 0 95px 0;
+    }
+
+    .rh-app-container {
+      padding-left: 14px;
+      padding-right: 14px;
+    }
+
+    .rh-app-card {
+      border-radius: 16px;
+    }
+
+    .rh-app-card-header {
+      padding: 20px 18px;
+    }
+
+    .rh-app-card-body {
+      padding: 20px 16px;
+    }
+
+    .rh-app-title {
+      font-size: 1.6rem;
+    }
+
+    .rh-app-subtitle {
+      font-size: 0.85rem;
+    }
+
+    .rh-platforms-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .rh-file-dropzone {
+      gap: 12px;
+    }
+
+    .rh-file-icon-box {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      font-size: 1.2rem;
+    }
+
+    .rh-file-action-pill {
+      display: none;
+    }
+
+    .rh-form-actions {
+      flex-direction: column;
+      width: 100%;
+      gap: 10px;
+    }
+
+    .rh-btn-submit,
+    .rh-btn-cancel {
+      width: 100%;
+      height: 44px;
+      font-size: 0.9rem;
+    }
+  }
+
+  @media (max-width: 359.98px) {
+    .rh-platforms-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
 
 <script>
   function updateLocationValue() {
-    const state = document.getElementById('stateSelect').value;
-    const city = document.getElementById('cityInput').value;
+    const stateEl = document.getElementById('stateSelect');
+    const cityEl = document.getElementById('cityInput');
     const locationInput = document.getElementById('locationInput');
     
-    if (state && city) {
-      locationInput.value = city + ", " + state;
-    } else {
-      locationInput.value = "";
+    const state = stateEl ? stateEl.value.trim() : '';
+    const city = cityEl ? cityEl.value.trim() : '';
+    
+    if (locationInput) {
+      if (state && city) {
+        locationInput.value = city + ", " + state;
+      } else if (city) {
+        locationInput.value = city;
+      } else if (state) {
+        locationInput.value = state;
+      } else {
+        locationInput.value = "";
+      }
     }
   }
-</script>
 
+  (function() {
+    // Initial call to ensure location field is synced
+    updateLocationValue();
+
+    const fileInput = document.getElementById('idProofFile');
+    const fileTitleDisplay = document.getElementById('fileTitleDisplay');
+    const fileDescDisplay = document.getElementById('fileDescDisplay');
+    const fileUploadError = document.getElementById('fileUploadError');
+    const fileDropzone = document.getElementById('fileUploadContainer');
+
+    if (fileInput) {
+      fileInput.addEventListener('change', function(e) {
+        handleFileSelection(this.files[0]);
+      });
+    }
+
+    function handleFileSelection(file) {
+      fileUploadError.classList.add('d-none');
+      fileUploadError.textContent = '';
+
+      if (!file) {
+        fileTitleDisplay.textContent = 'Click or tap to upload ID Proof';
+        fileDescDisplay.textContent = 'JPG, JPEG or PNG up to 5MB';
+        return;
+      }
+
+      const validTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+      const maxBytes = 5 * 1024 * 1024;
+
+      if (!validTypes.includes(file.type) && !/\.(jpe?g|png)$/i.test(file.name)) {
+        fileUploadError.textContent = 'Invalid file type. Please upload a JPG or PNG image.';
+        fileUploadError.classList.remove('d-none');
+        fileInput.value = '';
+        fileTitleDisplay.textContent = 'Click or tap to upload ID Proof';
+        return;
+      }
+
+      if (file.size > maxBytes) {
+        fileUploadError.textContent = 'File exceeds 5MB size limit. Please choose a smaller image.';
+        fileUploadError.classList.remove('d-none');
+        fileInput.value = '';
+        fileTitleDisplay.textContent = 'Click or tap to upload ID Proof';
+        return;
+      }
+
+      const sizeStr = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+      fileTitleDisplay.textContent = file.name;
+      fileDescDisplay.textContent = sizeStr + ' • Ready to upload';
+    }
+
+    // Drag and drop handlers
+    if (fileDropzone) {
+      ['dragenter', 'dragover'].forEach(eventName => {
+        fileDropzone.addEventListener(eventName, e => {
+          e.preventDefault();
+          e.stopPropagation();
+          fileDropzone.classList.add('drag-over');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(eventName => {
+        fileDropzone.addEventListener(eventName, e => {
+          e.preventDefault();
+          e.stopPropagation();
+          fileDropzone.classList.remove('drag-over');
+        });
+      });
+
+      fileDropzone.addEventListener('drop', e => {
+        const dt = e.dataTransfer;
+        if (dt && dt.files && dt.files.length > 0) {
+          fileInput.files = dt.files;
+          handleFileSelection(dt.files[0]);
+        }
+      });
+    }
+
+    // Platform validation & form submission check
+    const distributorForm = document.getElementById('distributorForm');
+    const platformsError = document.getElementById('platformsError');
+
+    if (distributorForm) {
+      distributorForm.addEventListener('submit', function(e) {
+        updateLocationValue();
+        const checkedPlatforms = this.querySelectorAll('input[name="platforms"]:checked');
+        if (checkedPlatforms.length === 0) {
+          e.preventDefault();
+          e.stopPropagation();
+          platformsError.classList.remove('d-none');
+          const firstPlat = this.querySelector('input[name="platforms"]');
+          if (firstPlat) firstPlat.focus();
+          return false;
+        } else {
+          platformsError.classList.add('d-none');
+        }
+
+        if (!this.checkValidity()) {
+          e.preventDefault();
+          e.stopPropagation();
+          const firstInvalid = this.querySelector(':invalid');
+          if (firstInvalid) firstInvalid.focus();
+        }
+      });
+
+      // Clear platform error on change
+      distributorForm.querySelectorAll('input[name="platforms"]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          if (distributorForm.querySelectorAll('input[name="platforms"]:checked').length > 0) {
+            platformsError.classList.add('d-none');
+          }
+        });
+      });
+    }
+  })();
+</script>
