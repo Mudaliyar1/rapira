@@ -1,0 +1,23 @@
+<% if (pagination && pagination.totalPages > 1) { %>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-3 border-top border-secondary">
+    <small class="text-white-50">
+      Showing <%= ((pagination.page - 1) * pagination.limit) + 1 %>-<%= Math.min(pagination.page * pagination.limit, pagination.totalItems) %>
+      of <%= pagination.totalItems %>
+    </small>
+    <nav aria-label="Pagination">
+      <ul class="pagination pagination-sm mb-0">
+        <li class="page-item <%= pagination.page <= 1 ? 'disabled' : '' %>">
+          <a class="page-link" href="?page=<%= pagination.page - 1 %>&<%= pagination.queryString %>">Previous</a>
+        </li>
+        <% for (let p = Math.max(1, pagination.page - 2); p <= Math.min(pagination.totalPages, pagination.page + 2); p++) { %>
+          <li class="page-item <%= p === pagination.page ? 'active' : '' %>">
+            <a class="page-link" href="?page=<%= p %>&<%= pagination.queryString %>"><%= p %></a>
+          </li>
+        <% } %>
+        <li class="page-item <%= pagination.page >= pagination.totalPages ? 'disabled' : '' %>">
+          <a class="page-link" href="?page=<%= pagination.page + 1 %>&<%= pagination.queryString %>">Next</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+<% } %>

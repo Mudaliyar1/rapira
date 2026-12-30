@@ -32,6 +32,26 @@ const { sendAccountDeletionNotification } = require('../utils/brevoEmailService'
 const { getAllCollectionStats, formatBytes } = require('../utils/storageStats');
 const bcrypt = require('bcryptjs');
 
+function getAdminPagination(req, defaultLimit = 25) {
+  const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || defaultLimit, 10), 100);
+  return { page, limit, skip: (page - 1) * limit };
+}
+
+function buildAdminPagination(req, page, limit, totalItems) {
+  const query = new URLSearchParams(req.query);
+  query.delete('page');
+  query.delete('limit');
+  const totalPages = Math.max(Math.ceil(totalItems / limit), 1);
+  return {
+    page,
+    limit,
+    totalItems,
+    totalPages,
+    queryString: query.toString()
+  };
+}
+
 async function cleanupVenuesOwnedByUser(userId) {
   const ownedVenues = await Venue.find({ createdBy: userId }).select('_id').lean();
   const venueIds = ownedVenues.map(v => v._id);
@@ -433,10 +453,12 @@ router.get('/users', isLoggedIn, hasAdminPermission('manage_users_list'), async 
 
     // Merge with dummy data if enabled
     const userResult = await dummyDataHelper.mergeWithDummyData(realUsers, 'users', { shuffle: true });
+    const userPagination = getAdminPagination(req);
+    const pagedUsers = userResult.data.slice(userPagination.skip, userPagination.skip + userPagination.limit);
 
     // Attach assigned roles to each user (post-merge to align with shuffled data)
-    if (userResult.data && userResult.data.length) {
-      userResult.data.forEach(u => {
+    if (pagedUsers && pagedUsers.length) {
+      pagedUsers.forEach(u => {
         const uid = u && u._id && u._id.toString ? u._id.toString() : null;
         u.assignedRoles = uid && userRoleMap[uid] ? userRoleMap[uid] : [];
       });
@@ -451,7 +473,8 @@ router.get('/users', isLoggedIn, hasAdminPermission('manage_users_list'), async 
     res.render('admin/users-new', {
       layout: 'admin',
       currentPath: '/admin/users',
-      users: userResult.data,
+      users: pagedUsers,
+      pagination: buildAdminPagination(req, userPagination.page, userPagination.limit, userResult.totalCount),
       searchParams: {
         search: search || '',
         role: role || 'all',
@@ -1214,6 +1237,7 @@ router.get('/concerts', isLoggedIn, hasAdminPermission('manage_concerts_list'), 
 
     // Merge with dummy data if enabled
     const concertResult = await dummyDataHelper.mergeWithDummyData(realConcerts, 'concerts', { shuffle: true });
+    const concertPagination = getAdminPagination(req);
 
     // Get statistics (only real data)
     const totalConcerts = await Concert.countDocuments();
@@ -1246,7 +1270,8 @@ router.get('/concerts', isLoggedIn, hasAdminPermission('manage_concerts_list'), 
       layout: 'admin',
       currentPath: '/admin/concerts',
       title: 'Manage Concerts',
-      concerts: concertResult.data,
+      concerts: concertResult.data.slice(concertPagination.skip, concertPagination.skip + concertPagination.limit),
+      pagination: buildAdminPagination(req, concertPagination.page, concertPagination.limit, concertResult.totalCount),
       venues,
       searchParams: {
         search: search || '',
@@ -2074,6 +2099,10 @@ router.get('/artists', isLoggedIn, hasAdminPermission('manage_artists'), async (
     const intermediateArtists = await Artist.countDocuments({ artistLevel: 'Intermediate' });
     const establishedArtists = await Artist.countDocuments({ artistLevel: 'Established' });
 
+    const artistPagination = getAdminPagination(req);
+    const artistTotal = artists.length;
+    artists = artists.slice(artistPagination.skip, artistPagination.skip + artistPagination.limit);
+
     // Get unique genres, states, and cities for filter dropdowns
     const allArtists = await Artist.find().distinct('genre');
     const genres = allArtists.filter(g => g && g !== 'Not specified').sort();
@@ -2089,6 +2118,7 @@ router.get('/artists', isLoggedIn, hasAdminPermission('manage_artists'), async (
       currentPath: '/admin/artists',
       title: 'Manage Artists',
       artists,
+      pagination: buildAdminPagination(req, artistPagination.page, artistPagination.limit, artistTotal),
       searchParams: {
         search: search || '',
         genre: genre || 'all',
@@ -2865,6 +2895,10 @@ router.get('/tickets', isLoggedIn, hasAdminPermission('manage_tickets'), async (
       });
     }
 
+    const ticketPagination = getAdminPagination(req);
+    const ticketTotal = tickets.length;
+    tickets = tickets.slice(ticketPagination.skip, ticketPagination.skip + ticketPagination.limit);
+
     // Get statistics
     const totalTickets = await Ticket.countDocuments();
     const completedTickets = await Ticket.countDocuments({ paymentStatus: 'completed' });
@@ -2881,6 +2915,7 @@ router.get('/tickets', isLoggedIn, hasAdminPermission('manage_tickets'), async (
       currentPath: '/admin/tickets',
       title: 'Tickets Management',
       tickets,
+      pagination: buildAdminPagination(req, ticketPagination.page, ticketPagination.limit, ticketTotal),
       searchParams: {
         search: search || '',
         status: status || 'all',
@@ -3185,6 +3220,7 @@ router.get('/pages', isLoggedIn, hasAdminPermission('manage_pages'), async (req,
 
     // Merge with dummy data if enabled
     const pageResult = await dummyDataHelper.mergeWithDummyData(realPages, 'pages', { shuffle: true });
+    const pagePagination = getAdminPagination(req);
 
     // Get statistics (only real data)
     const totalPages = await Page.countDocuments();
@@ -3196,7 +3232,8 @@ router.get('/pages', isLoggedIn, hasAdminPermission('manage_pages'), async (req,
       layout: 'admin',
       currentPath: '/admin/pages',
       title: 'Manage Pages',
-      pages: pageResult.data,
+      pages: pageResult.data.slice(pagePagination.skip, pagePagination.skip + pagePagination.limit),
+      pagination: buildAdminPagination(req, pagePagination.page, pagePagination.limit, pageResult.totalCount),
       searchParams: {
         search: search || '',
         published: published || 'all',
@@ -5119,11 +5156,16 @@ router.get('/distribution-requests', isLoggedIn, hasAdminPermission('manage_dist
       });
     }
 
+    const requestPagination = getAdminPagination(req);
+    const requestTotal = requests.length;
+    requests = requests.slice(requestPagination.skip, requestPagination.skip + requestPagination.limit);
+
     res.render('admin/distribution-requests', {
       layout: 'admin',
       title: 'Distribution Requests',
       currentPath: '/admin/distribution-requests',
       requests,
+      pagination: buildAdminPagination(req, requestPagination.page, requestPagination.limit, requestTotal),
       filters: {
         status: status || 'all',
         paymentStatus: paymentStatus || 'all',
