@@ -58,7 +58,7 @@ router.get('/', isLoggedIn, requireDistributorRole, async (req, res) => {
             return sum + (req.price || 0);
         }, 0);
 
-        res.render('distributor/dashboard', {
+            res.render('distributor/dashboard-redesigned', {
             layout: false,
             title: 'Distributor Dashboard',
             currentPath: '/distributor-dashboard',
@@ -253,7 +253,7 @@ router.post('/requests/:id/status', isLoggedIn, requireDistributorRole, async (r
 // Artists List
 router.get('/artists', isLoggedIn, requireDistributorRole, async (req, res) => {
     try {
-        const { email, state } = req.query;
+        const { email, name, state, artistLevel } = req.query;
 
         // Find all artists
         let artists = await Artist.find()
@@ -266,6 +266,11 @@ router.get('/artists', isLoggedIn, requireDistributorRole, async (req, res) => {
             artists = artists.filter(a => a.user && a.user.email.toLowerCase().includes(emailSearch));
         }
 
+        if (name) {
+            const nameSearch = name.toLowerCase().trim();
+            artists = artists.filter(a => a.user && a.user.name.toLowerCase().includes(nameSearch));
+        }
+
         if (state) {
             const stateSearch = state.toLowerCase();
             artists = artists.filter(a => {
@@ -273,6 +278,10 @@ router.get('/artists', isLoggedIn, requireDistributorRole, async (req, res) => {
                 const artistCity = (a.city || '').toLowerCase();
                 return artistState.includes(stateSearch) || artistCity.includes(stateSearch);
             });
+        }
+
+        if (artistLevel && ['Beginner', 'Intermediate', 'Established'].includes(artistLevel)) {
+            artists = artists.filter(a => a.artistLevel === artistLevel);
         }
 
         const allStatesRaw = (await Artist.find().select('state')).map(a => a.state).filter(Boolean);
@@ -283,7 +292,9 @@ router.get('/artists', isLoggedIn, requireDistributorRole, async (req, res) => {
             title: 'Discover Artists',
             currentPath: '/distributor-dashboard/artists',
             searchEmail: email || '',
+            searchName: name || '',
             searchState: state || '',
+            searchArtistLevel: artistLevel || '',
             statesList,
             artists,
             distributorUser: req.session.user

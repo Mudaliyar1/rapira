@@ -45,7 +45,14 @@ router.get('/distributors', isLoggedIn, isArtist, async (req, res) => {
 
         // Find all users with the distributor role
         const distributorUserRoles = await UserRole.find({ role: distributorRole._id }).populate('user');
-        const validDistributorUsers = distributorUserRoles.map(ur => ur.user).filter(u => u && u._id);
+        const validDistributorUsers = Array.from(
+            new Map(
+                distributorUserRoles
+                    .map(ur => ur.user)
+                    .filter(u => u && u._id)
+                    .map(user => [user._id.toString(), user])
+            ).values()
+        );
         const validUserIds = validDistributorUsers.map(u => u._id);
 
         // Get apps for metadata (even if not 'approved', assuming if they have role they are legit)
@@ -55,7 +62,7 @@ router.get('/distributors', isLoggedIn, isArtist, async (req, res) => {
 
         const activePackages = await DistributionPackage.find({ distributor: { $in: validUserIds }, isActive: true }).populate('distributor');
 
-        const distributorProfiles = [];
+        const distributorProfileMap = new Map();
         const uniquePlatforms = new Set();
         const uniqueStates = new Set();
         const uniqueCities = new Set();
@@ -109,15 +116,27 @@ router.get('/distributors', isLoggedIn, isArtist, async (req, res) => {
             }
 
             if (match) {
-                distributorProfiles.push({
-                    user: user,
-                    packages: [pkg], // Only put THIS package in the array so it formats as a single package card
-                    location: location,
-                    platforms: packagePlatforms,
-                    companyName: companyName
-                });
+                const distributorId = user._id.toString();
+                if (!distributorProfileMap.has(distributorId)) {
+                    distributorProfileMap.set(distributorId, {
+                        user,
+                        packages: [],
+                        location,
+                        platforms: [],
+                        companyName
+                    });
+                }
+
+                const distributorProfile = distributorProfileMap.get(distributorId);
+                distributorProfile.packages.push(pkg);
+                distributorProfile.platforms = Array.from(new Set([
+                    ...distributorProfile.platforms,
+                    ...packagePlatforms
+                ]));
             }
         }
+
+        const distributorProfiles = Array.from(distributorProfileMap.values());
 
         res.render('users/artist-distribution', {
             layout: false,

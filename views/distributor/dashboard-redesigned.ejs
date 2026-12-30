@@ -1,0 +1,49 @@
+<%- include('../partials/distributor-header') %>
+
+<main class="distributor-command-center">
+  <section class="distributor-hero">
+    <div>
+      <span class="distributor-kicker"><i class="bi bi-broadcast-pin me-2"></i>Distribution workspace</span>
+      <h2>Move great music forward.</h2>
+      <p>Track your pipeline, packages, and artist relationships from one clear workspace.</p>
+    </div>
+    <div class="distributor-hero-actions">
+      <a href="/distributor-dashboard/packages" class="distributor-btn distributor-btn-secondary"><i class="bi bi-box-seam me-2"></i>Manage packages</a>
+      <a href="/distributor-dashboard/requests" class="distributor-btn distributor-btn-primary"><i class="bi bi-journal-plus me-2"></i>View requests</a>
+    </div>
+  </section>
+
+  <section class="distributor-metrics" aria-label="Distributor overview">
+    <article class="distributor-metric"><span class="distributor-metric-icon"><i class="bi bi-hourglass-split"></i></span><div><small>Pending requests</small><strong><%= stats.pendingRequests %></strong><span>need your review</span></div></article>
+    <article class="distributor-metric"><span class="distributor-metric-icon"><i class="bi bi-check2-circle"></i></span><div><small>Active packages</small><strong><%= stats.activePackages %></strong><span>available to artists</span></div></article>
+    <article class="distributor-metric"><span class="distributor-metric-icon"><i class="bi bi-currency-rupee"></i></span><div><small>Total earnings</small><strong>₹<%= stats.lifetimeEarned ? stats.lifetimeEarned.toFixed(2) : '0.00' %></strong><span>lifetime payout</span></div></article>
+  </section>
+
+  <section class="distributor-directory-panel">
+    <header class="distributor-panel-header">
+      <div><span class="distributor-section-label">Artist network</span><h3>Discover artists</h3><p>Find artists whose next release could use your distribution reach.</p></div>
+      <a href="/distributor-dashboard/artists" class="distributor-btn distributor-btn-secondary">View directory <i class="bi bi-arrow-up-right ms-2"></i></a>
+    </header>
+    <div class="distributor-artist-grid">
+      <% if (artists && artists.length > 0) { %>
+        <% artists.slice(0, 8).forEach(artist => { %>
+          <a href="/distributor-dashboard/artists/<%= artist._id %>" class="distributor-artist-card">
+            <img src="<%= (artist.user.profileImage && artist.user.profileImage !== '/images/default-profile.svg') ? artist.user.profileImage : ('https://ui-avatars.com/api/?name=' + encodeURIComponent(artist.user.name.charAt(0).toUpperCase()) + '&background=343434&color=fff&bold=true') %>" alt="<%= artist.user.name %>">
+            <span><strong><%= artist.user.name %></strong><small><%= artist.state || 'India' %></small></span>
+            <i class="bi bi-arrow-up-right"></i>
+          </a>
+        <% }); %>
+      <% } else { %>
+        <div class="distributor-empty"><i class="bi bi-people"></i><strong>No artists found yet.</strong><span>The artist directory will appear here as profiles become available.</span></div>
+      <% } %>
+    </div>
+  </section>
+
+  <section class="distributor-shortcuts">
+    <a href="/distributor-dashboard/requests"><i class="bi bi-journal-text"></i><span><strong>Distribution requests</strong><small>Review and update submissions</small></span><i class="bi bi-arrow-right"></i></a>
+    <a href="/distributor-dashboard/earnings"><i class="bi bi-wallet2"></i><span><strong>Earnings</strong><small>See your completed payouts</small></span><i class="bi bi-arrow-right"></i></a>
+    <a href="/distributor-dashboard/packages"><i class="bi bi-box-seam"></i><span><strong>Packages</strong><small>Shape your service offers</small></span><i class="bi bi-arrow-right"></i></a>
+  </section>
+</main>
+
+<%- include('../partials/distributor-footer') %>

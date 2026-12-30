@@ -11,14 +11,45 @@
   <!-- Custom CSS -->
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/profile-images.css">
+  <link rel="stylesheet" href="/css/artist-dashboard.css?v=artist-readability-6">
   <!-- Google Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <% if (typeof extraStyles !== 'undefined') { %>
     <%- extraStyles %>
   <% } %>
 </head>
-<body>
-  <div class="admin-layout artist-content">
+<body class="artist-workspace">
+  <script>
+    // Legacy artist templates contain inline black !important rules. Normalize only
+    // elements inside the artist workspace so other dashboards are untouched.
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('.artist-main [style]').forEach(function (element) {
+        var inlineStyle = element.getAttribute('style') || '';
+        if (!element.closest('.alert-info, .artist-light-info, .form-control-plaintext.bg-light') && /color\s*:\s*#(?:000|000000|111|111111)\b/i.test(inlineStyle)) {
+          element.style.setProperty('color', '#f5f7fb', 'important');
+          element.style.setProperty('-webkit-text-fill-color', '#f5f7fb', 'important');
+        }
+      });
+
+      document.querySelectorAll('.artist-main table').forEach(function (table) {
+        table.style.setProperty('background-color', '#20242a', 'important');
+        table.style.setProperty('--bs-table-bg', '#20242a', 'important');
+        table.style.setProperty('--bs-table-color', '#fff', 'important');
+        table.querySelectorAll('thead, thead th').forEach(function (element) {
+          element.style.setProperty('background-color', '#303641', 'important');
+          element.style.setProperty('color', '#fff', 'important');
+        });
+        table.querySelectorAll('tbody, tbody tr, tbody td').forEach(function (element) {
+          element.style.setProperty('background-color', '#20242a', 'important');
+          element.style.setProperty('color', '#fff', 'important');
+        });
+        table.querySelectorAll('tbody td *').forEach(function (element) {
+          element.style.setProperty('color', '#fff', 'important');
+        });
+      });
+    });
+  </script>
+  <div class="admin-layout artist-content artist-shell">
     <!-- Sidebar -->
     <div class="admin-sidebar bg-dark text-white p-0" id="artistSidebar">
       <div class="d-flex justify-content-between align-items-center p-3 border-bottom border-secondary">
@@ -201,16 +232,22 @@
     </div>
 
     <!-- Main Content -->
-    <div class="admin-content">
+    <div class="admin-content artist-main">
       <!-- Header -->
-      <div class="d-flex justify-content-between align-items-center mb-4">
-        <div class="d-flex align-items-center">
-          <button class="btn btn-primary me-3" id="sidebarToggle">
+      <header class="artist-pagebar">
+        <div class="artist-pagebar-title">
+          <button class="btn artist-menu-button me-3" id="sidebarToggle" aria-label="Open artist navigation">
             <i class="bi bi-list"></i>
           </button>
-          <h1 class="fw-bold mb-0"><%= typeof title !== 'undefined' ? title : 'Artist Dashboard' %></h1>
+          <div>
+            <span class="artist-pagebar-kicker">Artist workspace</span>
+            <h1><%= typeof title !== 'undefined' ? title : 'Artist Dashboard' %></h1>
+          </div>
         </div>
-      </div>
+        <a href="/artists/<%= artist._id %>" class="artist-pagebar-profile"><i class="bi bi-eye me-2"></i>View public profile</a>
+      </header>
+
+      <div class="artist-page-canvas">
 
   <!-- Sidebar Overlay for Mobile -->
   <div class="sidebar-overlay" style="display: none;"></div>

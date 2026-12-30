@@ -1,3 +1,4 @@
+      </div>
     </div>
   </div>
 
@@ -469,6 +470,69 @@
           return date;
         }
       };
+    })();
+  </script>
+  <script>
+    (function () {
+      function setImportant(element, property, value) {
+        if (element.style.getPropertyValue(property) !== value || element.style.getPropertyPriority(property) !== 'important') {
+          element.style.setProperty(property, value, 'important');
+        }
+      }
+
+      function normalizeArtistContrast() {
+        var root = document.querySelector('body.artist-workspace .artist-main');
+        if (!root) return;
+
+        root.querySelectorAll('[style]').forEach(function (element) {
+          var inlineStyle = element.getAttribute('style') || '';
+          if (!element.closest('.alert-info, .artist-light-info, .form-control-plaintext.bg-light') && /color\s*:\s*(#(?:000|000000|111|111111|212529)|black)\b/i.test(inlineStyle)) {
+            setImportant(element, 'color', '#f5f7fb');
+            setImportant(element, '-webkit-text-fill-color', '#f5f7fb');
+          }
+        });
+
+        root.querySelectorAll('table').forEach(function (table) {
+          setImportant(table, 'background-color', '#20242a');
+          setImportant(table, '--bs-table-bg', '#20242a');
+          setImportant(table, '--bs-table-color', '#fff');
+          table.querySelectorAll('thead, thead th').forEach(function (element) {
+            setImportant(element, 'background-color', '#303641');
+            setImportant(element, 'color', '#fff');
+          });
+          table.querySelectorAll('tbody, tbody tr, tbody td').forEach(function (element) {
+            setImportant(element, 'background-color', '#20242a');
+            setImportant(element, 'color', '#fff');
+          });
+          table.querySelectorAll('tbody td *, thead th *').forEach(function (element) {
+            if (!element.classList.contains('text-muted') && !element.classList.contains('text-white-50')) {
+              setImportant(element, 'color', '#fff');
+            }
+          });
+          table.querySelectorAll('.btn').forEach(function (button) {
+            if (button.classList.contains('btn-light')) {
+              setImportant(button, 'background-color', '#303641');
+              setImportant(button, 'border-color', 'rgba(255,255,255,.24)');
+              setImportant(button, 'color', '#fff');
+            } else if (button.classList.contains('btn-primary')) {
+              setImportant(button, 'background-color', '#6366f1');
+              setImportant(button, 'border-color', '#6366f1');
+              setImportant(button, 'color', '#fff');
+            }
+            button.querySelectorAll('i').forEach(function (icon) {
+              setImportant(icon, 'color', '#fff');
+            });
+          });
+        });
+      }
+
+      normalizeArtistContrast();
+      document.addEventListener('DOMContentLoaded', normalizeArtistContrast);
+      window.setTimeout(normalizeArtistContrast, 250);
+      if (window.MutationObserver) {
+        var observer = new MutationObserver(function () { normalizeArtistContrast(); });
+        observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'class'] });
+      }
     })();
   </script>
   <% if (typeof extraScripts !== 'undefined') { %>

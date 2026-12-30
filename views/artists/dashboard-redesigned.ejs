@@ -1,0 +1,95 @@
+<%- include('../partials/artist-header') %>
+
+<main class="artist-command-center">
+  <section class="artist-command-hero">
+    <div>
+      <span class="artist-command-kicker"><i class="bi bi-command me-2"></i>Artist command center</span>
+      <h2>Build what people remember.</h2>
+      <p>One place to run your releases, shows, audience, and daily momentum.</p>
+    </div>
+    <div class="artist-command-actions">
+      <a href="/artists/edit-profile" class="artist-command-btn artist-command-btn-quiet"><i class="bi bi-pencil me-2"></i>Edit profile</a>
+      <a href="/artists/upload-content" class="artist-command-btn artist-command-btn-primary"><i class="bi bi-plus-lg me-2"></i>Upload content</a>
+    </div>
+  </section>
+
+  <section class="artist-kpi-rail" aria-label="Artist overview">
+    <article class="artist-kpi-card artist-kpi-purple">
+      <span class="artist-kpi-icon"><i class="bi bi-calendar2-week"></i></span>
+      <div><span>Upcoming shows</span><strong><%= upcomingConcerts.length %></strong><small>scheduled events</small></div>
+    </article>
+    <article class="artist-kpi-card artist-kpi-blue">
+      <span class="artist-kpi-icon"><i class="bi bi-soundwave"></i></span>
+      <div><span>Published content</span><strong><%= content.length %></strong><small>tracks, videos, and posts</small></div>
+    </article>
+    <article class="artist-kpi-card artist-kpi-amber">
+      <span class="artist-kpi-icon"><i class="bi bi-hourglass-split"></i></span>
+      <div><span>Needs attention</span><strong><%= pendingConcerts.length %></strong><small>waiting for approval</small></div>
+    </article>
+    <article class="artist-kpi-card artist-kpi-green">
+      <span class="artist-kpi-icon"><i class="bi bi-people"></i></span>
+      <div><span>Audience</span><strong><%= followerCounts.totalFollowers %></strong><small>people following you</small></div>
+    </article>
+  </section>
+
+  <section class="artist-command-grid">
+    <article class="artist-panel artist-next-panel">
+      <div class="artist-panel-heading">
+        <div><span class="artist-section-label">Your calendar</span><h3>Next up</h3></div>
+        <a href="/artists/manage-concerts" class="artist-text-link">View calendar <i class="bi bi-arrow-up-right"></i></a>
+      </div>
+      <% if (upcomingConcerts && upcomingConcerts.length) { %>
+        <div class="artist-event-list">
+          <% upcomingConcerts.slice(0, 4).forEach(concert => { %>
+            <a class="artist-event-row" href="/artists/concerts/<%= concert._id %>/details">
+              <span class="artist-event-date"><b><%= new Date(concert.date).toLocaleDateString('en-IN', { day: '2-digit' }) %></b><small><%= new Date(concert.date).toLocaleDateString('en-IN', { month: 'short' }) %></small></span>
+              <span class="artist-event-info"><strong><%= concert.title %></strong><small><%= concert.venue && concert.venue.name ? concert.venue.name : (concert.city || 'Venue to be announced') %></small></span>
+              <i class="bi bi-chevron-right"></i>
+            </a>
+          <% }); %>
+        </div>
+      <% } else { %>
+        <div class="artist-empty-state"><i class="bi bi-calendar2-plus"></i><strong>Your calendar is open.</strong><span>Create a concert and give your audience something to look forward to.</span><a href="/concerts/create" class="artist-command-btn artist-command-btn-primary">Create a concert</a></div>
+      <% } %>
+    </article>
+
+    <article class="artist-panel artist-publish-panel">
+      <div class="artist-panel-heading"><div><span class="artist-section-label">Share the moment</span><h3>Publish a story</h3></div><i class="bi bi-camera-reels artist-heading-icon"></i></div>
+      <form id="artistStoryForm" action="/artists/stories" method="POST" enctype="multipart/form-data" class="artist-story-form">
+        <label for="artistStoryMedia" class="artist-upload-dropzone"><i class="bi bi-cloud-arrow-up"></i><strong>Drop a moment here</strong><span>Image, video, or audio · up to 100MB</span><input id="artistStoryMedia" type="file" name="media" accept="image/*,video/*,audio/*" required></label>
+        <input type="text" name="caption" maxlength="120" placeholder="Add a short caption (optional)">
+        <button type="submit" class="artist-command-btn artist-command-btn-primary w-100"><i class="bi bi-send me-2"></i>Publish story</button>
+      </form>
+    </article>
+  </section>
+
+  <section class="artist-panel artist-launch-panel">
+    <div class="artist-panel-heading"><div><span class="artist-section-label">Move faster</span><h3>Launchpad</h3></div><span class="artist-panel-note">Your most-used tools</span></div>
+    <div class="artist-launch-grid">
+      <% if (artist.artistLevel === 'Intermediate' || artist.artistLevel === 'Established') { %><a href="/concerts/create" class="artist-launch-item"><i class="bi bi-calendar-plus"></i><span><strong>Create concert</strong><small>Plan your next show</small></span><i class="bi bi-arrow-up-right"></i></a><% } %>
+      <a href="/artists/manage-content" class="artist-launch-item"><i class="bi bi-collection-play"></i><span><strong>Manage content</strong><small>Keep your catalog fresh</small></span><i class="bi bi-arrow-up-right"></i></a>
+      <a href="/artists/manage-posts" class="artist-launch-item"><i class="bi bi-images"></i><span><strong>Manage posts</strong><small>Shape your public feed</small></span><i class="bi bi-arrow-up-right"></i></a>
+      <a href="/artists/followers" class="artist-launch-item"><i class="bi bi-people"></i><span><strong>Audience</strong><small>See who is with you</small></span><i class="bi bi-arrow-up-right"></i></a>
+      <a href="/artist-distribution/distributors" class="artist-launch-item"><i class="bi bi-cloud-arrow-up"></i><span><strong>Distribution</strong><small>Send music to platforms</small></span><i class="bi bi-arrow-up-right"></i></a>
+      <a href="/learning" class="artist-launch-item"><i class="bi bi-book"></i><span><strong>Learning room</strong><small>Unlock your next level</small></span><i class="bi bi-arrow-up-right"></i></a>
+    </div>
+  </section>
+
+  <section class="artist-panel artist-library-panel">
+    <div class="artist-panel-heading"><div><span class="artist-section-label">Your catalog</span><h3>Recent content</h3></div><a href="/artists/manage-content" class="artist-text-link">Open library <i class="bi bi-arrow-up-right"></i></a></div>
+    <% if (content && content.length) { %>
+      <div class="artist-content-grid">
+        <% content.slice(0, 4).forEach(item => { %>
+          <a href="/content/<%= item._id %>" class="artist-content-tile">
+            <div class="artist-content-art"><img src="<%= item.thumbnailUrl || '/images/placeholder.jpg' %>" alt="<%= item.title %>"><span><%= item.type || 'Content' %></span></div>
+            <strong><%= item.title %></strong><small><%= item.releaseDate ? new Date(item.releaseDate).toLocaleDateString('en-IN') : 'Recently added' %></small>
+          </a>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <div class="artist-empty-state artist-empty-inline"><i class="bi bi-music-note-list"></i><strong>Your catalog starts here.</strong><span>Upload a track, video, or written piece to make this space yours.</span><a href="/artists/upload-content" class="artist-command-btn artist-command-btn-primary">Upload content</a></div>
+    <% } %>
+  </section>
+</main>
+
+<%- include('../partials/artist-footer') %>

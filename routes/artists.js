@@ -268,7 +268,7 @@ router.get('/dashboard', isLoggedIn, isArtist, async (req, res) => {
     }
 
     // Regular page request
-    res.render('artists/dashboard-new', {
+    res.render('artists/dashboard-redesigned', {
       layout: false,
       currentPath: '/artists/dashboard',
       title: 'Artist Dashboard',
