@@ -17,6 +17,18 @@ class LoadingSpinnerManager {
    * Initialize the loading spinner system
    */
   init() {
+    // Only run on public website pages — never affect any dashboard
+    const path = window.location.pathname || '';
+    const isDashboard =
+      document.body.classList.contains('artist-workspace') ||
+      Boolean(document.querySelector('.admin-layout, .admin-sidebar')) ||
+      /^\/(admin|producer-dashboard|distributor-dashboard|cover-art-designer-dashboard)(\/|$)/.test(path) ||
+      /^\/artists\/(dashboard|manage-|beats|library|cover-art|messages|edit-profile|refunds|beat-purchases)/.test(path);
+
+    if (isDashboard) {
+      return;
+    }
+
     // Create the main loading overlay if it doesn't exist
     if (!document.getElementById('loading-overlay')) {
       this.createLoadingOverlay();
@@ -107,37 +119,23 @@ class LoadingSpinnerManager {
   }
 
   /**
-   * Create the main loading overlay HTML structure
+   * Create the inline skeleton style (no popup overlay; header & footer stay untouched)
    */
   createLoadingOverlay() {
-    const overlay = document.createElement('div');
-    overlay.id = 'loading-overlay';
-    overlay.className = 'loading-overlay';
-    overlay.innerHTML = `
-      <div class="spinner-container">
-        <div class="spinner"></div>
-        <div class="loading-text" id="loading-text">Loading</div>
-      </div>
-    `;
-    document.body.appendChild(overlay);
+    // No fixed popup overlay needed — skeleton is applied directly to <main>
   }
 
   /**
-   * Show the loading spinner with custom text
+   * Show inline skeleton loading inside <main> only (never header/footer/dashboards)
    */
   show(text = 'Loading...') {
-    const overlay = document.getElementById('loading-overlay');
-    const loadingText = document.getElementById('loading-text');
-
-    if (overlay) {
+    const mainEl = document.querySelector('main');
+    if (mainEl) {
       this.currentLoadingText = text;
-      if (loadingText) {
-        loadingText.textContent = text;
-      }
-      overlay.classList.add('active');
+      mainEl.classList.add('rapira-main-skeleton-active');
+      mainEl.setAttribute('aria-busy', 'true');
       this.isLoading = true;
 
-      // Safety watchdog: prevent loader from ever hanging indefinitely
       clearTimeout(this._safetyTimer);
       this._safetyTimer = setTimeout(() => {
         if (this.isLoading) {
@@ -148,10 +146,15 @@ class LoadingSpinnerManager {
   }
 
   /**
-   * Hide the loading spinner
+   * Hide inline skeleton loading from <main>
    */
   hide() {
     clearTimeout(this._safetyTimer);
+    const mainEl = document.querySelector('main');
+    if (mainEl) {
+      mainEl.classList.remove('rapira-main-skeleton-active');
+      mainEl.removeAttribute('aria-busy');
+    }
     const overlay = document.getElementById('loading-overlay');
     if (overlay) {
       overlay.classList.remove('active');
