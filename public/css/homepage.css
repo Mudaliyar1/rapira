@@ -16352,10 +16352,6 @@ body.rapira-cream-theme-page main {
   color: #1f1918;
 }
 
-body.rapira-cream-theme-page main :is(h1, h2, h3, h4, h5, h6, p, label, li, td, th, .lead, .card-title, .card-text):not([class*="rh-"]):not(.text-danger):not(.text-primary):not(.text-success):not(.text-warning):not(.text-info):not([class*="crimson"]):not([style*="color"]):not(.btn):not(.badge):not(.bg-dark):not(.bg-black):not(.glass-card-dark):not(:is(.bg-dark, .bg-black, .bg-primary, .bg-danger, .bg-success, .bg-secondary, .glass-card-dark, .rapira-demo-cta, .rh-hero-banner, .rh-banner-slide, .carousel-item, .btn, .badge, .modal-content.bg-dark, [style*="background-color: #0"], [style*="background-color: #1"], [style*="background-color:#0"], [style*="background-color:#1"]) *) {
-  color: #1f1918;
-}
-
 body.rapira-cream-theme-page main :is(.text-white, .text-light):not(.btn):not(.badge):not(.bg-dark):not(.bg-black):not(.bg-primary):not(.bg-danger):not(.bg-success):not(.bg-secondary):not(:is(.bg-dark, .bg-black, .bg-primary, .bg-danger, .bg-success, .bg-secondary, .glass-card-dark, .rapira-demo-cta, .rh-hero-banner, .rh-banner-slide, .carousel-item, .btn, .badge, .modal-content.bg-dark, [style*="background-color: #0"], [style*="background-color: #1"], [style*="background-color:#0"], [style*="background-color:#1"]) *) {
   color: #1f1918 !important;
   -webkit-text-fill-color: #1f1918 !important;

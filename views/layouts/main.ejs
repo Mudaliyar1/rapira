@@ -367,5 +367,67 @@
 
   <!-- Extracted View Scripts -->
   <%- typeof script !== 'undefined' ? script : '' %>
+
+  <% if (isCreamPageLayout) { %>
+  <script>
+    (function () {
+      function parseRgb(str) {
+        const m = String(str || '').match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+        if (!m) return null;
+        return {
+          r: Number(m[1]),
+          g: Number(m[2]),
+          b: Number(m[3]),
+          a: m[4] === undefined ? 1 : Number(m[4])
+        };
+      }
+
+      function isNearWhite(c) {
+        return c && c.a > 0.35 && c.r >= 220 && c.g >= 220 && c.b >= 220;
+      }
+
+      function getEffectiveBg(el) {
+        let cur = el;
+        while (cur && cur.nodeType === 1) {
+          const cs = getComputedStyle(cur);
+          if (cs.backgroundImage && cs.backgroundImage !== 'none') {
+            return null; // Skip elements over gradients/images
+          }
+          const bg = parseRgb(cs.backgroundColor);
+          if (bg && bg.a > 0.15) return bg;
+          cur = cur.parentElement;
+        }
+        return { r: 253, g: 240, b: 227, a: 1 }; // Default cream #fdf0e3
+      }
+
+      function fixWhiteOnLight() {
+        const main = document.querySelector('body.rapira-cream-theme-page main');
+        if (!main) return;
+
+        const nodes = main.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, a, label, li, td, th, small, strong, div, button');
+        nodes.forEach((el) => {
+          if (el.closest('.btn, .badge, .rh-hero-banner, .carousel-item')) return;
+          const cs = getComputedStyle(el);
+          const color = parseRgb(cs.color);
+          if (!isNearWhite(color)) return;
+
+          const bg = getEffectiveBg(el);
+          if (!bg) return;
+          const luminance = 0.299 * bg.r + 0.587 * bg.g + 0.114 * bg.b;
+          if (luminance >= 175) {
+            el.style.setProperty('color', '#1f1918', 'important');
+            el.style.setProperty('-webkit-text-fill-color', '#1f1918', 'important');
+          }
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', fixWhiteOnLight);
+      } else {
+        fixWhiteOnLight();
+      }
+    })();
+  </script>
+  <% } %>
 </body>
 </html>
