@@ -16342,3 +16342,64 @@ html {
     padding: 0 18px 18px 18px;
   }
 }
+
+/* ==========================================================================
+   UNIVERSAL CREAM-THEME READABILITY GUARD (ALL PUBLIC PAGES, TABS, 404, ETC.)
+   Ensures no white/light text appears on cream/white surfaces while preserving
+   white text inside intentionally dark cards, banners, buttons, and badges.
+   ========================================================================== */
+body.rapira-cream-theme-page main {
+  color: #1f1918;
+}
+
+body.rapira-cream-theme-page main :is(h1, h2, h3, h4, h5, h6, p, label, li, td, th, .lead, .card-title, .card-text):not([class*="rh-"]):not(.text-danger):not(.text-primary):not(.text-success):not(.text-warning):not(.text-info):not([class*="crimson"]):not([style*="color"]):not(.btn):not(.badge):not(.bg-dark):not(.bg-black):not(.glass-card-dark):not(:is(.bg-dark, .bg-black, .bg-primary, .bg-danger, .bg-success, .bg-secondary, .glass-card-dark, .rapira-demo-cta, .rh-hero-banner, .rh-banner-slide, .carousel-item, .btn, .badge, .modal-content.bg-dark, [style*="background-color: #0"], [style*="background-color: #1"], [style*="background-color:#0"], [style*="background-color:#1"]) *) {
+  color: #1f1918;
+}
+
+body.rapira-cream-theme-page main :is(.text-white, .text-light):not(.btn):not(.badge):not(.bg-dark):not(.bg-black):not(.bg-primary):not(.bg-danger):not(.bg-success):not(.bg-secondary):not(:is(.bg-dark, .bg-black, .bg-primary, .bg-danger, .bg-success, .bg-secondary, .glass-card-dark, .rapira-demo-cta, .rh-hero-banner, .rh-banner-slide, .carousel-item, .btn, .badge, .modal-content.bg-dark, [style*="background-color: #0"], [style*="background-color: #1"], [style*="background-color:#0"], [style*="background-color:#1"]) *) {
+  color: #1f1918 !important;
+  -webkit-text-fill-color: #1f1918 !important;
+}
+
+body.rapira-cream-theme-page main :is(.text-white-50, .text-muted, .form-text):not(.btn):not(.badge):not(.text-danger):not(.text-primary):not(.text-success):not(.text-warning):not(.text-info):not(:is(.bg-dark, .bg-black, .bg-primary, .bg-danger, .bg-success, .bg-secondary, .glass-card-dark, .rapira-demo-cta, .rh-hero-banner, .rh-banner-slide, .carousel-item, .btn, .badge, .modal-content.bg-dark, [style*="background-color: #0"], [style*="background-color: #1"], [style*="background-color:#0"], [style*="background-color:#1"]) *) {
+  color: #5c4f4b !important;
+  -webkit-text-fill-color: #5c4f4b !important;
+}
+
+body.rapira-cream-theme-page main .card:not(.bg-dark):not(.bg-black):not(.glass-card-dark):not([class*="bg-"]) {
+  background-color: #fffaf5;
+  color: #1f1918;
+  border-color: rgba(139, 30, 30, 0.14);
+}
+
+body.rapira-cream-theme-page main .table:not(.table-dark):not(.bg-dark) {
+  color: #1f1918;
+  --bs-table-color: #1f1918;
+}
+
+body.rapira-cream-theme-page main .nav-tabs .nav-link:not(.active),
+body.rapira-cream-theme-page main .nav-pills .nav-link:not(.active) {
+  color: #4a3d39 !important;
+}
+
+body.rapira-cream-theme-page main .nav-tabs .nav-link.active {
+  color: #8b1e1e !important;
+  background-color: #fffaf5 !important;
+  border-color: rgba(139, 30, 30, 0.2) rgba(139, 30, 30, 0.2) #fffaf5 !important;
+}
+
+body.rapira-cream-theme-page main .nav-pills .nav-link.active {
+  background-color: #8b1e1e !important;
+  color: #ffffff !important;
+}
+
+body.rapira-cream-theme-page main .btn-outline-light {
+  color: #1f1918 !important;
+  border-color: rgba(31, 25, 24, 0.3) !important;
+}
+
+body.rapira-cream-theme-page main .btn-outline-light:hover {
+  background-color: #1f1918 !important;
+  color: #ffffff !important;
+}
+
