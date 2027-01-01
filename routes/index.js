@@ -701,4 +701,128 @@ router.get('/test-email', async (req, res) => {
   }
 });
 
+// Dynamic robots.txt (uses BASE_URL or live request host)
+router.get('/robots.txt', (req, res) => {
+  const baseUrl = (process.env.BASE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
+  const content = [
+    'User-agent: *',
+    'Allow: /',
+    '',
+    '# Admin Dashboard',
+    'Disallow: /admin/',
+    'Disallow: /admin',
+    'Disallow: /artist-applications/admin',
+    'Disallow: /producer-applications/admin',
+    'Disallow: /distributor-applications/admin',
+    'Disallow: /cover-art-designer-applications/admin',
+    '',
+    '# Artist Dashboard',
+    'Disallow: /artists/dashboard',
+    'Disallow: /artists/manage-',
+    'Disallow: /artists/edit-profile',
+    'Disallow: /artists/cover-art-',
+    'Disallow: /artists/beats',
+    'Disallow: /artists/library',
+    'Disallow: /artists/beat-purchases',
+    'Disallow: /artists/messages',
+    'Disallow: /artists/refunds',
+    'Disallow: /artists/unblock',
+    'Disallow: /artists/upgrade',
+    'Disallow: /artist-distribution/',
+    'Disallow: /artist-distribution',
+    'Disallow: /concerts/create',
+    'Disallow: /concerts/edit-requests',
+    '',
+    '# Producer Dashboard',
+    'Disallow: /producer-dashboard/',
+    'Disallow: /producer-dashboard',
+    '',
+    '# Distributor Dashboard',
+    'Disallow: /distributor-dashboard/',
+    'Disallow: /distributor-dashboard',
+    '',
+    '# Cover Art Designer Dashboard',
+    'Disallow: /cover-art-designer-dashboard/',
+    'Disallow: /cover-art-designer-dashboard',
+    '',
+    '# Venue Dashboard',
+    'Disallow: /venue-dashboard/',
+    'Disallow: /venue-dashboard',
+    '',
+    `Sitemap: ${baseUrl}/sitemap.xml`
+  ].join('\n');
+
+  res.type('text/plain');
+  res.send(content);
+});
+
+// Dynamic XML Sitemap for SEO
+router.get('/sitemap.xml', async (req, res) => {
+  try {
+    const baseUrl = (process.env.BASE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
+    const escapeXml = (str) => String(str || '').replace(/[<>&'"]/g, (c) => ({
+      '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;'
+    }[c]));
+
+    const staticPages = [
+      { loc: '/', changefreq: 'daily', priority: '1.0' },
+      { loc: '/concerts', changefreq: 'daily', priority: '0.9' },
+      { loc: '/artists', changefreq: 'daily', priority: '0.9' },
+      { loc: '/shop', changefreq: 'daily', priority: '0.8' },
+      { loc: '/content', changefreq: 'daily', priority: '0.8' },
+      { loc: '/about', changefreq: 'monthly', priority: '0.6' },
+      { loc: '/contact', changefreq: 'monthly', priority: '0.6' },
+      { loc: '/demo', changefreq: 'monthly', priority: '0.6' },
+      { loc: '/demo/artist', changefreq: 'monthly', priority: '0.5' },
+      { loc: '/demo/concert', changefreq: 'monthly', priority: '0.5' },
+      { loc: '/demo/ticket', changefreq: 'monthly', priority: '0.5' },
+      { loc: '/demo/content', changefreq: 'monthly', priority: '0.5' },
+      { loc: '/demo/subscription', changefreq: 'monthly', priority: '0.5' },
+      { loc: '/faq', changefreq: 'monthly', priority: '0.5' },
+      { loc: '/privacy-policy', changefreq: 'yearly', priority: '0.3' },
+      { loc: '/terms-of-service', changefreq: 'yearly', priority: '0.3' },
+      { loc: '/refund-policy', changefreq: 'yearly', priority: '0.3' },
+      { loc: '/subscription-policy', changefreq: 'yearly', priority: '0.3' },
+      { loc: '/shopping-policy', changefreq: 'yearly', priority: '0.3' },
+      { loc: '/document-id-policy', changefreq: 'yearly', priority: '0.3' },
+      { loc: '/event-attending-policy', changefreq: 'yearly', priority: '0.3' }
+    ];
+
+    const [concerts, artists, products] = await Promise.all([
+      Concert.find({ status: 'approved' }).select('_id updatedAt createdAt').sort({ updatedAt: -1 }).limit(500).lean().catch(() => []),
+      Artist.find({}).select('_id updatedAt createdAt').sort({ updatedAt: -1 }).limit(500).lean().catch(() => []),
+      require('../models/Product').find({ isActive: { $ne: false } }).select('_id updatedAt createdAt').sort({ updatedAt: -1 }).limit(500).lean().catch(() => [])
+    ]);
+
+    const urls = [...staticPages];
+    concerts.forEach(c => urls.push({
+      loc: `/concerts/${c._id}`,
+      lastmod: new Date(c.updatedAt || c.createdAt || Date.now()).toISOString(),
+      changefreq: 'weekly',
+      priority: '0.8'
+    }));
+    artists.forEach(a => urls.push({
+      loc: `/artists/${a._id}`,
+      lastmod: new Date(a.updatedAt || a.createdAt || Date.now()).toISOString(),
+      changefreq: 'weekly',
+      priority: '0.7'
+    }));
+    products.forEach(p => urls.push({
+      loc: `/shop/product/${p._id}`,
+      lastmod: new Date(p.updatedAt || p.createdAt || Date.now()).toISOString(),
+      changefreq: 'weekly',
+      priority: '0.7'
+    }));
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url>\n    <loc>${escapeXml(baseUrl + u.loc)}</loc>${u.lastmod ? `\n    <lastmod>${u.lastmod}</lastmod>` : ''}\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`).join('\n')}\n</urlset>`;
+
+    res.header('Content-Type', 'application/xml; charset=utf-8');
+    res.header('Cache-Control', 'public, max-age=3600');
+    res.send(xml);
+  } catch (error) {
+    console.error('Sitemap generation error:', error);
+    res.status(500).send('Error generating sitemap');
+  }
+});
+
 module.exports = router;

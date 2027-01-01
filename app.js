@@ -540,6 +540,7 @@ app.use(async (req, res, next) => {
     }
 
     res.locals.path = req.path; // Add current path to all views
+    res.locals.baseUrl = (process.env.BASE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
 
     // Make the getImageUrl function available to all views
     res.locals.getImageUrl = getImageUrl;
