@@ -51,18 +51,29 @@
             <% if (tx.status === 'refunded') { 
                 const refundReason = tx.metadata && typeof tx.metadata.get === 'function' ? tx.metadata.get('refundReason') : (tx.metadata && tx.metadata.refundReason);
                 const refundedAt = tx.metadata && typeof tx.metadata.get === 'function' ? tx.metadata.get('refundedAt') : (tx.metadata && tx.metadata.refundedAt);
+                const refundedAmount = tx.metadata && typeof tx.metadata.get === 'function' ? tx.metadata.get('refundedAmount') : (tx.metadata && tx.metadata.refundedAmount);
+                const razorpayRefundId = tx.metadata && typeof tx.metadata.get === 'function' ? tx.metadata.get('razorpayRefundId') : (tx.metadata && tx.metadata.razorpayRefundId);
+                const razorpayRefundStatus = tx.metadata && typeof tx.metadata.get === 'function' ? tx.metadata.get('razorpayRefundStatus') : (tx.metadata && tx.metadata.razorpayRefundStatus);
+                const rzpSt = (razorpayRefundStatus || 'pending').toLowerCase();
             %>
                 <div class="glass-card-dark border border-warning mb-4">
-                    <div class="card-header border-bottom border-warning p-4">
+                    <div class="card-header border-bottom border-warning p-4 d-flex justify-content-between align-items-center">
                         <h5 class="text-warning mb-0"><i class="bi bi-arrow-counterclockwise me-2"></i>Refund Details</h5>
+                        <span class="badge rounded-pill bg-<%= rzpSt === 'processed' ? 'success' : rzpSt === 'failed' ? 'danger' : 'info' %>">
+                            RAZORPAY: <%= rzpSt === 'processed' ? 'SUCCESS' : rzpSt.toUpperCase() %>
+                        </span>
                     </div>
                     <div class="card-body p-4">
                         <div class="row g-3">
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <label class="text-white-50 small d-block mb-1 text-uppercase">Refunded Amount</label>
-                                <div class="text-warning fw-bold fs-5">₹<%= tx.amount.toLocaleString() %></div>
+                                <div class="text-warning fw-bold fs-5">₹<%= Number(refundedAmount || tx.amount).toLocaleString() %></div>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-4">
+                                <label class="text-white-50 small d-block mb-1 text-uppercase">Razorpay Refund ID</label>
+                                <div class="text-white font-monospace"><%= razorpayRefundId || 'N/A' %></div>
+                            </div>
+                            <div class="col-md-4">
                                 <label class="text-white-50 small d-block mb-1 text-uppercase">Refunded At</label>
                                 <div class="text-white"><%= refundedAt ? new Date(refundedAt).toLocaleString() : tx.updatedAt.toLocaleString() %></div>
                             </div>
@@ -71,7 +82,7 @@
                                 <div class="text-white"><%= tx.description || tx.type.replace('_', ' ') %></div>
                             </div>
                             <div class="col-md-6">
-                                <label class="text-white-50 small d-block mb-1 text-uppercase">Reason</label>
+                                <label class="text-white-50 small d-block mb-1 text-uppercase">Message / Reason</label>
                                 <div class="text-white"><%= refundReason || 'Issued by administrator' %></div>
                             </div>
                         </div>

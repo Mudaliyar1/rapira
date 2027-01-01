@@ -15,7 +15,7 @@ async function verifyAdminPassword(req, password) {
 // GET - All payments list
 router.get('/', isLoggedIn, hasAdminPermission('manage_payments'), async (req, res) => {
     try {
-        const { type, status, payoutStatus, search, startDate, endDate } = req.query;
+        const { type, status, payoutStatus, refundStatus, search, startDate, endDate } = req.query;
         const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
         const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 25, 5), 100);
         const skip = (page - 1) * limit;
@@ -25,6 +25,10 @@ router.get('/', isLoggedIn, hasAdminPermission('manage_payments'), async (req, r
         if (type && type !== 'all') query.type = type;
         if (status && status !== 'all') query.status = status;
         if (payoutStatus && payoutStatus !== 'all') query.payoutStatus = payoutStatus;
+        if (refundStatus && refundStatus !== 'all') {
+            query.status = 'refunded';
+            query['metadata.razorpayRefundStatus'] = refundStatus;
+        }
 
         if (search) {
             // Find users matching search term for user/payee search
@@ -67,6 +71,9 @@ router.get('/', isLoggedIn, hasAdminPermission('manage_payments'), async (req, r
             Transaction.countDocuments(query)
         ]);
 
+        const { syncPendingRefundStatuses } = require('../utils/refundQueryHelper');
+        await syncPendingRefundStatuses(transactions);
+
         const totalPages = Math.max(Math.ceil(filteredCount / limit), 1);
         const hasPrev = page > 1;
         const hasNext = page < totalPages;
@@ -87,7 +94,16 @@ router.get('/', isLoggedIn, hasAdminPermission('manage_payments'), async (req, r
             ]),
             Transaction.aggregate([
                 { $match: { status: 'refunded' } },
-                { $group: { _id: null, total: { $sum: '$amount' } } }
+                {
+                    $group: {
+                        _id: null,
+                        total: {
+                            $sum: {
+                                $ifNull: ['$metadata.refundedAmount', '$amount']
+                            }
+                        }
+                    }
+                }
             ])
         ]);
 
@@ -104,6 +120,7 @@ router.get('/', isLoggedIn, hasAdminPermission('manage_payments'), async (req, r
             if (type && type !== 'all') params.set('type', type);
             if (status && status !== 'all') params.set('status', status);
             if (payoutStatus && payoutStatus !== 'all') params.set('payoutStatus', payoutStatus);
+            if (refundStatus && refundStatus !== 'all') params.set('refundStatus', refundStatus);
             if (search) params.set('search', search);
             if (startDate) params.set('startDate', startDate);
             if (endDate) params.set('endDate', endDate);
@@ -160,6 +177,9 @@ router.post('/:id/payout-status', isLoggedIn, hasAdminPermission('manage_payment
             return res.redirect('/admin/payments');
         }
 
+        const { syncPendingRefundStatuses } = require('../utils/refundQueryHelper');
+        await syncPendingRefundStatuses([transaction]);
+
         transaction.payoutStatus = payoutStatus;
         await transaction.save();
 
@@ -183,6 +203,9 @@ router.get('/view/:id', isLoggedIn, hasAdminPermission('manage_payments'), async
             req.flash('error', 'Transaction not found');
             return res.redirect('/admin/payments');
         }
+
+        const { syncPendingRefundStatuses } = require('../utils/refundQueryHelper');
+        await syncPendingRefundStatuses([transaction]);
 
         let coverArtDetails = null;
         if (transaction.type === 'cover_art' && transaction.sourceId) {
@@ -216,11 +239,23 @@ router.get('/refund/:id', isLoggedIn, hasAdminPermission('manage_payments'), asy
             return res.redirect('/admin/payments');
         }
 
+        const { syncPendingRefundStatuses } = require('../utils/refundQueryHelper');
+        await syncPendingRefundStatuses([transaction]);
+
+        const alreadyRefunded = Number(
+            (transaction.metadata && typeof transaction.metadata.get === 'function'
+                ? transaction.metadata.get('refundedAmount')
+                : transaction.metadata?.refundedAmount) || 0
+        );
+        const remainingRefundable = Math.max(0, Math.round((Number(transaction.amount) - alreadyRefunded) * 100) / 100);
+
         res.render('admin/payments/refund', {
             layout: 'admin',
             title: 'Issue Refund',
             currentPath: '/admin/payments',
-            tx: transaction
+            tx: transaction,
+            alreadyRefunded,
+            remainingRefundable
         });
     } catch (error) {
         console.error('Error loading refund page:', error);
@@ -229,10 +264,10 @@ router.get('/refund/:id', isLoggedIn, hasAdminPermission('manage_payments'), asy
     }
 });
 
-// POST - Process Refund (requires admin password)
+// POST - Process Live Razorpay Refund (full or partial, requires admin password)
 router.post('/refund/:id', isLoggedIn, hasAdminPermission('manage_payments'), async (req, res) => {
     try {
-        const { refundReason, adminPassword } = req.body;
+        const { refundAmount, refundReason, adminPassword } = req.body;
         const passwordOk = await verifyAdminPassword(req, adminPassword);
         if (!passwordOk) {
             req.flash('error', 'Invalid admin password. Refund was not issued.');
@@ -244,20 +279,59 @@ router.post('/refund/:id', isLoggedIn, hasAdminPermission('manage_payments'), as
             req.flash('error', 'Transaction not found');
             return res.redirect('/admin/payments');
         }
-        if (transaction.status === 'refunded') {
-            req.flash('info', 'This transaction has already been marked as refunded.');
+
+        const { syncPendingRefundStatuses } = require('../utils/refundQueryHelper');
+        await syncPendingRefundStatuses([transaction]);
+
+        const alreadyRefunded = Number(
+            (transaction.metadata && typeof transaction.metadata.get === 'function'
+                ? transaction.metadata.get('refundedAmount')
+                : transaction.metadata?.refundedAmount) || 0
+        );
+        const remainingRefundable = Math.max(0, Math.round((Number(transaction.amount) - alreadyRefunded) * 100) / 100);
+
+        if (remainingRefundable <= 0) {
+            req.flash('info', 'This transaction has already been fully refunded.');
             return res.redirect('/admin/payments');
         }
 
+        const parsedAmount = Math.round((parseFloat(refundAmount) || 0) * 100) / 100;
+        if (!Number.isFinite(parsedAmount) || parsedAmount <= 0 || parsedAmount > remainingRefundable) {
+            req.flash('error', `Enter a valid refund amount between ₹0.01 and ₹${remainingRefundable}.`);
+            return res.redirect(`/admin/payments/refund/${req.params.id}`);
+        }
+
+        const cleanReason = (refundReason || 'Issued by administrator').trim();
+        const { refundPayment } = require('../utils/paymentService');
+        const refundResult = await refundPayment({
+            paymentId: transaction.paymentId,
+            amount: parsedAmount,
+            notes: {
+                reason: cleanReason.substring(0, 250),
+                issuedBy: String(req.session.user.id),
+                transactionId: String(transaction._id)
+            }
+        });
+
+        if (!refundResult.success) {
+            req.flash('error', `Razorpay Refund Failed: ${refundResult.error}`);
+            return res.redirect(`/admin/payments/refund/${req.params.id}`);
+        }
+
+        const newTotalRefunded = Math.round((alreadyRefunded + parsedAmount) * 100) / 100;
         transaction.status = 'refunded';
         transaction.payoutStatus = 'not_applicable';
         if (!transaction.metadata) transaction.metadata = new Map();
-        transaction.metadata.set('refundReason', (refundReason || 'Issued by administrator').trim());
+        transaction.metadata.set('refundedAmount', newTotalRefunded);
+        transaction.metadata.set('lastRefundAmount', parsedAmount);
+        transaction.metadata.set('razorpayRefundId', refundResult.data.id);
+        transaction.metadata.set('razorpayRefundStatus', refundResult.data.status || 'pending');
+        transaction.metadata.set('refundReason', cleanReason);
         transaction.metadata.set('refundedBy', req.session.user.id);
         transaction.metadata.set('refundedAt', new Date().toISOString());
         await transaction.save();
 
-        req.flash('success', `Refund issued for ${transaction.paymentId}.`);
+        req.flash('success', `Razorpay refund of ₹${parsedAmount} issued successfully (Refund ID: ${refundResult.data.id}).`);
         res.redirect('/admin/payments');
     } catch (error) {
         console.error('Error issuing refund:', error);

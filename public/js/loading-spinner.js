@@ -75,6 +75,16 @@ class LoadingSpinnerManager {
         this.show('Loading...');
       }
     });
+
+    // Reset all disabled/loading states when restored from BFCache (browser Back/Forward or mobile swipe-back)
+    window.addEventListener('pageshow', () => {
+      this.isLoading = false;
+      this.isDownloading = false;
+      this.hide();
+      if (typeof this.hideProgressBar === 'function') {
+        this.hideProgressBar();
+      }
+    });
   }
 
   /**
@@ -147,8 +157,8 @@ class LoadingSpinnerManager {
       overlay.classList.remove('active');
     }
     this.isLoading = false;
-    // Clean up any lingering loading classes on elements
-    document.querySelectorAll('.is-loading, .btn-loading').forEach((el) => {
+    // Clean up any lingering loading classes/disabled states on elements
+    document.querySelectorAll('[data-loader-active="true"], .is-loading, .btn-loading, button.loading').forEach((el) => {
       this.removeLoadingStateFromElement(el);
     });
   }
@@ -336,6 +346,8 @@ class LoadingSpinnerManager {
    * Add loading state visual feedback to element
    */
   addLoadingStateToElement(element) {
+    element.dataset.loaderActive = 'true';
+    element.classList.add('is-loading');
     if (element.tagName === 'A') {
       element.style.opacity = '0.6';
       element.style.pointerEvents = 'none';
@@ -349,11 +361,12 @@ class LoadingSpinnerManager {
    * Remove loading state from element
    */
   removeLoadingStateFromElement(element) {
+    delete element.dataset.loaderActive;
+    element.classList.remove('is-loading', 'btn-loading', 'loading');
     if (element.tagName === 'A') {
-      element.style.opacity = '1';
-      element.style.pointerEvents = 'auto';
+      element.style.opacity = '';
+      element.style.pointerEvents = '';
     } else if (element.tagName === 'BUTTON') {
-      element.classList.remove('loading');
       element.disabled = false;
     }
   }

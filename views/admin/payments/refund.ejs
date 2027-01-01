@@ -11,7 +11,7 @@
         <div class="col-lg-8">
             <div class="glass-card-dark border border-secondary mb-4">
                 <div class="card-header border-bottom border-secondary p-4 d-flex justify-content-between align-items-center">
-                    <h5 class="text-white mb-0"><i class="bi bi-receipt me-2 text-danger"></i>Issue Refund</h5>
+                    <h5 class="text-white mb-0"><i class="bi bi-receipt me-2 text-danger"></i>Issue Automatic Razorpay Refund</h5>
                     <span class="badge rounded-pill bg-<%= tx.status === 'success' ? 'success' : tx.status === 'refunded' ? 'warning' : 'danger' %>">
                         <%= tx.status.toUpperCase() %>
                     </span>
@@ -26,25 +26,44 @@
                             <label class="text-white-50 small d-block">Order ID</label>
                             <div class="text-white font-monospace"><%= tx.orderId %></div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <label class="text-white-50 small d-block">Customer</label>
                             <div class="text-white"><%= tx.user ? (tx.user.name + ' (' + tx.user.email + ')') : 'Deleted User' %></div>
                         </div>
-                        <div class="col-md-6">
-                            <label class="text-white-50 small d-block">Amount</label>
+                        <div class="col-md-4">
+                            <label class="text-white-50 small d-block">Paid Amount</label>
                             <div class="text-success fw-bold">₹<%= tx.amount %></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="text-white-50 small d-block">Remaining Refundable</label>
+                            <div class="text-warning fw-bold">₹<%= remainingRefundable %></div>
                         </div>
                     </div>
 
-                    <% if (tx.status === 'refunded') { %>
+                    <% if (remainingRefundable <= 0) { %>
                         <div class="p-3 rounded bg-warning bg-opacity-10 border border-warning text-warning">
-                            <i class="bi bi-exclamation-triangle me-2"></i>This transaction has already been marked as refunded.
+                            <i class="bi bi-exclamation-triangle me-2"></i>This transaction has already been fully refunded (₹<%= alreadyRefunded %>).
                         </div>
                     <% } else { %>
+                        <div class="p-3 rounded bg-info bg-opacity-10 border border-info text-info small mb-4">
+                            <i class="bi bi-lightning-charge-fill me-1"></i>
+                            This will automatically trigger a <strong>live Razorpay refund</strong> back to the customer's original payment method without needing to open Razorpay Dashboard.
+                        </div>
                         <form action="/admin/payments/refund/<%= tx._id %>" method="POST">
                             <div class="mb-3">
-                                <label for="refundReason" class="form-label text-white">Refund Reason *</label>
-                                <textarea id="refundReason" name="refundReason" class="form-control bg-dark border-secondary text-white" rows="3" required placeholder="Enter reason for issuing this refund..."></textarea>
+                                <label for="refundAmount" class="form-label text-white">Refund Amount (₹) *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-dark border-secondary text-white">₹</span>
+                                    <input type="number" id="refundAmount" name="refundAmount" class="form-control bg-dark border-secondary text-white"
+                                           value="<%= remainingRefundable %>" min="0.01" max="<%= remainingRefundable %>" step="0.01" required>
+                                </div>
+                                <div class="form-text text-white-50">
+                                    Enter the full amount (₹<%= remainingRefundable %>) or a partial amount to refund.
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="refundReason" class="form-label text-white">Refund Message / Reason *</label>
+                                <textarea id="refundReason" name="refundReason" class="form-control bg-dark border-secondary text-white" rows="3" required placeholder="Enter message or reason for this refund..."></textarea>
                             </div>
                             <div class="mb-4">
                                 <label for="refundAdminPassword" class="form-label text-white">Admin Password *</label>
@@ -52,7 +71,7 @@
                             </div>
                             <div class="d-flex gap-2">
                                 <button type="submit" class="btn btn-danger fw-bold">
-                                    <i class="bi bi-receipt me-1"></i> Confirm &amp; Issue Refund
+                                    <i class="bi bi-receipt me-1"></i> Confirm &amp; Issue Refund via Razorpay
                                 </button>
                                 <a href="/admin/payments" class="btn btn-outline-secondary">Cancel</a>
                             </div>

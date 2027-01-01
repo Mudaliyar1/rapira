@@ -90,11 +90,20 @@
                         <option value="not_applicable" <%= filters.payoutStatus === 'not_applicable' ? 'selected' : '' %>>N/A</option>
                     </select>
                 </div>
+                <div class="col-md-2">
+                    <label class="form-label text-white-50 small">Refund Status</label>
+                    <select name="refundStatus" class="form-select bg-dark border-secondary text-white">
+                        <option value="all">All Refunds</option>
+                        <option value="pending" <%= filters.refundStatus === 'pending' ? 'selected' : '' %>>Refund Pending</option>
+                        <option value="processed" <%= filters.refundStatus === 'processed' ? 'selected' : '' %>>Refund Success</option>
+                        <option value="failed" <%= filters.refundStatus === 'failed' ? 'selected' : '' %>>Refund Failed</option>
+                    </select>
+                </div>
                 <div class="col-md-1">
                     <label class="form-label text-white-50 small">From</label>
                     <input type="date" name="startDate" class="form-control bg-dark border-secondary text-white" value="<%= filters.startDate || '' %>">
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-1">
                     <label class="form-label text-white-50 small">To</label>
                     <input type="date" name="endDate" class="form-control bg-dark border-secondary text-white" value="<%= filters.endDate || '' %>">
                 </div>
@@ -175,6 +184,18 @@
                                     <span class="badge rounded-pill bg-<%= tx.status === 'success' ? 'success' : tx.status === 'refunded' ? 'warning' : 'danger' %> bg-opacity-10 text-<%= tx.status === 'success' ? 'success' : tx.status === 'refunded' ? 'warning' : 'danger' %>">
                                         <%= tx.status.toUpperCase() %>
                                     </span>
+                                    <% if (tx.status === 'refunded') { 
+                                        const rzpRefundStatus = tx.metadata && typeof tx.metadata.get === 'function'
+                                            ? tx.metadata.get('razorpayRefundStatus')
+                                            : (tx.metadata && tx.metadata.razorpayRefundStatus);
+                                        const st = (rzpRefundStatus || 'pending').toLowerCase();
+                                    %>
+                                        <div class="mt-1">
+                                            <span class="badge rounded-pill bg-<%= st === 'processed' ? 'success' : st === 'failed' ? 'danger' : 'info' %> bg-opacity-10 text-<%= st === 'processed' ? 'success' : st === 'failed' ? 'danger' : 'info' %>" style="font-size: 0.65rem;">
+                                                RZP: <%= st === 'processed' ? 'SUCCESS' : st.toUpperCase() %>
+                                            </span>
+                                        </div>
+                                    <% } %>
                                 </td>
                                 <td>
                                     <% if (tx.payoutStatus === 'pending') { %>

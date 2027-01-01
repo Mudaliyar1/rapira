@@ -1,7 +1,50 @@
 const Transaction = require('../models/Transaction');
+const { fetchRefundStatus } = require('./paymentService');
+
+function getMetaValue(tx, key) {
+  if (!tx || !tx.metadata) return null;
+  if (typeof tx.metadata.get === 'function') return tx.metadata.get(key);
+  return tx.metadata[key] || null;
+}
+
+/**
+ * Syncs live Razorpay refund status (pending -> processed / failed) for refunded transactions.
+ */
+async function syncPendingRefundStatuses(transactions = []) {
+  if (!Array.isArray(transactions) || transactions.length === 0) return;
+
+  const toSync = transactions.filter(tx => {
+    if (!tx || tx.status !== 'refunded') return false;
+    const refundId = getMetaValue(tx, 'razorpayRefundId');
+    const currentStatus = getMetaValue(tx, 'razorpayRefundStatus');
+    return Boolean(refundId) && (!currentStatus || currentStatus === 'pending');
+  });
+
+  if (toSync.length === 0) return;
+
+  await Promise.allSettled(toSync.map(async (tx) => {
+    const refundId = getMetaValue(tx, 'razorpayRefundId');
+    const res = await fetchRefundStatus(refundId);
+    if (!res.success || !res.status) return;
+
+    // Update in-memory object for immediate rendering
+    if (typeof tx.metadata?.set === 'function') {
+      tx.metadata.set('razorpayRefundStatus', res.status);
+    } else {
+      tx.metadata = tx.metadata || {};
+      tx.metadata.razorpayRefundStatus = res.status;
+    }
+
+    // Persist to DB
+    await Transaction.updateOne(
+      { _id: tx._id },
+      { $set: { 'metadata.razorpayRefundStatus': res.status } }
+    );
+  }));
+}
 
 async function getUserRefundsData(userId, query = {}) {
-  const { search = '', type = 'all', role = 'all', startDate = '', endDate = '' } = query;
+  const { search = '', type = 'all', role = 'all', refundStatus = 'all', startDate = '', endDate = '' } = query;
 
   const mongoQuery = {
     status: 'refunded',
@@ -34,13 +77,21 @@ async function getUserRefundsData(userId, query = {}) {
     .sort({ updatedAt: -1, createdAt: -1 })
     .lean();
 
+  await syncPendingRefundStatuses(refunds);
+
+  if (refundStatus && refundStatus !== 'all') {
+    refunds = refunds.filter(tx => {
+      const st = (getMetaValue(tx, 'razorpayRefundStatus') || 'pending').toLowerCase();
+      return st === refundStatus.toLowerCase();
+    });
+  }
+
   if (search && search.trim()) {
     const term = search.trim().toLowerCase();
     refunds = refunds.filter(tx => {
-      const reason = tx.metadata && typeof tx.metadata.get === 'function'
-        ? tx.metadata.get('refundReason')
-        : (tx.metadata && tx.metadata.refundReason);
-      const hay = [tx.paymentId, tx.orderId, tx.type, tx.description, reason]
+      const reason = getMetaValue(tx, 'refundReason');
+      const refundId = getMetaValue(tx, 'razorpayRefundId');
+      const hay = [tx.paymentId, tx.orderId, tx.type, tx.description, reason, refundId]
         .filter(Boolean)
         .join(' ')
         .toLowerCase();
@@ -48,7 +99,10 @@ async function getUserRefundsData(userId, query = {}) {
     });
   }
 
-  const totalRefunded = refunds.reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+  const totalRefunded = refunds.reduce((sum, tx) => {
+    const refundedAmt = getMetaValue(tx, 'refundedAmount');
+    return sum + (Number(refundedAmt || tx.amount) || 0);
+  }, 0);
   const refundedToYouCount = refunds.filter(tx => tx.user && String(tx.user) === String(userId)).length;
   const orderRefundedCount = refunds.filter(tx => tx.payee && String(tx.payee) === String(userId)).length;
 
@@ -57,8 +111,8 @@ async function getUserRefundsData(userId, query = {}) {
     totalRefunded,
     refundedToYouCount,
     orderRefundedCount,
-    filters: { search, type, role, startDate, endDate }
+    filters: { search, type, role, refundStatus, startDate, endDate }
   };
 }
 
-module.exports = { getUserRefundsData };
+module.exports = { getUserRefundsData, syncPendingRefundStatuses };

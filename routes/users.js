@@ -1300,6 +1300,25 @@ router.post('/account-reactivation/set-password', async (req, res) => {
   }
 });
 
+// User Refunded Status page (real-time Razorpay refund status)
+router.get('/refunds', isLoggedIn, async (req, res) => {
+  try {
+    const { getUserRefundsData } = require('../utils/refundQueryHelper');
+    const refundData = await getUserRefundsData(req.session.user.id, req.query);
+
+    res.render('users/refunds', {
+      title: 'Refunded Status',
+      currentPath: '/users/refunds',
+      ...refundData,
+      currentUserId: req.session.user.id
+    });
+  } catch (error) {
+    console.error('User refunds error:', error);
+    req.flash('error', 'Failed to load refunded transactions.');
+    res.redirect('/users/profile');
+  }
+});
+
 // View public profile (MUST be last route with :id parameter)
 router.get('/:id', async (req, res) => {
   try {

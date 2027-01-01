@@ -265,9 +265,60 @@ const getPaymentDetails = async (paymentId) => {
   }
 };
 
+/**
+ * Issue a live Razorpay refund (full or partial)
+ * @param {Object} params - { paymentId, amount (in INR), notes }
+ */
+const refundPayment = async ({ paymentId, amount, notes = {} }) => {
+  try {
+    if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
+      return { success: false, error: 'Razorpay production API keys are not configured in environment variables.' };
+    }
+    if (!paymentId) {
+      return { success: false, error: 'Payment ID is required to issue a refund.' };
+    }
+    const numericAmount = Number(amount);
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+      return { success: false, error: 'Refund amount must be greater than 0.' };
+    }
+
+    const amountInPaise = Math.round(numericAmount * 100);
+    const refund = await razorpay.payments.refund(paymentId, {
+      amount: amountInPaise,
+      speed: 'normal',
+      notes
+    });
+
+    return { success: true, data: refund };
+  } catch (error) {
+    console.error('Error issuing Razorpay refund:', error);
+    const errMsg = (error && error.error && error.error.description) || error.description || error.message || 'Razorpay refund failed.';
+    return { success: false, error: errMsg };
+  }
+};
+
+/**
+ * Fetch live refund status from Razorpay (pending | processed | failed)
+ * @param {String} refundId - Razorpay refund ID (rfnd_...)
+ */
+const fetchRefundStatus = async (refundId) => {
+  try {
+    if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET || !refundId) {
+      return { success: false, error: 'Missing Razorpay configuration or refund ID.' };
+    }
+    const refund = await razorpay.refunds.fetch(refundId);
+    return { success: true, status: refund.status, data: refund };
+  } catch (error) {
+    console.error('Error fetching Razorpay refund status:', error);
+    return { success: false, error: error.message };
+  }
+};
+
 module.exports = {
   createOrder,
   verifyPayment,
   getPaymentDetails,
+  refundPayment,
+  fetchRefundStatus,
   razorpay
 };

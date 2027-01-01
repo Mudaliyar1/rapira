@@ -69,11 +69,20 @@
         </select>
       </div>
       <div class="col-6 col-md-2">
-        <label class="form-label text-white-50 small mb-1">From Date</label>
+        <label class="form-label text-white-50 small mb-1">Refund Status</label>
+        <select name="refundStatus" class="form-select form-select-sm bg-black text-white border-secondary">
+          <option value="all" <%= (!filters || !filters.refundStatus || filters.refundStatus === 'all') ? 'selected' : '' %>>All</option>
+          <option value="pending" <%= (filters && filters.refundStatus === 'pending') ? 'selected' : '' %>>Pending</option>
+          <option value="processed" <%= (filters && filters.refundStatus === 'processed') ? 'selected' : '' %>>Success</option>
+          <option value="failed" <%= (filters && filters.refundStatus === 'failed') ? 'selected' : '' %>>Failed</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-1">
+        <label class="form-label text-white-50 small mb-1">From</label>
         <input type="date" name="startDate" value="<%= (filters && filters.startDate) ? filters.startDate : '' %>" class="form-control form-control-sm bg-black text-white border-secondary">
       </div>
-      <div class="col-6 col-md-2">
-        <label class="form-label text-white-50 small mb-1">To Date</label>
+      <div class="col-6 col-md-1">
+        <label class="form-label text-white-50 small mb-1">To</label>
         <input type="date" name="endDate" value="<%= (filters && filters.endDate) ? filters.endDate : '' %>" class="form-control form-control-sm bg-black text-white border-secondary">
       </div>
       <div class="col-md-1 d-flex gap-1">
@@ -94,18 +103,26 @@
       const reason = tx.metadata && typeof tx.metadata.get === 'function'
         ? tx.metadata.get('refundReason')
         : (tx.metadata && tx.metadata.refundReason);
+      const refundedAmt = tx.metadata && typeof tx.metadata.get === 'function'
+        ? tx.metadata.get('refundedAmount')
+        : (tx.metadata && tx.metadata.refundedAmount);
+      const rzpStatus = ((tx.metadata && typeof tx.metadata.get === 'function'
+        ? tx.metadata.get('razorpayRefundStatus')
+        : (tx.metadata && tx.metadata.razorpayRefundStatus)) || 'pending').toLowerCase();
       const isPayer = tx.user && String(tx.user._id || tx.user) === String(currentUserId);
     %>
       <div class="col-md-6 col-xl-4">
         <div class="card bg-dark border-secondary text-white h-100">
           <div class="card-header border-secondary py-2 px-3 d-flex justify-content-between align-items-center">
             <span class="badge bg-primary"><%= tx.type.replace('_', ' ').toUpperCase() %></span>
-            <span class="badge bg-warning text-dark">REFUNDED</span>
+            <span class="badge bg-<%= rzpStatus === 'processed' ? 'success' : rzpStatus === 'failed' ? 'danger' : 'warning text-dark' %>">
+              <%= rzpStatus === 'processed' ? 'SUCCESS' : rzpStatus.toUpperCase() %>
+            </span>
           </div>
           <div class="card-body p-3 d-flex flex-column">
             <div class="d-flex justify-content-between align-items-center mb-2">
               <span class="font-monospace small text-white-50"><%= tx.paymentId %></span>
-              <span class="fw-bold fs-5 text-warning">₹<%= Number(tx.amount || 0).toLocaleString() %></span>
+              <span class="fw-bold fs-5 text-warning">₹<%= Number(refundedAmt || tx.amount || 0).toLocaleString() %></span>
             </div>
             <p class="small text-white mb-1"><strong>For:</strong> <%= tx.description || '-' %></p>
             <p class="small text-white-50 mb-2"><strong>Reason:</strong> <%= reason || 'Issued by administrator' %></p>
