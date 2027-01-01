@@ -1300,6 +1300,30 @@ router.post('/account-reactivation/set-password', async (req, res) => {
   }
 });
 
+// User Wishlist page
+router.get('/wishlist', isLoggedIn, async (req, res) => {
+  try {
+    const user = await User.findById(req.session.user.id)
+      .populate({
+        path: 'wishlist',
+        match: { isActive: { $ne: false } }
+      })
+      .lean();
+
+    const wishlistProducts = (user && Array.isArray(user.wishlist)) ? user.wishlist.filter(Boolean) : [];
+    res.render('users/wishlist', {
+      title: 'My Wishlist - Rapira',
+      currentPath: '/users/wishlist',
+      wishlistProducts,
+      currentUser: req.session.user
+    });
+  } catch (error) {
+    console.error('User wishlist error:', error);
+    req.flash('error', 'Failed to load your wishlist.');
+    res.redirect('/users/profile');
+  }
+});
+
 // User Refunded Status page (real-time Razorpay refund status)
 router.get('/refunds', isLoggedIn, async (req, res) => {
   try {

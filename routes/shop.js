@@ -139,9 +139,16 @@ router.get('/product/:id', async (req, res) => {
 
 
     let cartCount = 0;
+    let isWishlisted = false;
     if (req.session && req.session.user && req.session.user.id) {
-      const userCart = await Cart.findOne({ user: req.session.user.id });
+      const [userCart, userDoc] = await Promise.all([
+        Cart.findOne({ user: req.session.user.id }),
+        require('../models/User').findById(req.session.user.id).select('wishlist').lean()
+      ]);
       if (userCart) cartCount = userCart.totalItems || 0;
+      if (userDoc && Array.isArray(userDoc.wishlist)) {
+        isWishlisted = userDoc.wishlist.some(id => String(id) === String(product._id));
+      }
     } else if (req.session && req.session.cart) {
       cartCount = req.session.cart.totalItems || 0;
     }
@@ -152,6 +159,7 @@ router.get('/product/:id', async (req, res) => {
       reviews,
       relatedProducts,
       cartCount,
+      isWishlisted,
       currentUser: req.session.user || null,
       layout: 'layouts/main'
     });
@@ -1031,5 +1039,39 @@ router.get('/debug-params/:productId', (req, res) => {
 });
 
 
+
+// Toggle product in user's wishlist
+router.post('/wishlist/toggle/:productId', async (req, res) => {
+  try {
+    if (!req.session || !req.session.user || !req.session.user.id) {
+      return res.status(401).json({ success: false, requireLogin: true, message: 'Please login to save items to your wishlist.' });
+    }
+    const User = require('../models/User');
+    const productId = req.params.productId;
+    const product = await Product.findById(productId).select('_id isActive').lean();
+    if (!product || !product.isActive) {
+      return res.status(404).json({ success: false, message: 'Product not found.' });
+    }
+
+    const user = await User.findById(req.session.user.id).select('wishlist');
+    const exists = user.wishlist.some(id => String(id) === String(productId));
+    if (exists) {
+      user.wishlist = user.wishlist.filter(id => String(id) !== String(productId));
+    } else {
+      user.wishlist.push(product._id);
+    }
+    await user.save();
+
+    return res.json({
+      success: true,
+      wishlisted: !exists,
+      count: user.wishlist.length,
+      message: !exists ? 'Added to your wishlist!' : 'Removed from your wishlist.'
+    });
+  } catch (error) {
+    console.error('Wishlist toggle error:', error);
+    res.status(500).json({ success: false, message: 'Failed to update wishlist.' });
+  }
+});
 
 module.exports = router;

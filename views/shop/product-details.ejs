@@ -1,295 +1,517 @@
-<!-- Breadcrumb -->
-<div class="container mt-3">
-  <nav aria-label="breadcrumb">
-    <ol class="breadcrumb">
-      <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Home</a></li>
-      <li class="breadcrumb-item"><a href="/shop" class="text-decoration-none">Shop</a></li>
-      <li class="breadcrumb-item active text-white" aria-current="page"><%= product.name %></li>
-    </ol>
-  </nav>
-</div>
+<style>
+  .rapira-shop-detail {
+    color: #1f1918;
+    padding: 1.5rem 0 4rem;
+  }
 
+  .rapira-shop-breadcrumb a {
+    color: #8b1e1e;
+    text-decoration: none;
+    font-weight: 500;
+  }
 
+  .rapira-shop-breadcrumb a:hover {
+    text-decoration: underline;
+  }
 
-<!-- Product Details -->
-<div class="container py-4">
-  <div class="row g-5">
-    <!-- Product Images Carousel -->
-    <div class="col-lg-6">
-      <div class="glass-card-dark p-4 rounded-4">
-        <!-- Auto Carousel -->
-        <div id="productCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="3000">
-          <!-- Carousel Indicators -->
-          <div class="carousel-indicators">
-            <% product.images.forEach((image, index) => { %>
-              <button type="button" data-bs-target="#productCarousel" data-bs-slide-to="<%= index %>"
-                      class="<%= index === 0 ? 'active' : '' %>" aria-current="<%= index === 0 ? 'true' : 'false' %>"
-                      aria-label="Slide <%= index + 1 %>"></button>
-            <% }) %>
-          </div>
+  .rapira-shop-card {
+    background: #fffaf5;
+    border: 1px solid rgba(139, 30, 30, 0.14);
+    border-radius: 18px;
+    box-shadow: 0 10px 28px rgba(31, 25, 24, 0.05);
+  }
 
-          <!-- Carousel Inner -->
-          <div class="carousel-inner rounded-3" style="min-height: 300px; max-height: 500px;">
-            <% product.images.forEach((image, index) => { %>
-              <div class="carousel-item <%= index === 0 ? 'active' : '' %> d-flex align-items-center justify-content-center">
-                <img src="<%= image %>" class="img-fluid rounded-3" alt="<%= product.name %>"
-                     style="max-height: 500px; width: auto; object-fit: contain;">
-                <!-- Image Counter -->
-                <div class="carousel-caption d-none d-md-block">
-                  <span class="badge bg-dark bg-opacity-75 fs-6"><%= index + 1 %> / <%= product.images.length %></span>
+  .rapira-gallery-stage {
+    background: #ffffff;
+    border: 1px solid rgba(139, 30, 30, 0.1);
+    border-radius: 14px;
+    padding: 1.25rem;
+    position: relative;
+  }
+
+  .rapira-gallery-stage .carousel-inner {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .rapira-gallery-stage .carousel-item {
+    height: 420px;
+    background: #ffffff;
+  }
+
+  .rapira-slide-center {
+    width: 100%;
+    height: 420px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+  }
+
+  .rapira-slide-center img {
+    max-width: 100%;
+    max-height: 400px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .rapira-gallery-thumbs {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  .rapira-gallery-thumb {
+    width: 68px;
+    height: 68px;
+    border-radius: 10px;
+    border: 2px solid rgba(139, 30, 30, 0.15);
+    background: #ffffff;
+    padding: 4px;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .rapira-gallery-thumb.active,
+  .rapira-gallery-thumb:hover {
+    border-color: #8b1e1e;
+  }
+
+  .rapira-gallery-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .rapira-size-pill {
+    min-width: 88px;
+    padding: 0.55rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid rgba(139, 30, 30, 0.25);
+    background: #ffffff;
+    color: #1f1918;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .rapira-size-pill:hover {
+    border-color: #8b1e1e;
+  }
+
+  .btn-check:checked + .rapira-size-pill {
+    background: #8b1e1e;
+    border-color: #8b1e1e;
+    color: #ffffff !important;
+  }
+
+  .btn-check:checked + .rapira-size-pill small {
+    color: rgba(255, 255, 255, 0.88) !important;
+  }
+
+  .rapira-qty-box {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid rgba(139, 30, 30, 0.24);
+    border-radius: 10px;
+    background: #ffffff;
+    overflow: hidden;
+  }
+
+  .rapira-qty-btn {
+    width: 38px;
+    height: 38px;
+    border: 0;
+    background: #fdf0e3;
+    color: #1f1918;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .rapira-qty-btn:hover {
+    background: #8b1e1e;
+    color: #ffffff;
+  }
+
+  .rapira-qty-input {
+    width: 54px;
+    height: 38px;
+    border: 0;
+    text-align: center;
+    font-weight: 700;
+    color: #1f1918;
+    background: #ffffff;
+  }
+
+  .rapira-buy-btn {
+    background: #8b1e1e;
+    border: 1px solid #8b1e1e;
+    color: #ffffff !important;
+    border-radius: 10px;
+    font-weight: 700;
+    padding: 0.78rem 1.25rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .rapira-buy-btn:hover {
+    background: #721616;
+    border-color: #721616;
+    color: #ffffff !important;
+  }
+
+  .rapira-wishlist-toggle-btn {
+    background: #ffffff;
+    border: 1px solid rgba(139, 30, 30, 0.3);
+    color: #8b1e1e;
+    border-radius: 10px;
+    font-weight: 600;
+    padding: 0.78rem 1.15rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .rapira-wishlist-toggle-btn.is-wishlisted,
+  .rapira-wishlist-toggle-btn:hover {
+    background: #8b1e1e;
+    border-color: #8b1e1e;
+    color: #ffffff;
+  }
+
+  .rapira-share-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid rgba(139, 30, 30, 0.2);
+    background: #ffffff;
+    color: #1f1918;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .rapira-share-btn:hover {
+    background: #8b1e1e;
+    color: #ffffff;
+    border-color: #8b1e1e;
+  }
+
+  .rapira-trust-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(139, 30, 30, 0.12);
+  }
+
+  .rapira-trust-item {
+    background: #fdf0e3;
+    border-radius: 10px;
+    padding: 0.65rem;
+    text-align: center;
+    font-size: 0.78rem;
+    color: #4a3d39;
+    font-weight: 600;
+  }
+
+  .rapira-trust-item i {
+    display: block;
+    color: #8b1e1e;
+    font-size: 1.1rem;
+    margin-bottom: 4px;
+  }
+
+  .rapira-related-card {
+    background: #fffaf5;
+    border: 1px solid rgba(139, 30, 30, 0.14);
+    border-radius: 16px;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .rapira-related-img {
+    background: #ffffff;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem;
+    border-bottom: 1px solid rgba(139, 30, 30, 0.08);
+  }
+
+  .rapira-related-img img {
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+  }
+
+  @media (max-width: 576px) {
+    .rapira-trust-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="rapira-shop-detail">
+  <!-- Breadcrumb -->
+  <div class="container mb-3">
+    <nav aria-label="breadcrumb" class="rapira-shop-breadcrumb">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="/">Home</a></li>
+        <li class="breadcrumb-item"><a href="/shop">Shop</a></li>
+        <li class="breadcrumb-item active" style="color: #5c4f4b;" aria-current="page"><%= product.name %></li>
+      </ol>
+    </nav>
+  </div>
+
+  <!-- Main Product Section -->
+  <div class="container">
+    <div class="row g-4">
+      <!-- Product Gallery -->
+      <div class="col-lg-6">
+        <div class="rapira-shop-card p-3 p-md-4 h-100">
+          <div id="productCarousel" class="carousel slide carousel-dark" data-bs-ride="false">
+            <div class="carousel-inner rapira-gallery-stage">
+              <% product.images.forEach((image, index) => { %>
+                <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
+                  <div class="rapira-slide-center">
+                    <img src="<%= image %>" class="img-fluid" alt="<%= product.name %>">
+                  </div>
                 </div>
-              </div>
-            <% }) %>
-          </div>
+              <% }) %>
+              <span class="badge bg-dark position-absolute top-0 end-0 m-3" id="galleryCounterBadge">
+                1 / <%= product.images.length %>
+              </span>
+            </div>
 
-          <!-- Carousel Controls -->
-          <% if (product.images.length > 1) { %>
-            <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
-              <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-              <span class="visually-hidden">Previous</span>
-            </button>
-            <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
-              <span class="carousel-control-next-icon" aria-hidden="true"></span>
-              <span class="visually-hidden">Next</span>
-            </button>
-          <% } %>
-        </div>
-
-
-
-
-      </div>
-    </div>
-    
-    <!-- Product Info -->
-    <div class="col-lg-6">
-      <div class="glass-card-dark p-4 rounded-4 h-100">
-        <!-- Product Title -->
-        <h1 class="text-white mb-3"><%= product.name %></h1>
-        
-        <!-- Category -->
-        <p class="text-muted mb-3">
-          <i class="bi bi-tag me-1"></i>
-          <%= product.category %>
-        </p>
-        
-        <!-- Rating -->
-        <% if (product.averageRating > 0) { %>
-          <div class="mb-3">
-            <% for (let i = 1; i <= 5; i++) { %>
-              <i class="bi bi-star<%= i <= product.averageRating ? '-fill text-warning' : ' text-muted' %>"></i>
+            <% if (product.images.length > 1) { %>
+              <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+              </button>
+              <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+              </button>
             <% } %>
-            <span class="text-white ms-2"><%= product.averageRating %></span>
-            <small class="text-muted">(<%= product.totalReviews %> reviews)</small>
           </div>
-        <% } %>
-        
-        <!-- Price -->
-        <div class="mb-4">
-          <% if (product.comparePrice && product.comparePrice > product.price) { %>
-            <span class="text-muted text-decoration-line-through fs-5 me-3">₹<%= product.comparePrice %></span>
-            <span class="text-success fw-bold fs-3">₹<%= product.price %></span>
-            <span class="badge bg-success ms-2">
-              <%= Math.round(((product.comparePrice - product.price) / product.comparePrice) * 100) %>% OFF
+
+          <% if (product.images.length > 1) { %>
+            <div class="rapira-gallery-thumbs">
+              <% product.images.forEach((image, index) => { %>
+                <button type="button" class="rapira-gallery-thumb <%= index === 0 ? 'active' : '' %>" onclick="selectGallerySlide(<%= index %>, this)">
+                  <img src="<%= image %>" alt="<%= product.name %> thumbnail <%= index + 1 %>">
+                </button>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Product Purchase Panel -->
+      <div class="col-lg-6">
+        <div class="rapira-shop-card p-3 p-md-4 h-100 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <span class="badge rounded-pill" style="background: rgba(139, 30, 30, 0.1); color: #8b1e1e; font-weight: 700;">
+              <i class="bi bi-tag me-1"></i><%= product.category %>
             </span>
-          <% } else { %>
-            <span class="text-white fw-bold fs-3">₹<%= product.price %></span>
+            <div class="d-flex gap-2">
+              <button type="button" class="rapira-share-btn" onclick="shareProduct('whatsapp')" title="Share on WhatsApp"><i class="bi bi-whatsapp"></i></button>
+              <button type="button" class="rapira-share-btn" onclick="shareProduct('twitter')" title="Share on X"><i class="bi bi-twitter-x"></i></button>
+              <button type="button" class="rapira-share-btn" onclick="copyProductLink()" title="Copy Link"><i class="bi bi-link-45deg"></i></button>
+            </div>
+          </div>
+
+          <h1 class="h2 fw-bold mb-2" style="color: #1f1918;"><%= product.name %></h1>
+
+          <% if (product.averageRating > 0) { %>
+            <div class="mb-3 d-flex align-items-center gap-2">
+              <div>
+                <% for (let i = 1; i <= 5; i++) { %>
+                  <i class="bi bi-star<%= i <= product.averageRating ? '-fill text-warning' : ' text-muted' %>"></i>
+                <% } %>
+              </div>
+              <span class="fw-bold" style="color: #1f1918;"><%= product.averageRating %></span>
+              <small style="color: #5c4f4b;">(<%= product.totalReviews %> reviews)</small>
+            </div>
           <% } %>
-        </div>
-        
-        <!-- Stock Status -->
-        <div class="mb-4">
-          <% if (product.totalStock === 0) { %>
-            <span class="badge bg-danger fs-6">Out of Stock</span>
-          <% } else if (product.totalStock < 10) { %>
-            <span class="badge bg-warning fs-6">Only <%= product.totalStock %> left in stock</span>
-          <% } else { %>
-            <span class="badge bg-success fs-6">In Stock</span>
-          <% } %>
-        </div>
 
+          <div class="d-flex align-items-baseline gap-2 mb-3">
+            <span class="fw-bold fs-2" style="color: #1f1918;">₹<%= product.price %></span>
+            <% if (product.comparePrice && product.comparePrice > product.price) { %>
+              <span class="text-decoration-line-through fs-5" style="color: #7c6f6a;">₹<%= product.comparePrice %></span>
+              <span class="badge bg-success">
+                <%= Math.round(((product.comparePrice - product.price) / product.comparePrice) * 100) %>% OFF
+              </span>
+            <% } %>
+          </div>
 
-
-        <!-- Product Purchase Section -->
-        <% if (product.totalStock > 0) { %>
           <div class="mb-4">
-            <!-- Size Selection -->
+            <% if (product.totalStock === 0) { %>
+              <span class="badge bg-danger px-3 py-2">Out of Stock</span>
+            <% } else if (product.totalStock < 10) { %>
+              <span class="badge bg-warning text-dark px-3 py-2">Only <%= product.totalStock %> left in stock</span>
+            <% } else { %>
+              <span class="badge bg-success px-3 py-2">In Stock</span>
+            <% } %>
+          </div>
+
+          <% if (product.totalStock > 0) { %>
             <div class="mb-3">
-              <label class="form-label text-white">Size *</label>
-              <div class="row g-2">
+              <label class="form-label fw-bold mb-2" style="color: #1f1918;">Select Size *</label>
+              <div class="d-flex flex-wrap gap-2">
                 <% product.sizes.forEach(sizeObj => { %>
                   <% if (sizeObj.stock > 0) { %>
-                    <div class="col-auto">
+                    <div>
                       <input type="radio" class="btn-check" name="size" id="size-<%= sizeObj.size %>"
                              value="<%= sizeObj.size %>" required data-stock="<%= sizeObj.stock %>">
-                      <label class="btn btn-outline-light" for="size-<%= sizeObj.size %>">
-                        <%= sizeObj.size %>
-                        <small class="d-block text-success"><%= sizeObj.stock %> available</small>
+                      <label class="rapira-size-pill" for="size-<%= sizeObj.size %>">
+                        <div class="fw-bold"><%= sizeObj.size %></div>
+                        <small class="text-success" style="font-size: 0.72rem;"><%= sizeObj.stock %> left</small>
                       </label>
                     </div>
                   <% } else { %>
-                    <div class="col-auto">
-                      <button type="button" class="btn btn-outline-secondary" disabled>
-                        <%= sizeObj.size %> (Out of Stock)
-                      </button>
-                    </div>
+                    <button type="button" class="rapira-size-pill opacity-50" disabled>
+                      <div class="fw-bold"><%= sizeObj.size %></div>
+                      <small style="font-size: 0.72rem;">Sold out</small>
+                    </button>
                   <% } %>
                 <% }) %>
               </div>
+              <div id="selectedSizeStock" class="mt-2 small fw-semibold" style="display: none; color: #8b1e1e;">
+                <i class="bi bi-check-circle me-1"></i><span id="stockMessage"></span>
+              </div>
+            </div>
 
-              <!-- Selected Size Stock Display -->
-              <div id="selectedSizeStock" class="mt-2" style="display: none;">
-                <div class="alert alert-info d-flex align-items-center">
-                  <i class="bi bi-info-circle me-2"></i>
-                  <span id="stockMessage"></span>
+            <div class="mb-4">
+              <label class="form-label fw-bold mb-2" style="color: #1f1918;">Quantity</label>
+              <div>
+                <div class="rapira-qty-box">
+                  <button type="button" class="rapira-qty-btn" onclick="stepQty(-1)">-</button>
+                  <input type="number" class="rapira-qty-input" id="quantity" name="quantity" value="1" min="1" max="10" required>
+                  <button type="button" class="rapira-qty-btn" onclick="stepQty(1)">+</button>
                 </div>
               </div>
-            </div>
-            
-            <!-- Quantity -->
-            <div class="mb-3">
-              <label class="form-label text-white">Quantity</label>
-              <div style="max-width: 150px;">
-                <input type="number" class="form-control text-center" id="quantity" name="quantity"
-                       value="1" min="1" max="10" required>
-              </div>
-              <small class="text-muted">Select a size to see maximum available quantity</small>
-              <div id="stockWarning" class="text-warning mt-1" style="display: none; font-size: 0.875rem;">
-                <i class="bi bi-exclamation-triangle me-1"></i>
-                <span id="stockWarningText"></span>
+              <div id="stockWarning" class="text-danger mt-1 small" style="display: none;">
+                <i class="bi bi-exclamation-triangle me-1"></i><span id="stockWarningText"></span>
               </div>
             </div>
-            
-            <!-- Buy Now Button -->
-            <% if (currentUser) { %>
-              <button type="button" class="btn btn-gradient-purple btn-lg w-100 mb-3" onclick="
-                const sizeRadio = document.querySelector('input[name=&quot;size&quot;]:checked');
-                const quantity = document.getElementById('quantity').value || 1;
-                if (!sizeRadio) { alert('Please select a size'); return; }
-                window.location.href = '/shop/buy-now/<%= product._id %>?size=' + sizeRadio.value + '&quantity=' + quantity;
-              ">
-                <i class="bi bi-lightning-fill me-2"></i>Buy Now - ₹<%= product.price %>
-              </button>
+          <% } %>
 
-
-            <% } else { %>
-              <a href="/auth/login" class="btn btn-gradient-purple btn-lg w-100 mb-3">
-                <i class="bi bi-box-arrow-in-right me-2"></i>Login to Purchase
-              </a>
+          <div class="d-flex flex-wrap gap-2 mt-auto">
+            <% if (product.totalStock > 0) { %>
+              <% if (currentUser) { %>
+                <button type="button" class="rapira-buy-btn flex-grow-1" onclick="redirectToPurchase()">
+                  <i class="bi bi-lightning-fill"></i> Buy Now — ₹<%= product.price %>
+                </button>
+              <% } else { %>
+                <a href="/auth/login" class="rapira-buy-btn flex-grow-1">
+                  <i class="bi bi-box-arrow-in-right"></i> Login to Purchase
+                </a>
+              <% } %>
             <% } %>
+
+            <button type="button"
+                    id="productWishlistBtn"
+                    class="rapira-wishlist-toggle-btn <%= (typeof isWishlisted !== 'undefined' && isWishlisted) ? 'is-wishlisted' : '' %>"
+                    onclick="toggleProductWishlist('<%= product._id %>', this)">
+              <i class="bi <%= (typeof isWishlisted !== 'undefined' && isWishlisted) ? 'bi-heart-fill' : 'bi-heart' %>"></i>
+              <span><%= (typeof isWishlisted !== 'undefined' && isWishlisted) ? 'Wishlisted' : 'Add to Wishlist' %></span>
+            </button>
           </div>
-        <% } %>
 
-
-
-        <!-- Product Tags -->
-        <% if (product.tags && product.tags.length > 0) { %>
-          <div class="mb-3">
-            <small class="text-muted">Tags: </small>
-            <% product.tags.forEach(tag => { %>
-              <span class="badge bg-secondary me-1"><%= tag %></span>
-            <% }) %>
+          <div class="rapira-trust-grid">
+            <div class="rapira-trust-item">
+              <i class="bi bi-patch-check-fill"></i>
+              Official Merch
+            </div>
+            <div class="rapira-trust-item">
+              <i class="bi bi-shield-lock-fill"></i>
+              Secure Razorpay
+            </div>
+            <div class="rapira-trust-item">
+              <i class="bi bi-truck"></i>
+              Fast Dispatch
+            </div>
           </div>
-        <% } %>
-        
-        <!-- Share Buttons -->
-        <div class="d-flex gap-2">
-          <button class="btn btn-outline-light btn-sm" onclick="shareProduct('facebook')">
-            <i class="bi bi-facebook"></i>
-          </button>
-          <button class="btn btn-outline-light btn-sm" onclick="shareProduct('twitter')">
-            <i class="bi bi-twitter"></i>
-          </button>
-          <button class="btn btn-outline-light btn-sm" onclick="shareProduct('whatsapp')">
-            <i class="bi bi-whatsapp"></i>
-          </button>
-          <button class="btn btn-outline-light btn-sm" onclick="copyProductLink()">
-            <i class="bi bi-link-45deg"></i>
-          </button>
         </div>
       </div>
     </div>
-  </div>
-  
-  <!-- Product Description -->
-  <div class="row mt-5">
-    <div class="col-12">
-      <div class="glass-card-dark p-4 rounded-4">
-        <h3 class="text-white mb-3">Product Description</h3>
-        <p class="text-light"><%= product.description %></p>
-        
-        <!-- Product Specifications -->
-        <% if (product.weight > 0 || product.dimensions.length > 0) { %>
-          <h4 class="text-white mt-4 mb-3">Specifications</h4>
-          <div class="row">
-            <% if (product.weight > 0) { %>
-              <div class="col-md-6">
-                <p class="text-muted mb-2"><strong>Weight:</strong> <%= product.weight %>g</p>
-              </div>
-            <% } %>
-            <% if (product.dimensions.length > 0 || product.dimensions.width > 0 || product.dimensions.height > 0) { %>
-              <div class="col-md-6">
-                <p class="text-muted mb-2">
-                  <strong>Dimensions:</strong> 
-                  <%= product.dimensions.length %>cm × <%= product.dimensions.width %>cm × <%= product.dimensions.height %>cm
-                </p>
-              </div>
-            <% } %>
-          </div>
-        <% } %>
-      </div>
+
+    <!-- Product Description & Specs -->
+    <div class="rapira-shop-card p-4 mt-4">
+      <h3 class="h5 fw-bold mb-3" style="color: #1f1918;">Product Description</h3>
+      <p class="mb-0" style="color: #4a3d39; line-height: 1.65;"><%= product.description %></p>
+
+      <% if (product.weight > 0 || (product.dimensions && (product.dimensions.length > 0 || product.dimensions.width > 0 || product.dimensions.height > 0))) { %>
+        <hr class="my-4" style="border-color: rgba(139, 30, 30, 0.14);">
+        <h4 class="h6 fw-bold mb-3" style="color: #1f1918;">Specifications</h4>
+        <div class="row g-2 small" style="color: #4a3d39;">
+          <% if (product.weight > 0) { %>
+            <div class="col-md-6"><strong>Weight:</strong> <%= product.weight %>g</div>
+          <% } %>
+          <% if (product.dimensions && (product.dimensions.length > 0 || product.dimensions.width > 0 || product.dimensions.height > 0)) { %>
+            <div class="col-md-6">
+              <strong>Dimensions:</strong> <%= product.dimensions.length %>cm × <%= product.dimensions.width %>cm × <%= product.dimensions.height %>cm
+            </div>
+          <% } %>
+        </div>
+      <% } %>
     </div>
-  </div>
-  
-  <!-- Reviews Section -->
-  <% if (reviews.length > 0) { %>
-    <div class="row mt-5">
-      <div class="col-12">
-        <div class="glass-card-dark p-4 rounded-4">
-          <h3 class="text-white mb-4">Customer Reviews</h3>
-          
-          <% reviews.forEach(review => { %>
-            <div class="border-bottom border-secondary pb-3 mb-3">
-              <div class="d-flex align-items-center mb-2">
-                <img src="<%= review.user.profileImage || '/images/default-profile.svg' %>" 
-                     class="rounded-circle me-3" width="40" height="40" alt="<%= review.user.name %>">
+
+    <!-- Customer Reviews -->
+    <% if (reviews && reviews.length > 0) { %>
+      <div class="rapira-shop-card p-4 mt-4">
+        <h3 class="h5 fw-bold mb-4" style="color: #1f1918;">Customer Reviews (<%= reviews.length %>)</h3>
+        <% reviews.forEach(review => { %>
+          <div class="pb-3 mb-3 border-bottom" style="border-color: rgba(139, 30, 30, 0.12) !important;">
+            <div class="d-flex align-items-center mb-2">
+              <img src="<%= review.user && review.user.profileImage ? review.user.profileImage : '/images/default-profile.svg' %>"
+                   class="rounded-circle me-3" width="40" height="40" style="object-fit: cover;" alt="<%= review.user ? review.user.name : 'Customer' %>">
+              <div>
+                <h6 class="mb-0 fw-bold" style="color: #1f1918;"><%= review.user ? review.user.name : 'Customer' %></h6>
                 <div>
-                  <h6 class="text-white mb-0"><%= review.user.name %></h6>
-                  <div>
-                    <% for (let i = 1; i <= 5; i++) { %>
-                      <i class="bi bi-star<%= i <= review.rating ? '-fill text-warning' : ' text-muted' %>"></i>
-                    <% } %>
-                    <small class="text-muted ms-2">
-                      <%= toISTDateString(review.createdAt) %>
-                    </small>
-                  </div>
+                  <% for (let i = 1; i <= 5; i++) { %>
+                    <i class="bi bi-star<%= i <= review.rating ? '-fill text-warning' : ' text-muted' %>"></i>
+                  <% } %>
+                  <small class="ms-2" style="color: #5c4f4b;"><%= toISTDateString(review.createdAt) %></small>
                 </div>
               </div>
-              <h6 class="text-white"><%= review.title %></h6>
-              <p class="text-muted mb-2"><%= review.comment %></p>
-              <small class="text-muted">Size: <%= review.size %> | Verified Purchase</small>
             </div>
-          <% }) %>
-        </div>
+            <h6 class="fw-semibold mb-1" style="color: #1f1918;"><%= review.title %></h6>
+            <p class="mb-1 small" style="color: #4a3d39;"><%= review.comment %></p>
+            <small style="color: #7c6f6a;">Size: <%= review.size %> • Verified Purchase</small>
+          </div>
+        <% }) %>
       </div>
-    </div>
-  <% } %>
-  
-  <!-- Related Products -->
-  <% if (relatedProducts.length > 0) { %>
-    <div class="row mt-5">
-      <div class="col-12">
-        <h3 class="text-white mb-4">Related Products</h3>
+    <% } %>
+
+    <!-- Related Products -->
+    <% if (relatedProducts && relatedProducts.length > 0) { %>
+      <div class="mt-5">
+        <h3 class="h4 fw-bold mb-3" style="color: #1f1918;">Related Products</h3>
         <div class="row g-4">
           <% relatedProducts.forEach(relatedProduct => { %>
-            <div class="col-lg-3 col-md-6">
-              <div class="card h-100">
-                <img src="<%= relatedProduct.images[0] %>" class="card-img-top" alt="<%= relatedProduct.name %>"
-                     style="height: 200px; object-fit: cover;">
-                <div class="card-body">
-                  <h6 class="card-title text-white"><%= relatedProduct.name %></h6>
-                  <p class="text-white fw-bold">₹<%= relatedProduct.price %></p>
-                  <a href="/shop/product/<%= relatedProduct._id %>" class="btn btn-gradient-purple btn-sm">
+            <div class="col-sm-6 col-lg-3">
+              <div class="rapira-related-card">
+                <a href="/shop/product/<%= relatedProduct._id %>" class="rapira-related-img">
+                  <img src="<%= relatedProduct.images[0] %>" alt="<%= relatedProduct.name %>">
+                </a>
+                <div class="p-3 d-flex flex-column flex-grow-1">
+                  <h6 class="fw-bold mb-1" style="color: #1f1918;"><%= relatedProduct.name %></h6>
+                  <p class="fw-bold mb-3" style="color: #8b1e1e;">₹<%= relatedProduct.price %></p>
+                  <a href="/shop/product/<%= relatedProduct._id %>" class="rapira-buy-btn btn-sm mt-auto">
                     View Details
                   </a>
                 </div>
@@ -298,523 +520,116 @@
           <% }) %>
         </div>
       </div>
-    </div>
-  <% } %>
+    <% } %>
+  </div>
 </div>
 
-<!-- Scripts -->
-<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
-// Global error handler for debugging
-window.addEventListener('error', function(e) {
-  console.error('JavaScript Error:', e);
-});
+  const totalGallerySlides = <%= product.images.length %>;
 
-console.log('Main script loaded');
-
-
-
-// Carousel control functions - simplified without thumbnails
-function goToSlide(index) {
-  var carousel = new bootstrap.Carousel(document.getElementById('productCarousel'));
-  carousel.to(index);
-}
-
-
-
-// Listen for carousel slide events
-document.addEventListener('DOMContentLoaded', function() {
-  var carousel = document.getElementById('productCarousel');
-  if (carousel) {
-
-    // Pause on hover
-    carousel.addEventListener('mouseenter', function() {
-      var carouselInstance = bootstrap.Carousel.getInstance(carousel);
-      if (carouselInstance) carouselInstance.pause();
-    });
-
-    // Resume on mouse leave
-    carousel.addEventListener('mouseleave', function() {
-      var carouselInstance = bootstrap.Carousel.getInstance(carousel);
-      if (carouselInstance) {
-        carouselInstance.cycle();
-      }
-    });
-  }
-});
-
-
-
-// Product data will be accessed directly from DOM elements
-
-// Function to show selected size stock information
-function showSelectedSizeStock() {
-  const selectedSizeRadio = document.querySelector('input[name="size"]:checked');
-  const selectedSizeStock = document.getElementById('selectedSizeStock');
-  const stockMessage = document.getElementById('stockMessage');
-  const quantityInput = document.getElementById('quantity');
-
-  if (selectedSizeRadio) {
-    const selectedSize = selectedSizeRadio.value;
-    const availableStock = parseInt(selectedSizeRadio.dataset.stock) || 0;
-    const currentQuantity = parseInt(quantityInput?.value) || 1;
-
-    // Show stock information with current selection
-    let stockInfo = `<strong>Size ${selectedSize} selected:</strong> `;
-
-    if (availableStock > 0) {
-      stockInfo += `<span class="text-success">${availableStock} items available</span>`;
-
-      // Show quantity vs stock comparison
-      if (currentQuantity <= availableStock) {
-        stockInfo += ` <span class="text-muted">| Selected: ${currentQuantity}</span>`;
-      } else {
-        stockInfo += ` <span class="text-warning">| Selected: ${currentQuantity} (exceeds stock!)</span>`;
-      }
-    } else {
-      stockInfo += `<span class="text-danger">Out of stock</span>`;
-    }
-
-    stockMessage.innerHTML = stockInfo;
-    selectedSizeStock.style.display = 'block';
-
-    // Update quantity input max value
-    if (quantityInput) {
-      quantityInput.max = availableStock;
-      // If current quantity exceeds available stock, reset to max available
-      if (parseInt(quantityInput.value) > availableStock) {
-        quantityInput.value = Math.min(availableStock, 1);
-      }
-    }
-
-    // Update helper text
-    const helperText = document.querySelector('.text-muted');
-    if (helperText) {
-      helperText.textContent = `Maximum ${availableStock} items available for size ${selectedSize}`;
-    }
-  } else {
-    // Hide stock information if no size selected
-    selectedSizeStock.style.display = 'none';
-
-    // Reset helper text
-    const helperText = document.querySelector('.text-muted');
-    if (helperText) {
-      helperText.textContent = 'Select a size to see maximum available quantity';
-    }
-  }
-}
-
-// Function to check stock availability
-function checkStockAvailability() {
-  const selectedSizeRadio = document.querySelector('input[name="size"]:checked');
-  const quantityInput = document.getElementById('quantity');
-  const stockWarning = document.getElementById('stockWarning');
-  const stockWarningText = document.getElementById('stockWarningText');
-  const buyNowBtn = document.querySelector('.btn-gradient-purple');
-
-
-  if (!selectedSizeRadio || !quantityInput) {
-    return;
+  function selectGallerySlide(index, btn) {
+    const carousel = bootstrap.Carousel.getOrCreateInstance(document.getElementById('productCarousel'));
+    carousel.to(index);
+    document.querySelectorAll('.rapira-gallery-thumb').forEach(t => t.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const badge = document.getElementById('galleryCounterBadge');
+    if (badge) badge.textContent = `${index + 1} / ${totalGallerySlides}`;
   }
 
-  const selectedSize = selectedSizeRadio.value;
-  const selectedQuantity = parseInt(quantityInput.value) || 1;
-
-  // Find the stock for selected size
-  const sizeObj = productSizes.find(s => s.size === selectedSize);
-
-  if (sizeObj) {
-    if (selectedQuantity > sizeObj.stock) {
-      // Show warning
-      stockWarningText.textContent = `Only ${sizeObj.stock} items available for size ${selectedSize}`;
-      stockWarning.style.display = 'block';
-
-      // Disable buttons
-      if (buyNowBtn) {
-        buyNowBtn.disabled = true;
-        buyNowBtn.classList.add('btn-secondary');
-        buyNowBtn.classList.remove('btn-gradient-purple');
-      }
-
-    } else {
-      // Hide warning
-      stockWarning.style.display = 'none';
-
-      // Enable buttons
-      if (buyNowBtn) {
-        buyNowBtn.disabled = false;
-        buyNowBtn.classList.remove('btn-secondary');
-        buyNowBtn.classList.add('btn-gradient-purple');
-      }
-
-    }
-  }
-}
-
-// Add input validation for quantity field
-document.addEventListener('DOMContentLoaded', function() {
-  const quantityInput = document.getElementById('quantity');
-  if (quantityInput) {
-    quantityInput.addEventListener('input', function() {
-      let value = parseInt(this.value);
-      if (isNaN(value) || value < 1) {
-        this.value = 1;
-      } else if (value > 10) {
-        this.value = 10;
-      }
-
-      // Check stock availability when quantity changes
-      checkStockAvailability();
-      // Update the selected size stock display if needed
-      showSelectedSizeStock();
-    });
-  }
-
-  // Add event listeners to size radio buttons
-  const sizeRadios = document.querySelectorAll('input[name="size"]');
-  sizeRadios.forEach(radio => {
-    radio.addEventListener('change', function() {
-      showSelectedSizeStock();
-      checkStockAvailability();
+  document.getElementById('productCarousel')?.addEventListener('slid.bs.carousel', (e) => {
+    const badge = document.getElementById('galleryCounterBadge');
+    if (badge) badge.textContent = `${e.to + 1} / ${totalGallerySlides}`;
+    document.querySelectorAll('.rapira-gallery-thumb').forEach((t, idx) => {
+      t.classList.toggle('active', idx === e.to);
     });
   });
-});
 
-
-// Buy Now with Direct Razorpay Integration (Same as Subscription Page)
-function handleBuyNow() {
-  console.log('Buy Now button clicked! Starting payment process...');
-
-  // Get selected size and quantity
-  const sizeRadio = document.querySelector('input[name="size"]:checked');
-  const quantityInput = document.getElementById('quantity');
-
-  if (!sizeRadio) {
-    alert('Please select a size before purchasing');
-    return;
+  function stepQty(delta) {
+    const input = document.getElementById('quantity');
+    if (!input) return;
+    const min = parseInt(input.min) || 1;
+    const max = parseInt(input.max) || 10;
+    const next = Math.min(max, Math.max(min, (parseInt(input.value) || 1) + delta));
+    input.value = next;
+    validateStock();
   }
 
-  const selectedQuantity = parseInt(quantityInput.value) || 1;
+  function validateStock() {
+    const sizeRadio = document.querySelector('input[name="size"]:checked');
+    const qtyInput = document.getElementById('quantity');
+    const warning = document.getElementById('stockWarning');
+    const warningText = document.getElementById('stockWarningText');
+    const stockBox = document.getElementById('selectedSizeStock');
+    const stockMsg = document.getElementById('stockMessage');
+    if (!sizeRadio || !qtyInput) return;
 
-  // Check stock availability
-  const sizeObj = productSizes.find(s => s.size === sizeRadio.value);
-  if (sizeObj && selectedQuantity > sizeObj.stock) {
-    alert(`Sorry, only ${sizeObj.stock} items available for size ${sizeRadio.value}`);
-    return;
-  }
-
-  const quantity = parseInt(quantityInput.value) || 1;
-  const buyNowBtn = document.getElementById('buyNowBtn');
-
-  // Disable button
-  buyNowBtn.disabled = true;
-  buyNowBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Processing...';
-
-  // Create order with Razorpay
-  fetch('/shop/create-buy-now-order', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      productId: '<%= product._id %>',
-      size: sizeRadio.value,
-      quantity: quantity
-    })
-  })
-  .then(function(response) {
-    return response.json();
-  })
-  .then(function(data) {
-    if (!data.success) {
-      throw new Error(data.message || 'Failed to create order');
+    const avail = parseInt(sizeRadio.dataset.stock) || 0;
+    qtyInput.max = Math.min(10, avail);
+    if (stockBox && stockMsg) {
+      stockMsg.textContent = `Size ${sizeRadio.value}: ${avail} available in stock`;
+      stockBox.style.display = 'block';
     }
-
-    console.log('Order created successfully! Opening Razorpay...');
-
-    // Initialize Razorpay options (same as subscription page)
-    var options = {
-      key: data.key,
-      amount: data.order.amount,
-      currency: data.order.currency || 'INR',
-      name: 'RAPIRA',
-      description: '<%= product.name %> - Buy Now',
-      order_id: data.order.id,
-      image: '/images/logo.png',
-      handler: function(response) {
-        console.log('Payment successful! Verifying...');
-
-        // Create hidden form for payment verification (same as subscription)
-        var form = document.createElement('form');
-        form.method = 'POST';
-        form.action = '/shop/verify-buy-now-payment';
-
-        var fields = {
-          razorpay_payment_id: response.razorpay_payment_id,
-          razorpay_order_id: response.razorpay_order_id,
-          razorpay_signature: response.razorpay_signature,
-          productId: '<%= product._id %>',
-          size: sizeRadio.value,
-          quantity: quantity
-        };
-
-        for (var key in fields) {
-          var input = document.createElement('input');
-          input.type = 'hidden';
-          input.name = key;
-          input.value = fields[key];
-          form.appendChild(input);
-        }
-
-        document.body.appendChild(form);
-        form.submit();
-      },
-      prefill: {
-        name: '<%= currentUser ? currentUser.name : "" %>',
-        email: '<%= currentUser ? currentUser.email : "" %>'
-      },
-      theme: {
-        color: '#6366f1'
-      },
-      modal: {
-        ondismiss: function() {
-          console.log('Payment cancelled by user');
-          // Re-enable button
-          buyNowBtn.disabled = false;
-          buyNowBtn.innerHTML = '<i class="bi bi-lightning-fill me-2"></i>Buy Now - ₹<%= product.price %>';
-        }
+    const q = parseInt(qtyInput.value) || 1;
+    if (q > avail) {
+      qtyInput.value = avail;
+      if (warning && warningText) {
+        warningText.textContent = `Maximum ${avail} available for size ${sizeRadio.value}`;
+        warning.style.display = 'block';
       }
-    };
-
-    // Create Razorpay instance and open checkout (same as subscription)
-    var rzp = new Razorpay(options);
-    rzp.open();
-  })
-  .catch(function(error) {
-    console.error('Buy Now error:', error);
-    alert('Error: ' + error.message);
-
-    // Re-enable button
-    buyNowBtn.disabled = false;
-    buyNowBtn.innerHTML = '<i class="bi bi-lightning-fill me-2"></i>Buy Now - ₹<%= product.price %>';
-  });
-}
-
-// Initialize Buy Now functionality when page loads
-document.addEventListener('DOMContentLoaded', function() {
-  console.log('DOM loaded - Buy Now system ready');
-});
-
-
-
-// Add to cart functionality removed as requested
-
-// Share functions
-function shareProduct(platform) {
-  const url = window.location.href;
-  const title = '<%= product.name %>';
-  
-  let shareUrl = '';
-  switch (platform) {
-    case 'facebook':
-      shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
-      break;
-    case 'twitter':
-      shareUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`;
-      break;
-    case 'whatsapp':
-      shareUrl = `https://wa.me/?text=${encodeURIComponent(title + ' ' + url)}`;
-      break;
+    } else if (warning) {
+      warning.style.display = 'none';
+    }
   }
-  
-  if (shareUrl) {
-    window.open(shareUrl, '_blank', 'width=600,height=400');
-  }
-}
 
-function copyProductLink() {
-  navigator.clipboard.writeText(window.location.href).then(() => {
-    alert('Product link copied to clipboard!');
-  });
-}
-</script>
+  document.querySelectorAll('input[name="size"]').forEach(r => r.addEventListener('change', validateStock));
+  document.getElementById('quantity')?.addEventListener('input', validateStock);
 
-<style>
-.thumbnail-image {
-  border: 2px solid transparent;
-  transition: all 0.3s ease;
-}
-
-.thumbnail-image.active {
-  border-color: var(--primary);
-}
-
-.btn-check:checked + .btn-outline-light {
-  background-color: var(--primary);
-  border-color: var(--primary);
-  color: white;
-}
-
-.breadcrumb-item + .breadcrumb-item::before {
-  color: var(--text-muted);
-}
-
-.breadcrumb-item a {
-  color: var(--primary);
-}
-
-#stockWarning {
-  background: rgba(255, 193, 7, 0.1);
-  border: 1px solid rgba(255, 193, 7, 0.3);
-  border-radius: 0.375rem;
-  padding: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.btn-gradient-purple:disabled {
-  background: #6c757d !important;
-  border-color: #6c757d !important;
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-
-/* Size selection styling */
-.btn-check:checked + .btn-outline-light {
-  background-color: var(--primary);
-  border-color: var(--primary);
-  color: white;
-}
-
-.btn-check:checked + .btn-outline-light small {
-  color: rgba(255, 255, 255, 0.8) !important;
-}
-
-/* Selected size stock display */
-#selectedSizeStock .alert {
-  background: rgba(13, 202, 240, 0.1);
-  border: 1px solid rgba(13, 202, 240, 0.3);
-  color: #0dcaf0;
-}
-
-/* Size button hover effects */
-.btn-outline-light:hover small {
-  color: rgba(255, 255, 255, 0.9) !important;
-}
-
-/* Carousel Styles */
-.carousel-fade .carousel-item {
-  opacity: 0;
-  transition-duration: 0.8s;
-  transition-property: opacity;
-  min-height: 300px;
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.carousel-fade .carousel-item.active {
-  opacity: 1;
-}
-
-.carousel-item img {
-  max-width: 100%;
-  height: auto;
-  object-fit: contain !important;
-}
-
-.carousel-indicators {
-  bottom: -50px;
-}
-
-.carousel-indicators button {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.5);
-  border: 2px solid transparent;
-  transition: all 0.3s ease;
-}
-
-.carousel-indicators button.active {
-  background-color: #6f42c1;
-  border-color: #6f42c1;
-  transform: scale(1.2);
-}
-
-.carousel-control-prev,
-.carousel-control-next {
-  width: 8%;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.carousel:hover .carousel-control-prev,
-.carousel:hover .carousel-control-next {
-  opacity: 0.8;
-}
-
-.carousel-control-prev:hover,
-.carousel-control-next:hover {
-  opacity: 1;
-}
-
-.carousel-caption {
-  bottom: 10px;
-  right: 10px;
-  left: auto;
-  text-align: right;
-  padding: 0;
-}
-
-
-
-/* Auto-play control buttons */
-.btn-outline-light {
-  border-color: rgba(255, 255, 255, 0.3);
-  color: rgba(255, 255, 255, 0.8);
-  transition: all 0.3s ease;
-}
-
-.btn-outline-light:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.5);
-  color: white;
-}
-
-
-</style>
-
-<!-- Simple Buy Now Script (Page Redirect) -->
-<script>
-
-
-
-
-  // Simple redirect function that works with onclick
   function redirectToPurchase() {
-    // Get selected size and quantity
     const sizeRadio = document.querySelector('input[name="size"]:checked');
     const quantityInput = document.getElementById('quantity');
-
     if (!sizeRadio) {
-      alert('Please select a size before purchasing');
+      alert('Please select a size before purchasing.');
       return;
     }
-
-    const quantity = parseInt(quantityInput.value) || 1;
-
-    // Check stock availability
-    const sizeObj = productSizes.find(s => s.size === sizeRadio.value);
-    if (sizeObj && quantity > sizeObj.stock) {
-      alert(`Sorry, only ${sizeObj.stock} items available for size ${sizeRadio.value}`);
-      return;
-    }
-
-    // Redirect to purchase page with parameters
-    const url = `/shop/buy-now/<%= product._id %>?size=${sizeRadio.value}&quantity=${quantity}`;
-    window.location.href = url;
+    const quantity = parseInt(quantityInput?.value) || 1;
+    window.location.href = `/shop/buy-now/<%= product._id %>?size=${encodeURIComponent(sizeRadio.value)}&quantity=${quantity}`;
   }
 
-  // Initialize page
-  document.addEventListener('DOMContentLoaded', function() {
-    console.log('Product details page loaded');
-  });
+  async function toggleProductWishlist(productId, btn) {
+    btn.disabled = true;
+    try {
+      const res = await fetch(`/shop/wishlist/toggle/${productId}`, {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await res.json();
+      if (res.status === 401 || data.requireLogin) {
+        window.location.href = '/auth/login';
+        return;
+      }
+      if (data.success) {
+        btn.classList.toggle('is-wishlisted', data.wishlisted);
+        const icon = btn.querySelector('i');
+        const label = btn.querySelector('span');
+        if (icon) icon.className = `bi ${data.wishlisted ? 'bi-heart-fill' : 'bi-heart'}`;
+        if (label) label.textContent = data.wishlisted ? 'Wishlisted' : 'Add to Wishlist';
+      }
+    } catch (err) {
+      console.error('Wishlist error:', err);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function shareProduct(platform) {
+    const url = encodeURIComponent(window.location.href);
+    const text = encodeURIComponent('<%= product.name %> - RAPIRA Shop');
+    if (platform === 'whatsapp') window.open(`https://wa.me/?text=${text}%20${url}`, '_blank');
+    else if (platform === 'twitter') window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank');
+  }
+
+  function copyProductLink() {
+    navigator.clipboard?.writeText(window.location.href);
+    alert('Product link copied!');
+  }
 </script>

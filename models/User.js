@@ -152,7 +152,11 @@ const UserSchema = new mongoose.Schema({
   lastTypingAt: {
     type: Date,
     default: null
-  }
+  },
+  wishlist: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Product'
+  }]
 }, { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } });
 
 // Hash password before saving
