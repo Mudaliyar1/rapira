@@ -13,7 +13,8 @@ const STATIC_ROUTES = {
     daily_concerts: { path: '/daily-concerts', name: 'Daily Concerts', icon: 'bi-calendar-event' },
     artists: { path: '/artists', name: 'Artists', icon: 'bi-people' },
     learning: { path: '/learning', name: 'Learning', icon: 'bi-book' },
-    job_portal: { path: '/users/job-portal', name: 'Job Portal', icon: 'bi-briefcase' }
+    job_portal: { path: '/users/job-portal', name: 'Job Portal', icon: 'bi-briefcase' },
+    website_updates: { path: '/website-updates', name: 'Website Updates', icon: 'bi-megaphone' }
   },
 
   // Services Menu
@@ -31,17 +32,18 @@ const STATIC_ROUTES = {
 
   // Help & Support Menu
   help: {
-    demo: { path: '/demo', name: 'Interactive Demo', icon: 'bi-play-circle' },
     contact: { path: '/contact', name: 'Contact Us', icon: 'bi-envelope' },
     terms_of_service: { path: '/terms-of-service', name: 'Terms of Service', icon: 'bi-file-text' },
     privacy_policy: { path: '/privacy-policy', name: 'Privacy Policy', icon: 'bi-shield-check' },
     refund_policy: { path: '/refund-policy', name: 'Refund Policy', icon: 'bi-arrow-return-left' },
     subscription_policy: { path: '/subscription-policy', name: 'Subscription Policy', icon: 'bi-file-earmark-text' },
     shopping_policy: { path: '/shopping-policy', name: 'Shopping Policy', icon: 'bi-cart-check' },
+    document_id_policy: { path: '/document-id-policy', name: 'Document & ID Policy', icon: 'bi-card-text' },
     event_attending_policy: { path: '/event-attending-policy', name: 'Event Attending Policy', icon: 'bi-ticket-perforated' },
     temp_email_policy: { path: '/temp-email-policy', name: 'Temp Email Policy', icon: 'bi-envelope-exclamation' },
     account_reactivation: { path: '/account-reactivation', name: 'Account Reactivation', icon: 'bi-person-plus' },
-    faq: { path: '/faq', name: 'FAQ', icon: 'bi-question-circle' }
+    faq: { path: '/faq', name: 'FAQ', icon: 'bi-question-circle' },
+    sitemap: { path: '/sitemap', name: 'Sitemap', icon: 'bi-diagram-3' }
   }
 };
 
@@ -156,7 +158,8 @@ function getNavbarMenuSettings(menuSettings) {
         dailyConcerts: items.daily_concerts || false, // Map daily_concerts -> dailyConcerts
         artists: items.artists || false,
         learning: items.learning || false,
-        jobPortal: items.job_portal || false // Map job_portal -> jobPortal
+        jobPortal: items.job_portal || false, // Map job_portal -> jobPortal
+        websiteUpdates: items.website_updates !== false
       };
     }
 
@@ -183,17 +186,18 @@ function getNavbarMenuSettings(menuSettings) {
     if (menuSettings.helpSupportMenu?.items) {
       const items = menuSettings.helpSupportMenu.items;
       navbarSettings.helpSupportMenu.items = {
-        demo: items.demo || false,
         contact: items.contact || false,
         termsOfService: items.terms_of_service || false, // Map terms_of_service -> termsOfService
         privacyPolicy: items.privacy_policy || false, // Map privacy_policy -> privacyPolicy
         refundPolicy: items.refund_policy || false, // Map refund_policy -> refundPolicy
         subscriptionPolicy: items.subscription_policy || false, // Map subscription_policy -> subscriptionPolicy
         shoppingPolicy: items.shopping_policy || false, // Map shopping_policy -> shoppingPolicy
+        documentIdPolicy: items.document_id_policy !== false,
         eventAttendingPolicy: items.event_attending_policy || false, // Map event_attending_policy -> eventAttendingPolicy
         tempEmailPolicy: items.temp_email_policy || false, // Map temp_email_policy -> tempEmailPolicy
         accountReactivation: items.account_reactivation || false, // Map account_reactivation -> accountReactivation
-        faq: items.faq || false // Map faq -> faq
+        faq: items.faq || false, // Map faq -> faq
+        sitemap: items.sitemap !== false
       };
     }
 
@@ -204,9 +208,70 @@ function getNavbarMenuSettings(menuSettings) {
   }
 }
 
+/**
+ * Returns true when a public website path is disabled in Navigation Menu settings.
+ * Never blocks dashboards, auth, APIs, or static assets.
+ */
+function isPublicPathDisabled(reqPath, rawMenuSettings) {
+  if (!reqPath || !rawMenuSettings) return false;
+  const p = String(reqPath).toLowerCase();
+
+  // Never block dashboards, auth, APIs, or static files
+  if (/^\/(admin|producer-dashboard|distributor-dashboard|cover-art-designer-dashboard|venue-dashboard|artist-distribution|auth|api|uploads|css|js|images|fonts|robots\.txt|sitemap\.xml|site\.webmanifest)\b/.test(p)) {
+    return false;
+  }
+  if (/^\/artists\/(dashboard|manage-|edit-profile|cover-art-|beats|library|beat-purchases|messages|refunds|unblock|upgrade)/.test(p)) {
+    return false;
+  }
+  if (/^\/concerts\/(create|edit-requests)/.test(p) || /^\/learning\/admin/.test(p) || /^\/subscriptions\/my-/.test(p)) {
+    return false;
+  }
+
+  const isDisabled = (groupName, key, defaultEnabled = true) => {
+    const group = rawMenuSettings[groupName];
+    if (!group) return false;
+    if (group.enabled === false) return true;
+    if (!group.items) return false;
+    if (group.items[key] === undefined) return !defaultEnabled;
+    return group.items[key] === false;
+  };
+
+  if (p === '/about') return isDisabled('discoverMenu', 'about');
+  if (p === '/content' || p.startsWith('/content/')) return isDisabled('discoverMenu', 'content');
+  if (p === '/concerts' || p.startsWith('/concerts/')) return isDisabled('discoverMenu', 'concerts');
+  if (p === '/daily-concerts' || p.startsWith('/daily-concerts/')) return isDisabled('discoverMenu', 'daily_concerts');
+  if (p === '/artists' || p.startsWith('/artists/')) return isDisabled('discoverMenu', 'artists');
+  if (p === '/learning' || p.startsWith('/learning/')) return isDisabled('discoverMenu', 'learning');
+  if (p === '/users/job-portal') return isDisabled('discoverMenu', 'job_portal');
+  if (p === '/website-updates' || p.startsWith('/website-updates/')) return isDisabled('discoverMenu', 'website_updates', true);
+
+  if (p === '/team-requirement' || p.startsWith('/team-requirement/')) return isDisabled('servicesMenu', 'team_requirement');
+  if (p === '/find-my-artist' || p.startsWith('/find-my-artist/')) return isDisabled('servicesMenu', 'find_my_artist');
+  if (p === '/subscriptions' || p.startsWith('/subscriptions/')) return isDisabled('servicesMenu', 'subscriptions');
+
+  if (p === '/shop' || p.startsWith('/shop/')) return isDisabled('shopMenu', 'shop');
+  if (p === '/orders/my-orders') return isDisabled('shopMenu', 'my_orders');
+
+  if (p === '/contact') return isDisabled('helpSupportMenu', 'contact');
+  if (p === '/terms-of-service') return isDisabled('helpSupportMenu', 'terms_of_service');
+  if (p === '/privacy-policy') return isDisabled('helpSupportMenu', 'privacy_policy');
+  if (p === '/refund-policy') return isDisabled('helpSupportMenu', 'refund_policy');
+  if (p === '/subscription-policy') return isDisabled('helpSupportMenu', 'subscription_policy');
+  if (p === '/shopping-policy') return isDisabled('helpSupportMenu', 'shopping_policy');
+  if (p === '/document-id-policy') return isDisabled('helpSupportMenu', 'document_id_policy', true);
+  if (p === '/event-attending-policy') return isDisabled('helpSupportMenu', 'event_attending_policy');
+  if (p === '/temp-email-policy') return isDisabled('helpSupportMenu', 'temp_email_policy');
+  if (p === '/account-reactivation') return isDisabled('helpSupportMenu', 'account_reactivation');
+  if (p === '/faq') return isDisabled('helpSupportMenu', 'faq');
+  if (p === '/sitemap') return isDisabled('helpSupportMenu', 'sitemap', true);
+
+  return false;
+}
+
 module.exports = {
   getAllRoutes,
   getMenuConfiguration,
   getNavbarMenuSettings,
+  isPublicPathDisabled,
   STATIC_ROUTES
 };

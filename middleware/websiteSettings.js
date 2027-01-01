@@ -1,5 +1,5 @@
 const WebsiteSettings = require('../models/WebsiteSettings');
-const { getNavbarMenuSettings } = require('../utils/routeDiscovery');
+const { getNavbarMenuSettings, isPublicPathDisabled } = require('../utils/routeDiscovery');
 
 // Cache for website settings to avoid database calls on every request
 let settingsCache = null;
@@ -61,6 +61,15 @@ const loadWebsiteSettings = async (req, res, next) => {
           maintenanceEndTime: settingsCache.getMaintenanceEndTime()
         });
       }
+    }
+
+    // Enforce disabled public pages from Navigation Menu settings
+    if (req.method === 'GET' && isPublicPathDisabled(req.path, settingsCache.menuSettings)) {
+      return res.status(404).render('error/404', {
+        title: 'Page Not Available',
+        path: req.path,
+        layout: 'layouts/main'
+      });
     }
 
     next();
@@ -145,6 +154,15 @@ const loadWebsiteSettings = async (req, res, next) => {
     res.locals.menuSettings = res.locals.websiteSettings.menuSettings;
     res.locals.themeSettings = res.locals.websiteSettings.themeSettings;
     res.locals.heroCarouselSettings = res.locals.websiteSettings.heroCarouselSettings;
+
+    // Enforce disabled public pages from Navigation Menu settings
+    if (req.method === 'GET' && isPublicPathDisabled(req.path, settingsCache.menuSettings)) {
+      return res.status(404).render('error/404', {
+        title: 'Page Not Available',
+        path: req.path,
+        layout: 'layouts/main'
+      });
+    }
 
     next();
   }

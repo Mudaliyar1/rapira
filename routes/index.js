@@ -748,10 +748,14 @@ router.get('/robots.txt', (req, res) => {
 // Human-readable HTML Sitemap page
 router.get('/sitemap', async (req, res) => {
   try {
+    const { isPublicPathDisabled } = require('../utils/routeDiscovery');
+    const rawMenu = res.locals.websiteSettings ? res.locals.websiteSettings.menuSettings : null;
+    const isAllowed = (p) => !isPublicPathDisabled(p, rawMenu);
+
     const [concerts, artists, products] = await Promise.all([
-      Concert.find({ status: 'approved' }).select('_id title date city').sort({ date: -1 }).limit(100).lean().catch(() => []),
-      Artist.find({}).select('_id stageName genre').sort({ stageName: 1 }).limit(100).lean().catch(() => []),
-      require('../models/Product').find({ isActive: { $ne: false } }).select('_id name category').sort({ createdAt: -1 }).limit(100).lean().catch(() => [])
+      isAllowed('/concerts') ? Concert.find({ status: 'approved' }).select('_id title date city').sort({ date: -1 }).limit(100).lean().catch(() => []) : [],
+      isAllowed('/artists') ? Artist.find({}).select('_id stageName genre').sort({ stageName: 1 }).limit(100).lean().catch(() => []) : [],
+      isAllowed('/shop') ? require('../models/Product').find({ isActive: { $ne: false } }).select('_id name category').sort({ createdAt: -1 }).limit(100).lean().catch(() => []) : []
     ]);
 
     res.render('sitemap', {
@@ -761,6 +765,7 @@ router.get('/sitemap', async (req, res) => {
       concerts,
       artists,
       products,
+      isAllowed,
       currentUser: req.session.user || null
     });
   } catch (error) {
@@ -803,6 +808,8 @@ router.get('/sitemap.xml', async (req, res) => {
       require('../models/Product').find({ isActive: { $ne: false } }).select('_id updatedAt createdAt').sort({ updatedAt: -1 }).limit(500).lean().catch(() => [])
     ]);
 
+    const { isPublicPathDisabled } = require('../utils/routeDiscovery');
+    const rawMenu = res.locals.websiteSettings ? res.locals.websiteSettings.menuSettings : null;
     const urls = [...staticPages];
     concerts.forEach(c => urls.push({
       loc: `/concerts/${c._id}`,
@@ -823,7 +830,8 @@ router.get('/sitemap.xml', async (req, res) => {
       priority: '0.7'
     }));
 
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url>\n    <loc>${escapeXml(baseUrl + u.loc)}</loc>${u.lastmod ? `\n    <lastmod>${u.lastmod}</lastmod>` : ''}\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`).join('\n')}\n</urlset>`;
+    const visibleUrls = urls.filter(u => !isPublicPathDisabled(u.loc, rawMenu));
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${visibleUrls.map(u => `  <url>\n    <loc>${escapeXml(baseUrl + u.loc)}</loc>${u.lastmod ? `\n    <lastmod>${u.lastmod}</lastmod>` : ''}\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`).join('\n')}\n</urlset>`;
 
     res.header('Content-Type', 'application/xml; charset=utf-8');
     res.header('Cache-Control', 'public, max-age=3600');

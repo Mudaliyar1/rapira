@@ -217,6 +217,7 @@
   <!-- Main Content Body -->
   <div class="container py-4">
     <!-- Section 2: Upcoming Concerts -->
+    <% if (typeof menuSettings === 'undefined' || !menuSettings?.discoverMenu || (menuSettings.discoverMenu.enabled !== false && menuSettings.discoverMenu.items?.concerts !== false)) { %>
     <section class="py-3">
       <div class="rh-section-header" data-aos="fade-up">
         <h2 class="rh-section-title">Upcoming Concerts</h2>
@@ -313,8 +314,10 @@
         <% } %>
       </div>
     </section>
+    <% } %>
 
     <!-- Section 3: Featured Artists (Strict Editorial Reference Alignment) -->
+    <% if (typeof menuSettings === 'undefined' || !menuSettings?.discoverMenu || (menuSettings.discoverMenu.enabled !== false && menuSettings.discoverMenu.items?.artists !== false)) { %>
     <section class="py-4 rh-artists-section">
       <div class="rh-section-header" data-aos="fade-up">
         <h2 class="rh-section-title">Featured Artists</h2>
@@ -394,8 +397,10 @@
         </div>
       <% } %>
     </section>
+    <% } %>
 
     <!-- Section 4: Latest Releases -->
+    <% if (typeof menuSettings === 'undefined' || !menuSettings?.discoverMenu || (menuSettings.discoverMenu.enabled !== false && menuSettings.discoverMenu.items?.contentLibrary !== false)) { %>
     <section class="py-4">
       <div class="rh-section-header" data-aos="fade-up">
         <h2 class="rh-section-title">Latest Releases</h2>
@@ -475,6 +480,7 @@
         <% } %>
       </div>
     </section>
+    <% } %>
 
     <!-- Section 5: Trending Reels (Medium-Height 3:4 Feed Grid) -->
     <section class="py-4">
@@ -612,7 +618,7 @@
     </section>
 
     <!-- Section 6: Featured Merchandise (Rendered if products are present) -->
-    <% if (featuredProducts && featuredProducts.length > 0) { %>
+    <% if ((typeof menuSettings === 'undefined' || !menuSettings?.shopMenu || (menuSettings.shopMenu.enabled !== false && menuSettings.shopMenu.items?.shop !== false)) && featuredProducts && featuredProducts.length > 0) { %>
     <section class="py-4 rh-featured-merch-section">
       <div class="rh-section-header" data-aos="fade-up">
         <h2 class="rh-section-title">Featured Merchandise</h2>

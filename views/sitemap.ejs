@@ -113,15 +113,15 @@
             <span class="rapira-sitemap-count">9</span>
           </div>
           <ul class="rapira-sitemap-list">
-            <li><a href="/"><i class="bi bi-chevron-right small"></i> Home</a></li>
-            <li><a href="/concerts"><i class="bi bi-chevron-right small"></i> Concerts</a></li>
-            <li><a href="/daily-concerts"><i class="bi bi-chevron-right small"></i> Daily Concerts</a></li>
-            <li><a href="/artists"><i class="bi bi-chevron-right small"></i> Artists</a></li>
-            <li><a href="/content"><i class="bi bi-chevron-right small"></i> Music &amp; Videos</a></li>
-            <li><a href="/shop"><i class="bi bi-chevron-right small"></i> Rapira Shop</a></li>
-            <li><a href="/about"><i class="bi bi-chevron-right small"></i> About Us</a></li>
-            <li><a href="/contact"><i class="bi bi-chevron-right small"></i> Contact Us</a></li>
-            <li><a href="/website-updates"><i class="bi bi-chevron-right small"></i> Website Updates</a></li>
+            <% if (isAllowed('/')) { %><li><a href="/"><i class="bi bi-chevron-right small"></i> Home</a></li><% } %>
+            <% if (isAllowed('/concerts')) { %><li><a href="/concerts"><i class="bi bi-chevron-right small"></i> Concerts</a></li><% } %>
+            <% if (isAllowed('/daily-concerts')) { %><li><a href="/daily-concerts"><i class="bi bi-chevron-right small"></i> Daily Concerts</a></li><% } %>
+            <% if (isAllowed('/artists')) { %><li><a href="/artists"><i class="bi bi-chevron-right small"></i> Artists</a></li><% } %>
+            <% if (isAllowed('/content')) { %><li><a href="/content"><i class="bi bi-chevron-right small"></i> Music &amp; Videos</a></li><% } %>
+            <% if (isAllowed('/shop')) { %><li><a href="/shop"><i class="bi bi-chevron-right small"></i> Rapira Shop</a></li><% } %>
+            <% if (isAllowed('/about')) { %><li><a href="/about"><i class="bi bi-chevron-right small"></i> About Us</a></li><% } %>
+            <% if (isAllowed('/contact')) { %><li><a href="/contact"><i class="bi bi-chevron-right small"></i> Contact Us</a></li><% } %>
+            <% if (isAllowed('/website-updates')) { %><li><a href="/website-updates"><i class="bi bi-chevron-right small"></i> Website Updates</a></li><% } %>
           </ul>
         </div>
       </div>
@@ -133,13 +133,13 @@
             <span class="rapira-sitemap-count">7</span>
           </div>
           <ul class="rapira-sitemap-list">
-            <li><a href="/find-my-artist"><i class="bi bi-chevron-right small"></i> Find My Artist</a></li>
-            <li><a href="/subscriptions"><i class="bi bi-chevron-right small"></i> Subscriptions</a></li>
-            <li><a href="/learning"><i class="bi bi-chevron-right small"></i> Learning Modules</a></li>
+            <% if (isAllowed('/find-my-artist')) { %><li><a href="/find-my-artist"><i class="bi bi-chevron-right small"></i> Find My Artist</a></li><% } %>
+            <% if (isAllowed('/subscriptions')) { %><li><a href="/subscriptions"><i class="bi bi-chevron-right small"></i> Subscriptions</a></li><% } %>
+            <% if (isAllowed('/learning')) { %><li><a href="/learning"><i class="bi bi-chevron-right small"></i> Learning Modules</a></li><% } %>
             <li><a href="/auth/login"><i class="bi bi-chevron-right small"></i> Login</a></li>
             <li><a href="/auth/register"><i class="bi bi-chevron-right small"></i> Register</a></li>
-            <li><a href="/account-reactivation"><i class="bi bi-chevron-right small"></i> Account Reactivation</a></li>
-            <li><a href="/faq"><i class="bi bi-chevron-right small"></i> FAQ</a></li>
+            <% if (isAllowed('/account-reactivation')) { %><li><a href="/account-reactivation"><i class="bi bi-chevron-right small"></i> Account Reactivation</a></li><% } %>
+            <% if (isAllowed('/faq')) { %><li><a href="/faq"><i class="bi bi-chevron-right small"></i> FAQ</a></li><% } %>
           </ul>
         </div>
       </div>
@@ -151,14 +151,14 @@
             <span class="rapira-sitemap-count">8</span>
           </div>
           <ul class="rapira-sitemap-list">
-            <li><a href="/privacy-policy"><i class="bi bi-chevron-right small"></i> Privacy Policy</a></li>
-            <li><a href="/terms-of-service"><i class="bi bi-chevron-right small"></i> Terms of Service</a></li>
-            <li><a href="/refund-policy"><i class="bi bi-chevron-right small"></i> Refund Policy</a></li>
-            <li><a href="/subscription-policy"><i class="bi bi-chevron-right small"></i> Subscription Policy</a></li>
-            <li><a href="/shopping-policy"><i class="bi bi-chevron-right small"></i> Shopping Policy</a></li>
-            <li><a href="/document-id-policy"><i class="bi bi-chevron-right small"></i> Document &amp; ID Policy</a></li>
-            <li><a href="/event-attending-policy"><i class="bi bi-chevron-right small"></i> Event Attending Policy</a></li>
-            <li><a href="/temp-email-policy"><i class="bi bi-chevron-right small"></i> Temp Email Policy</a></li>
+            <% if (isAllowed('/privacy-policy')) { %><li><a href="/privacy-policy"><i class="bi bi-chevron-right small"></i> Privacy Policy</a></li><% } %>
+            <% if (isAllowed('/terms-of-service')) { %><li><a href="/terms-of-service"><i class="bi bi-chevron-right small"></i> Terms of Service</a></li><% } %>
+            <% if (isAllowed('/refund-policy')) { %><li><a href="/refund-policy"><i class="bi bi-chevron-right small"></i> Refund Policy</a></li><% } %>
+            <% if (isAllowed('/subscription-policy')) { %><li><a href="/subscription-policy"><i class="bi bi-chevron-right small"></i> Subscription Policy</a></li><% } %>
+            <% if (isAllowed('/shopping-policy')) { %><li><a href="/shopping-policy"><i class="bi bi-chevron-right small"></i> Shopping Policy</a></li><% } %>
+            <% if (isAllowed('/document-id-policy')) { %><li><a href="/document-id-policy"><i class="bi bi-chevron-right small"></i> Document &amp; ID Policy</a></li><% } %>
+            <% if (isAllowed('/event-attending-policy')) { %><li><a href="/event-attending-policy"><i class="bi bi-chevron-right small"></i> Event Attending Policy</a></li><% } %>
+            <% if (isAllowed('/temp-email-policy')) { %><li><a href="/temp-email-policy"><i class="bi bi-chevron-right small"></i> Temp Email Policy</a></li><% } %>
           </ul>
         </div>
       </div>

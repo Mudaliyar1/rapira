@@ -44,32 +44,64 @@
       <!-- Column 3: Platform -->
       <div class="col-12 col-md-3 col-lg-2 mb-3 rapira-footer-col">
         <h6 class="footer-heading mb-3">Platform</h6>
-        <a href="/artists" class="footer-link small mb-2">Artists</a>
-        <a href="/concerts" class="footer-link small mb-2">Concerts</a>
-        <a href="/content" class="footer-link small mb-2">Music &amp; Videos</a>
-        <a href="/shop" class="footer-link small mb-2">Rapira Shop</a>
-        <a href="/contact" class="footer-link small mb-2">Contact Us</a>
-        <a href="/sitemap" class="footer-link small mb-2">Sitemap</a>
+        <% if (typeof menuSettings === 'undefined' || !menuSettings?.discoverMenu || (menuSettings.discoverMenu.enabled !== false && menuSettings.discoverMenu.items?.artists !== false)) { %>
+          <a href="/artists" class="footer-link small mb-2">Artists</a>
+        <% } %>
+        <% if (typeof menuSettings === 'undefined' || !menuSettings?.discoverMenu || (menuSettings.discoverMenu.enabled !== false && menuSettings.discoverMenu.items?.concerts !== false)) { %>
+          <a href="/concerts" class="footer-link small mb-2">Concerts</a>
+        <% } %>
+        <% if (typeof menuSettings === 'undefined' || !menuSettings?.discoverMenu || (menuSettings.discoverMenu.enabled !== false && menuSettings.discoverMenu.items?.contentLibrary !== false)) { %>
+          <a href="/content" class="footer-link small mb-2">Music &amp; Videos</a>
+        <% } %>
+        <% if (typeof menuSettings === 'undefined' || !menuSettings?.shopMenu || (menuSettings.shopMenu.enabled !== false && menuSettings.shopMenu.items?.shop !== false)) { %>
+          <a href="/shop" class="footer-link small mb-2">Rapira Shop</a>
+        <% } %>
+        <% if (typeof menuSettings === 'undefined' || !menuSettings?.helpSupportMenu || (menuSettings.helpSupportMenu.enabled !== false && menuSettings.helpSupportMenu.items?.contact !== false)) { %>
+          <a href="/contact" class="footer-link small mb-2">Contact Us</a>
+        <% } %>
+        <% if (typeof menuSettings === 'undefined' || !menuSettings?.helpSupportMenu || (menuSettings.helpSupportMenu.enabled !== false && menuSettings.helpSupportMenu.items?.sitemap !== false)) { %>
+          <a href="/sitemap" class="footer-link small mb-2">Sitemap</a>
+        <% } %>
       </div>
 
       <!-- Column 4: Shop & Policies -->
       <div class="col-12 col-md-3 col-lg-2 mb-3 rapira-footer-col">
         <h6 class="footer-heading mb-3">Shop & Policies</h6>
-        <a href="/shop" class="footer-link small mb-2">Explore Shop</a>
-        <a href="/shopping-policy" class="footer-link small mb-2">Shopping Policy</a>
-        <a href="/refund-policy" class="footer-link small mb-2">Refund Policy</a>
-        <a href="/subscription-policy" class="footer-link small mb-2">Subscription Policy</a>
+        <% if (typeof menuSettings === 'undefined' || !menuSettings?.shopMenu || (menuSettings.shopMenu.enabled !== false && menuSettings.shopMenu.items?.shop !== false)) { %>
+          <a href="/shop" class="footer-link small mb-2">Explore Shop</a>
+        <% } %>
+        <% if (typeof menuSettings === 'undefined' || !menuSettings?.helpSupportMenu || (menuSettings.helpSupportMenu.enabled !== false && menuSettings.helpSupportMenu.items?.shoppingPolicy !== false)) { %>
+          <a href="/shopping-policy" class="footer-link small mb-2">Shopping Policy</a>
+        <% } %>
+        <% if (typeof menuSettings === 'undefined' || !menuSettings?.helpSupportMenu || (menuSettings.helpSupportMenu.enabled !== false && menuSettings.helpSupportMenu.items?.refundPolicy !== false)) { %>
+          <a href="/refund-policy" class="footer-link small mb-2">Refund Policy</a>
+        <% } %>
+        <% if (typeof menuSettings === 'undefined' || !menuSettings?.helpSupportMenu || (menuSettings.helpSupportMenu.enabled !== false && menuSettings.helpSupportMenu.items?.subscriptionPolicy !== false)) { %>
+          <a href="/subscription-policy" class="footer-link small mb-2">Subscription Policy</a>
+        <% } %>
       </div>
 
       <!-- Column 5: Support & Legal -->
       <div class="col-12 col-md-6 col-lg-3 mb-3 rapira-footer-col">
         <h6 class="footer-heading mb-3">Help & Support</h6>
-        <a href="/contact" class="footer-link small mb-2">Help Center</a>
-        <a href="/faq" class="footer-link small mb-2">FAQ</a>
-        <a href="/terms-of-service" class="footer-link small mb-2">Terms of Service</a>
-        <a href="/privacy-policy" class="footer-link small mb-2">Privacy Policy</a>
-        <a href="/document-id-policy" class="footer-link small mb-2">Document & ID Policy</a>
-        <a href="/event-attending-policy" class="footer-link small mb-2">Event Attending Policy</a>
+        <% if (typeof menuSettings === 'undefined' || !menuSettings?.helpSupportMenu || (menuSettings.helpSupportMenu.enabled !== false && menuSettings.helpSupportMenu.items?.contact !== false)) { %>
+          <a href="/contact" class="footer-link small mb-2">Help Center</a>
+        <% } %>
+        <% if (typeof menuSettings === 'undefined' || !menuSettings?.helpSupportMenu || (menuSettings.helpSupportMenu.enabled !== false && menuSettings.helpSupportMenu.items?.faq !== false)) { %>
+          <a href="/faq" class="footer-link small mb-2">FAQ</a>
+        <% } %>
+        <% if (typeof menuSettings === 'undefined' || !menuSettings?.helpSupportMenu || (menuSettings.helpSupportMenu.enabled !== false && menuSettings.helpSupportMenu.items?.termsOfService !== false)) { %>
+          <a href="/terms-of-service" class="footer-link small mb-2">Terms of Service</a>
+        <% } %>
+        <% if (typeof menuSettings === 'undefined' || !menuSettings?.helpSupportMenu || (menuSettings.helpSupportMenu.enabled !== false && menuSettings.helpSupportMenu.items?.privacyPolicy !== false)) { %>
+          <a href="/privacy-policy" class="footer-link small mb-2">Privacy Policy</a>
+        <% } %>
+        <% if (typeof menuSettings === 'undefined' || !menuSettings?.helpSupportMenu || (menuSettings.helpSupportMenu.enabled !== false && menuSettings.helpSupportMenu.items?.documentIdPolicy !== false)) { %>
+          <a href="/document-id-policy" class="footer-link small mb-2">Document & ID Policy</a>
+        <% } %>
+        <% if (typeof menuSettings === 'undefined' || !menuSettings?.helpSupportMenu || (menuSettings.helpSupportMenu.enabled !== false && menuSettings.helpSupportMenu.items?.eventAttendingPolicy !== false)) { %>
+          <a href="/event-attending-policy" class="footer-link small mb-2">Event Attending Policy</a>
+        <% } %>
       </div>
     </div>
 
