@@ -1,0 +1,95 @@
+<%- include('../partials/artist-header') %>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h2 class="fw-bold text-white mb-1">Cover Art Designers</h2>
+    <p class="text-white-50 mb-0">Browse verified cover art designers, view their artwork &amp; packages, and request custom cover art.</p>
+  </div>
+  <a href="/artists/cover-art-requests" class="btn btn-outline-info">
+    <i class="bi bi-image me-1"></i> My Cover Art Requests
+  </a>
+</div>
+
+<div class="card bg-dark border-secondary mb-4">
+  <div class="card-body">
+    <form method="GET" action="/artists/cover-art-designers" class="row g-3 align-items-end">
+      <div class="col-md-6">
+        <label class="form-label text-white-50 small">Search Designer</label>
+        <input type="text" name="search" value="<%= filters.search || '' %>" class="form-control bg-dark text-white border-secondary" placeholder="Name, city, state, tools...">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label text-white-50 small">Pricing</label>
+        <select name="pricing" class="form-select bg-dark text-white border-secondary">
+          <option value="all" <%= filters.pricing === 'all' ? 'selected' : '' %>>All Designers</option>
+          <option value="free" <%= filters.pricing === 'free' ? 'selected' : '' %>>Has Free Package</option>
+          <option value="paid" <%= filters.pricing === 'paid' ? 'selected' : '' %>>Paid Packages</option>
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+        <a href="/artists/cover-art-designers" class="btn btn-outline-secondary">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<% if (designers && designers.length > 0) { %>
+  <div class="row g-4">
+    <% designers.forEach(d => { %>
+      <div class="col-md-6 col-xl-4">
+        <div class="card bg-dark border-secondary text-white h-100 overflow-hidden">
+          <% if (d.previewImage) { %>
+            <img src="<%= d.previewImage %>" alt="<%= d.user.name %> portfolio" class="card-img-top" style="height: 190px; object-fit: cover;">
+          <% } else { %>
+            <div class="bg-black d-flex align-items-center justify-content-center text-white-50" style="height: 190px;">
+              <i class="bi bi-palette fs-1"></i>
+            </div>
+          <% } %>
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <img src="<%= d.user.profileImage || '/images/default-profile.svg' %>" alt="<%= d.user.name %>" class="rounded-circle border border-secondary" width="42" height="42" style="object-fit: cover;" onerror="this.onerror=null;this.src='/images/default-profile.svg';">
+              <div>
+                <h5 class="mb-0 text-white"><%= d.user.name %></h5>
+                <small class="text-white-50">
+                  <%= d.application ? (d.application.city + ', ' + d.application.state) : (d.user.city || 'Rapira Designer') %>
+                </small>
+              </div>
+            </div>
+
+            <% if (d.application && d.application.designTools) { %>
+              <p class="small text-white-50 mb-2"><i class="bi bi-tools me-1"></i><%= d.application.designTools %></p>
+            <% } %>
+
+            <div class="d-flex gap-2 flex-wrap mb-3 flex-grow-1 align-items-start">
+              <span class="badge bg-secondary"><%= d.portfolioCount %> Artwork(s)</span>
+              <span class="badge bg-info text-dark"><%= d.packagesCount %> Package(s)</span>
+              <% if (d.minPrice !== null) { %>
+                <span class="badge bg-<%= d.minPrice === 0 ? 'success' : 'primary' %>">
+                  <%= d.minPrice === 0 ? 'Free Available' : ('From ₹' + d.minPrice) %>
+                </span>
+              <% } %>
+            </div>
+
+            <div class="d-flex gap-2">
+              <a href="/artists/cover-art-designers/<%= d.user._id %>" class="btn btn-primary flex-grow-1">
+                View Portfolio &amp; Packages
+              </a>
+              <a href="/artists/cover-art-messages?designerId=<%= d.user._id %>" class="btn btn-outline-light" title="Message Designer">
+                <i class="bi bi-chat-dots"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+<% } else { %>
+  <div class="card bg-dark border-secondary text-white">
+    <div class="card-body text-center py-5 text-white-50">
+      <i class="bi bi-palette fs-1 d-block mb-2"></i>
+      No Cover Art Designers found matching your filters.
+    </div>
+  </div>
+<% } %>
+
+<%- include('../partials/artist-footer') %>

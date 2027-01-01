@@ -13,11 +13,13 @@
   <link rel="stylesheet" href="/css/profile-images.css">
   <!-- Admin Alerts CSS -->
   <link rel="stylesheet" href="/css/admin-alerts.css">
+  <link rel="stylesheet" href="/css/cover-art-designer-admin.css">
   <!-- Google Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <% if (typeof extraStyles !== 'undefined') { %>
     <%- extraStyles %>
   <% } %>
+  <%- typeof style !== 'undefined' ? style : '' %>
 </head>
 <body data-user-id="<%= typeof currentUser !== 'undefined' && currentUser ? currentUser._id : '' %>">
   <div class="admin-layout">
@@ -116,5 +118,6 @@
   <% if (typeof extraScripts !== 'undefined') { %>
     <%- extraScripts %>
   <% } %>
+  <%- typeof script !== 'undefined' ? script : '' %>
 </body>
 </html>

@@ -121,8 +121,23 @@
             </a>
           </li>
           <li class="nav-item mb-2">
+            <a href="/artists/cover-art-designers" class="nav-link text-white p-2 rounded <%= currentPath.startsWith('/artists/cover-art-designers') ? 'active bg-primary' : '' %>">
+              <i class="bi bi-palette me-2"></i> Cover Art Designers
+            </a>
+          </li>
+          <li class="nav-item mb-2">
+            <a href="/artists/cover-art-requests" class="nav-link text-white p-2 rounded <%= currentPath === '/artists/cover-art-requests' ? 'active bg-primary' : '' %>">
+              <i class="bi bi-image me-2"></i> Cover Art Requests
+            </a>
+          </li>
+          <li class="nav-item mb-2">
             <a id="tutorialSidebarReceipts" href="/artists/beat-purchases" class="nav-link text-white p-2 rounded <%= currentPath === '/artists/beat-purchases' ? 'active bg-primary' : '' %>">
               <i class="bi bi-receipt me-2"></i> My Receipts
+            </a>
+          </li>
+          <li class="nav-item mb-2">
+            <a href="/artists/refunds" class="nav-link text-white p-2 rounded <%= currentPath === '/artists/refunds' ? 'active bg-primary' : '' %>">
+              <i class="bi bi-arrow-counterclockwise me-2"></i> Refunded Status
             </a>
           </li>
           <li class="nav-item mb-2">
@@ -179,6 +194,11 @@
           <li class="nav-item mb-2">
             <a id="tutorialSidebarProducerMessages" href="/artists/messages" class="nav-link text-white p-2 rounded <%= currentPath === '/artists/messages' ? 'active bg-primary' : '' %>">
               <i class="bi bi-chat-left-text me-2"></i> Producer Messages
+            </a>
+          </li>
+          <li class="nav-item mb-2">
+            <a href="/artists/cover-art-messages" class="nav-link text-white p-2 rounded <%= currentPath === '/artists/cover-art-messages' ? 'active bg-primary' : '' %>">
+              <i class="bi bi-chat-square-heart me-2"></i> Designer Messages
             </a>
           </li>
           <li class="nav-item mb-2">

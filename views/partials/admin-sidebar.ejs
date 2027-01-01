@@ -96,7 +96,7 @@
       <% const canSeeUsersCore = isSuperAdmin || perms.includes('manage_users_list') || perms.includes('manage_live_users'); %>
       <% const canSeeArtistOps = isSuperAdmin || perms.includes('manage_artists') || perms.includes('manage_artist_beat_purchases') || perms.includes('manage_unblock_requests') || perms.includes('manage_follower_analytics') || perms.includes('manage_artist_upgrades'); %>
       <% const canSeeApplications = isSuperAdmin || perms.includes('manage_artist_applications') || perms.includes('manage_producer_applications') || perms.includes('manage_distributor_applications'); %>
-      <% const canSeeProducerDistributor = isSuperAdmin || perms.includes('manage_producers') || perms.includes('manage_producer_beats') || perms.includes('manage_producer_unblock') || perms.includes('manage_distributor_list'); %>
+      <% const canSeeProducerDistributor = isSuperAdmin || perms.includes('manage_producers') || perms.includes('manage_producer_beats') || perms.includes('manage_producer_unblock') || perms.includes('manage_distributor_list') || perms.includes('manage_producer_applications'); %>
       <% const canSeeRolesAccounts = isSuperAdmin || perms.includes('manage_roles') || perms.includes('manage_user_roles') || perms.includes('manage_deleted_accounts'); %>
 
       <% if (canSeeUsersCore) { %>
@@ -189,6 +189,11 @@
           <i class="bi bi-mic-fill me-1"></i> Producer Applications
         </a>
       </li>
+      <li class="nav-item mb-1">
+        <a href="/cover-art-designer-applications/admin" class="nav-link rounded <%= path === '/cover-art-designer-applications/admin' ? 'active bg-primary' : '' %>">
+          <i class="bi bi-palette-fill me-1"></i> Cover Art Designer Applications
+        </a>
+      </li>
       <% } %>
       <% if (isSuperAdmin || perms.includes('manage_distributor_applications')) { %>
       <li class="nav-item mb-1">
@@ -223,6 +228,13 @@
       <li class="nav-item mb-1">
         <a href="/admin/producers" class="nav-link rounded <%= path === '/admin/producers' ? 'active bg-primary' : '' %>">
           <i class="bi bi-mic me-1"></i> Producers
+        </a>
+      </li>
+      <% } %>
+      <% if (isSuperAdmin || perms.includes('manage_producer_applications')) { %>
+      <li class="nav-item mb-1">
+        <a href="/cover-art-designer-applications/admin/list" class="nav-link rounded <%= path === '/cover-art-designer-applications/admin/list' ? 'active bg-primary' : '' %>">
+          <i class="bi bi-palette me-1"></i> Cover Art Designers
         </a>
       </li>
       <% } %>

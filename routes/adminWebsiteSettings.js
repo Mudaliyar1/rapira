@@ -954,6 +954,32 @@ router.post('/producer-beat-commission', isLoggedIn, isAdmin, async (req, res) =
   }
 });
 
+// Update Cover Art Commission Settings
+router.post('/cover-art-commission', isLoggedIn, isAdmin, async (req, res) => {
+  try {
+    const { coverArtCommissionEnabled, coverArtCommissionPercentage } = req.body;
+    const settings = await WebsiteSettings.getSettings();
+
+    if (!settings.coverArtCommissionSettings) {
+      settings.coverArtCommissionSettings = {};
+    }
+
+    settings.coverArtCommissionSettings.enabled = coverArtCommissionEnabled === 'on';
+    const parsedPct = parseFloat(coverArtCommissionPercentage);
+    settings.coverArtCommissionSettings.percentage = Number.isNaN(parsedPct) ? 0 : Math.min(100, Math.max(0, parsedPct));
+
+    settings.lastUpdatedBy = req.session.user.id;
+    await settings.save();
+
+    req.flash('success', 'Cover Art commission settings updated successfully!');
+    res.redirect('/admin/website-settings');
+  } catch (error) {
+    console.error('Error updating cover art commission settings:', error);
+    req.flash('error', 'Failed to update cover art commission settings');
+    res.redirect('/admin/website-settings');
+  }
+});
+
 // POST /admin/website-settings/registration-fees - Update registration fees
 router.post('/registration-fees', isLoggedIn, isAdmin, async (req, res) => {
   try {
@@ -961,6 +987,8 @@ router.post('/registration-fees', isLoggedIn, isAdmin, async (req, res) => {
       artistRegistrationFee,
       producerRegistrationFee,
       distributorRegistrationFee,
+      coverArtDesignerRegistrationFeeEnabled,
+      coverArtDesignerRegistrationFee,
       distributorCommission
     } = req.body;
     const settings = await WebsiteSettings.getSettings();
@@ -971,6 +999,8 @@ router.post('/registration-fees', isLoggedIn, isAdmin, async (req, res) => {
     settings.registrationFees.artistRegistrationFee = parseFloat(artistRegistrationFee) || 0;
     settings.registrationFees.producerRegistrationFee = parseFloat(producerRegistrationFee) || 0;
     settings.registrationFees.distributorRegistrationFee = parseFloat(distributorRegistrationFee) || 0;
+    settings.registrationFees.coverArtDesignerRegistrationFeeEnabled = coverArtDesignerRegistrationFeeEnabled === 'on';
+    settings.registrationFees.coverArtDesignerRegistrationFee = parseFloat(coverArtDesignerRegistrationFee) || 0;
 
     settings.distributorCommissionSettings.percentage = parseFloat(distributorCommission) || 0;
 

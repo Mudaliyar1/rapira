@@ -13,6 +13,7 @@
   <!-- Google Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <%- typeof extraStyles !== 'undefined' ? extraStyles : '' %>
+  <%- typeof style !== 'undefined' ? style : '' %>
 </head>
 <body>
   <div class="admin-layout">
@@ -54,5 +55,6 @@
   <!-- Custom JS -->
   <script src="/js/main.js"></script>
   <%- typeof extraScripts !== 'undefined' ? extraScripts : '' %>
+  <%- typeof script !== 'undefined' ? script : '' %>
 </body>
 </html>

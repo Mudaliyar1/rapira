@@ -1,0 +1,67 @@
+<%- contentFor('body') %>
+
+<style>
+  .cover-art-application-page { background:#fcf0e4; min-height:calc(100vh - 80px); padding:28px 0 90px; color:#3b302b; }
+  .cover-art-application-page .rh-app-container { max-width:980px; }
+  .cover-art-application-page .rh-app-card { background:#fffdf9; border:1px solid #e5c7b8; border-radius:22px; box-shadow:0 14px 40px rgba(111,55,30,.08); overflow:hidden; }
+  .cover-art-application-page .rh-app-card-header { padding:34px 38px 28px; background:#faf0e6; border-bottom:1px solid #e5c7b8; }
+  .cover-art-application-page .rh-app-card-body { padding:34px 38px; }
+  .cover-art-application-page .rh-app-header-badge { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; background:#f4dbd0; color:#9f190e; font-size:.78rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
+  .cover-art-application-page .rh-app-title { margin:14px 0 8px; color:#8f1d12 !important; font-size:clamp(2rem,4vw,3rem); font-weight:800; letter-spacing:-.04em; }
+  .cover-art-application-page .rh-app-subtitle { max-width:700px; margin:0; color:#75645b !important; line-height:1.6; }
+  .cover-art-application-page .rh-form-label { display:block; margin-bottom:7px; color:#3b302b !important; font-size:.88rem; font-weight:700; }
+  .cover-art-application-page .rh-form-control,
+  .cover-art-application-page .rh-form-select { width:100%; min-height:48px; padding:11px 14px; background:#fff !important; color:#3b302b !important; border:1px solid #e5c7b8 !important; border-radius:12px; }
+  .cover-art-application-page textarea.rh-form-control { min-height:112px; resize:vertical; }
+  .cover-art-application-page .rh-form-control::placeholder { color:#9a8980 !important; opacity:1; }
+  .cover-art-application-page .rh-form-control:focus,
+  .cover-art-application-page .rh-form-select:focus { border-color:#9f190e !important; box-shadow:0 0 0 3px rgba(159,25,14,.12) !important; outline:none; }
+  .cover-art-application-page .rh-consent-panel { padding:15px 17px; background:#faf0e6; color:#3b302b !important; border:1px solid #e5c7b8; border-radius:12px; }
+  .cover-art-application-page .rh-consent-panel label { color:#3b302b !important; line-height:1.5; }
+  .cover-art-application-page .rh-form-actions { display:flex; align-items:center; gap:12px; margin-top:8px; }
+  .cover-art-application-page .rh-btn-submit { border:0; border-radius:999px; padding:13px 22px; background:#9f190e; color:#fff !important; font-weight:800; }
+  .cover-art-application-page .rh-btn-submit:hover { background:#83140b; }
+  .cover-art-application-page .rh-btn-cancel,
+  .cover-art-application-page .rh-app-back-btn { color:#8f1d12 !important; border:1px solid #c98e7b; border-radius:999px; padding:10px 18px; text-decoration:none; }
+  .cover-art-application-page .rh-app-back-btn { display:inline-flex; gap:7px; margin-bottom:18px; }
+  .cover-art-application-page .rh-btn-cancel:hover,
+  .cover-art-application-page .rh-app-back-btn:hover { background:#f4dbd0; }
+  @media (max-width:767px) { .cover-art-application-page .rh-app-card-header,.cover-art-application-page .rh-app-card-body { padding:24px 18px; } .cover-art-application-page .rh-form-actions { flex-direction:column; align-items:stretch; } .cover-art-application-page .rh-btn-submit,.cover-art-application-page .rh-btn-cancel { text-align:center; } }
+</style>
+
+<div class="rh-app-form-page cover-art-application-page">
+  <div class="container rh-app-container">
+    <div class="rh-app-top-nav"><a href="/users/job-portal" class="rh-app-back-btn"><i class="bi bi-arrow-left"></i> Back to Portal</a></div>
+    <div class="rh-app-card">
+      <div class="rh-app-card-header">
+        <div class="rh-app-header-badge"><i class="bi bi-palette-fill me-1"></i> Cover Art Designer Role</div>
+        <h1 class="rh-app-title">Apply as Cover Art Designer</h1>
+        <p class="rh-app-subtitle">Create compelling cover art and visual identities for music releases on Rapira.</p>
+      </div>
+      <div class="rh-app-card-body">
+        <form action="/cover-art-designer-applications/apply" method="POST" enctype="multipart/form-data">
+          <div class="row g-3">
+            <div class="col-md-6"><label class="rh-form-label">Mobile Number *</label><input type="tel" name="mobileNumber" class="rh-form-control" maxlength="10" pattern="[0-9]{10}" required></div>
+            <div class="col-md-6"><label class="rh-form-label">Years of Experience *</label><input type="number" name="yearsOfExperience" class="rh-form-control" min="0" max="80" required></div>
+            <div class="col-12"><label class="rh-form-label">Portfolio Link</label><input type="url" name="portfolioUrl" class="rh-form-control" placeholder="https://behance.net/your-work or portfolio website"></div>
+            <div class="col-md-6"><label class="rh-form-label">Design Tools &amp; Skills *</label><textarea name="designTools" class="rh-form-control" rows="3" placeholder="Photoshop, Illustrator, Canva, 3D, typography..." required></textarea></div>
+            <div class="col-md-6"><label class="rh-form-label">Services You Offer *</label><textarea name="services" class="rh-form-control" rows="3" placeholder="Cover art, thumbnails, lyric visuals, social assets..." required></textarea></div>
+            <div class="col-md-4"><label class="rh-form-label">State *</label><select name="state" id="coverState" class="rh-form-select" required><option value="">Select state</option><% states.forEach(state => { %><option value="<%= state %>"><%= state %></option><% }); %></select></div>
+            <div class="col-md-4"><label class="rh-form-label">City *</label><select name="city" id="coverCity" class="rh-form-select" required disabled><option value="">Select state first</option></select></div>
+            <div class="col-md-4"><label class="rh-form-label">Address *</label><input type="text" name="address" class="rh-form-control" placeholder="Studio or residential address" required></div>
+            <div class="col-md-6"><label class="rh-form-label">ID Proof Type *</label><select name="idProofType" class="rh-form-select" required><option value="">Select ID proof</option><option>Aadhaar Card</option><option>PAN Card</option><option>Driving License</option><option>Passport</option><option>Voter ID</option><option>Other</option></select></div>
+            <div class="col-md-6"><label class="rh-form-label">Upload ID Proof (JPG/PNG, max 5MB) *</label><input type="file" name="idProofFile" class="rh-form-control" accept=".jpg,.jpeg,.png" required></div>
+            <div class="col-12"><div class="rh-consent-panel"><label class="form-check-label"><input class="form-check-input me-2" type="checkbox" name="agreedToTerms" required> I agree to the terms and confirm that my information is genuine.</label></div></div>
+            <div class="col-12"><div class="rh-form-actions"><button type="submit" class="rh-btn-submit"><i class="bi bi-check-circle"></i> <%= websiteSettings.registrationFees && websiteSettings.registrationFees.coverArtDesignerRegistrationFeeEnabled && websiteSettings.registrationFees.coverArtDesignerRegistrationFee > 0 ? 'Pay ₹' + websiteSettings.registrationFees.coverArtDesignerRegistrationFee + ' & Submit' : 'Submit Application (Free)' %></button><a href="/users/job-portal" class="rh-btn-cancel">Cancel</a></div></div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  const coverCityMap = <%- JSON.stringify(cityMap) %>;
+  const coverState = document.getElementById('coverState');
+  const coverCity = document.getElementById('coverCity');
+  coverState.addEventListener('change', () => { coverCity.innerHTML = '<option value="">Select city</option>'; (coverCityMap[coverState.value] || []).forEach(city => { const option = document.createElement('option'); option.value = city; option.textContent = city; coverCity.appendChild(option); }); coverCity.disabled = !coverState.value; });
+</script>

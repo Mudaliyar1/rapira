@@ -1,0 +1,14 @@
+<%- contentFor('body') %>
+<style>
+  .cover-art-status-page { min-height:calc(100vh - 80px); padding:42px 0 90px; background:#fcf0e4; color:#3b302b; }
+  .cover-art-status-page .status-back { display:inline-flex; margin-bottom:28px; padding:10px 18px; color:#8f1d12; border:1px solid #c98e7b; border-radius:999px; text-decoration:none; font-weight:700; background:#fffdf9; }
+  .cover-art-status-page .status-back:hover { background:#f4dbd0; }
+  .cover-art-status-page .status-title { margin-bottom:26px; color:#8f1d12 !important; font-size:clamp(2rem,4vw,3rem); font-weight:800; letter-spacing:-.04em; }
+  .cover-art-status-page .status-card { padding:26px; background:#20242a; color:#f5f7fb; border:1px solid rgba(255,255,255,.14); border-radius:18px; box-shadow:0 12px 28px rgba(0,0,0,.12); }
+  .cover-art-status-page .status-card h4 { color:#fff !important; font-weight:800; }
+  .cover-art-status-page .status-card .status-location { color:#d1d6df !important; }
+  .cover-art-status-page .status-card .status-date { display:block; color:#aab1bc !important; font-size:.85rem; }
+  .cover-art-status-page .status-card .alert-secondary { color:#20242a !important; background:#e2e3e5; border-color:#cfd1d4; }
+  .cover-art-status-page .status-empty { padding:28px; background:#fffdf9; border:1px solid #e5c7b8; border-radius:18px; color:#3b302b; }
+</style>
+<div class="cover-art-status-page"><div class="container" style="max-width:980px;"><a href="/users/job-portal" class="status-back">← Back to Job Portal</a><h1 class="status-title">Cover Art Designer Applications</h1><% if (!applications.length) { %><div class="status-empty"><p class="mb-0">You have not submitted an application yet.</p></div><% } %><% applications.forEach(application => { %><div class="status-card mb-3"><div class="d-flex justify-content-between align-items-start gap-3"><div><h4 class="mb-1">Cover Art Designer</h4><p class="status-location mb-1"><%= application.city %>, <%= application.state %></p><small class="status-date">Submitted <%= new Date(application.createdAt).toLocaleDateString('en-IN') %></small></div><span class="badge bg-<%= application.status === 'approved' ? 'success' : application.status === 'rejected' ? 'danger' : 'warning' %>"><%= application.status.toUpperCase() %></span></div><% if (application.adminNotes) { %><div class="alert alert-secondary mt-3 mb-0"><strong>Admin note:</strong> <%= application.adminNotes %></div><% } %><% if (application.status === 'approved') { %><a href="/cover-art-designer-dashboard" class="btn btn-primary mt-3">Open Designer Dashboard</a><% } %></div><% }); %></div></div>

@@ -22,6 +22,7 @@ const ActivityLogger = require('../utils/activityLogger');
 const Role = require('../models/Role');
 const UserRole = require('../models/UserRole');
 const ProducerApplication = require('../models/ProducerApplication');
+const CoverArtDesignerApplication = require('../models/CoverArtDesignerApplication');
 
 async function cleanupVenuesOwnedByUser(userId) {
   const Concert = require('../models/Concert');
@@ -216,6 +217,15 @@ router.get('/job-portal', isLoggedIn, async (req, res) => {
       user: user._id,
       status: 'pending'
     });
+
+    const coverArtDesignerRole = await Role.findOne({ name: { $regex: '^cover art designer$', $options: 'i' } });
+    const hasCoverArtDesignerRole = coverArtDesignerRole
+      ? await UserRole.exists({ user: user._id, role: coverArtDesignerRole._id })
+      : false;
+    const pendingCoverArtDesignerApplication = await CoverArtDesignerApplication.findOne({
+      user: user._id,
+      status: 'pending'
+    });
     // Check for Artist status
     const isArtist = user.role === 'artist';
 
@@ -227,6 +237,8 @@ router.get('/job-portal', isLoggedIn, async (req, res) => {
       pendingArtistApplication,
       pendingProducerApplication,
       pendingDistributorApplication,
+      hasCoverArtDesignerRole,
+      pendingCoverArtDesignerApplication,
       title: 'Job Portal',
       currentPath: '/users/job-portal'
     });

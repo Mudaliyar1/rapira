@@ -9,7 +9,7 @@ const TransactionSchema = new mongoose.Schema({
   },
   type: {
     type: String,
-    enum: ['ticket', 'product', 'subscription', 'beat', 'registration', 'distribution', 'venue_commission'],
+    enum: ['ticket', 'product', 'subscription', 'beat', 'registration', 'distribution', 'venue_commission', 'cover_art'],
     required: true,
     index: true
   },

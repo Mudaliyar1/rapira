@@ -278,6 +278,20 @@ const WebsiteSettingsSchema = new mongoose.Schema({
     }
   },
 
+  // Cover Art Designer Commission Settings
+  coverArtCommissionSettings: {
+    enabled: {
+      type: Boolean,
+      default: true
+    },
+    percentage: {
+      type: Number,
+      min: 0,
+      max: 100,
+      default: 4
+    }
+  },
+
   // Distributor Service Commission Settings
   distributorCommissionSettings: {
     percentage: {
@@ -301,6 +315,15 @@ const WebsiteSettingsSchema = new mongoose.Schema({
       default: 0
     },
     distributorRegistrationFee: {
+      type: Number,
+      min: 0,
+      default: 0
+    },
+    coverArtDesignerRegistrationFeeEnabled: {
+      type: Boolean,
+      default: false
+    },
+    coverArtDesignerRegistrationFee: {
       type: Number,
       min: 0,
       default: 0

@@ -14,6 +14,7 @@ const BeatPurchase = require('../models/BeatPurchase');
 const WebsiteSettings = require('../models/WebsiteSettings');
 const UserRole = require('../models/UserRole');
 const Role = require('../models/Role');
+const Message = require('../models/Message');
 const { isLoggedIn, isArtist } = require('../middleware/auth');
 const multer = require('multer');
 const path = require('path');
@@ -2102,6 +2103,552 @@ router.post('/beat-purchases/:id/delete', isLoggedIn, isArtist, async (req, res)
     console.error('Error deleting receipt:', error);
     req.flash('error', 'Failed to delete receipt');
     res.redirect('/artists/beat-purchases');
+  }
+});
+
+// =============================================================================
+// COVER ART DESIGNERS MARKETPLACE, REQUESTS, CHAT & PAYMENT-GATED DELIVERY
+// =============================================================================
+
+async function getActiveCoverArtDesignerIds() {
+  const designerRole = await Role.findOne({ name: { $regex: '^cover art designer$', $options: 'i' } });
+  if (!designerRole) return [];
+  const assignments = await UserRole.find({ role: designerRole._id }).distinct('user');
+  return assignments.map(id => id.toString());
+}
+
+// Browse Cover Art Designers
+router.get('/cover-art-designers', isLoggedIn, isArtist, async (req, res) => {
+  try {
+    const artist = await Artist.findOne({ user: req.session.user.id }).populate('user');
+    const search = (req.query.search || '').trim().toLowerCase();
+    const pricing = req.query.pricing || 'all';
+
+    const designerUserIds = await getActiveCoverArtDesignerIds();
+    const [users, applications, portfolios, packages] = await Promise.all([
+      User.find({ _id: { $in: designerUserIds }, isBlocked: { $ne: true } }).select('name email profileImage city').lean(),
+      require('../models/CoverArtDesignerApplication').find({ user: { $in: designerUserIds }, status: 'approved' }).lean(),
+      require('../models/CoverArtPortfolio').find({ designer: { $in: designerUserIds }, isActive: true }).lean(),
+      require('../models/CoverArtPackage').find({ designer: { $in: designerUserIds }, isActive: true }).lean()
+    ]);
+
+    const appByUser = new Map();
+    applications.forEach(a => {
+      const uid = a.user.toString();
+      if (!appByUser.has(uid)) appByUser.set(uid, a);
+    });
+
+    let designers = users.map(u => {
+      const uid = u._id.toString();
+      const app = appByUser.get(uid) || null;
+      const designerPortfolio = portfolios.filter(p => p.designer.toString() === uid);
+      const designerPackages = packages.filter(p => p.designer.toString() === uid);
+      const minPrice = designerPackages.length ? Math.min(...designerPackages.map(p => Number(p.price) || 0)) : null;
+      return {
+        user: u,
+        application: app,
+        portfolioCount: designerPortfolio.length,
+        previewImage: designerPortfolio[0] ? designerPortfolio[0].imageUrl : null,
+        packagesCount: designerPackages.length,
+        hasFreePackage: designerPackages.some(p => Number(p.price) === 0),
+        minPrice
+      };
+    });
+
+    if (search) {
+      designers = designers.filter(d => {
+        const hay = [
+          d.user.name,
+          d.user.city,
+          d.application && d.application.city,
+          d.application && d.application.state,
+          d.application && d.application.designTools
+        ].filter(Boolean).join(' ').toLowerCase();
+        return hay.includes(search);
+      });
+    }
+
+    if (pricing === 'free') {
+      designers = designers.filter(d => d.hasFreePackage);
+    } else if (pricing === 'paid') {
+      designers = designers.filter(d => d.packagesCount > 0 && d.minPrice > 0);
+    }
+
+    res.render('artists/cover-art-designers', {
+      layout: false,
+      title: 'Cover Art Designers',
+      currentPath: '/artists/cover-art-designers',
+      artist,
+      designers,
+      filters: { search: req.query.search || '', pricing }
+    });
+  } catch (error) {
+    console.error('Browse cover art designers error:', error);
+    req.flash('error', 'Failed to load Cover Art Designers.');
+    res.redirect('/artists/dashboard');
+  }
+});
+
+// View single Cover Art Designer (Portfolio + Packages + Request form)
+router.get('/cover-art-designers/:designerId', isLoggedIn, isArtist, async (req, res) => {
+  try {
+    const artist = await Artist.findOne({ user: req.session.user.id }).populate('user');
+    const designerUserIds = await getActiveCoverArtDesignerIds();
+    if (!designerUserIds.includes(req.params.designerId)) {
+      req.flash('error', 'Cover Art Designer not found.');
+      return res.redirect('/artists/cover-art-designers');
+    }
+
+    const designerUser = await User.findById(req.params.designerId).select('name email profileImage city isBlocked').lean();
+    if (!designerUser || designerUser.isBlocked) {
+      req.flash('error', 'This Cover Art Designer is currently unavailable.');
+      return res.redirect('/artists/cover-art-designers');
+    }
+
+    const [application, portfolio, packages] = await Promise.all([
+      require('../models/CoverArtDesignerApplication').findOne({ user: designerUser._id, status: 'approved' }).lean(),
+      require('../models/CoverArtPortfolio').find({ designer: designerUser._id, isActive: true }).sort({ createdAt: -1 }).lean(),
+      require('../models/CoverArtPackage').find({ designer: designerUser._id, isActive: true }).sort({ price: 1 }).lean()
+    ]);
+
+    res.render('artists/cover-art-designer-detail', {
+      layout: false,
+      title: `${designerUser.name} - Cover Art Designer`,
+      currentPath: '/artists/cover-art-designers',
+      artist,
+      designerUser,
+      application,
+      portfolio,
+      packages
+    });
+  } catch (error) {
+    console.error('Designer detail error:', error);
+    req.flash('error', 'Failed to load designer details.');
+    res.redirect('/artists/cover-art-designers');
+  }
+});
+
+// Submit Cover Art Request to Designer
+router.post('/cover-art-designers/:designerId/request', isLoggedIn, isArtist, async (req, res) => {
+  try {
+    const { packageId, releaseTitle, brief, referenceNotes } = req.body;
+    const CoverArtPackage = require('../models/CoverArtPackage');
+    const CoverArtRequest = require('../models/CoverArtRequest');
+
+    const designerUserIds = await getActiveCoverArtDesignerIds();
+    if (!designerUserIds.includes(req.params.designerId)) {
+      req.flash('error', 'Cover Art Designer not found.');
+      return res.redirect('/artists/cover-art-designers');
+    }
+
+    const pkg = await CoverArtPackage.findOne({ _id: packageId, designer: req.params.designerId, isActive: true });
+    if (!pkg) {
+      req.flash('error', 'Selected package is not available.');
+      return res.redirect(`/artists/cover-art-designers/${req.params.designerId}`);
+    }
+
+    if (!releaseTitle || !brief) {
+      req.flash('error', 'Release title and design brief are required.');
+      return res.redirect(`/artists/cover-art-designers/${req.params.designerId}`);
+    }
+
+    await CoverArtRequest.create({
+      artist: req.session.user.id,
+      designer: req.params.designerId,
+      package: pkg._id,
+      packageTitle: pkg.title,
+      price: pkg.price,
+      deliveryDays: pkg.deliveryDays,
+      releaseTitle: releaseTitle.trim(),
+      brief: brief.trim(),
+      referenceNotes: (referenceNotes || '').trim(),
+      status: 'pending',
+      paymentStatus: pkg.price === 0 ? 'free' : 'unpaid'
+    });
+
+    req.flash('success', 'Cover art request sent! You can track it and chat with the designer.');
+    res.redirect('/artists/cover-art-requests');
+  } catch (error) {
+    console.error('Submit cover art request error:', error);
+    req.flash('error', 'Failed to submit cover art request.');
+    res.redirect(`/artists/cover-art-designers/${req.params.designerId}`);
+  }
+});
+
+// Artist's Cover Art Requests (STRICT PAYMENT GATE: never expose completedArtworkUrl until paid/free!)
+router.get('/cover-art-requests', isLoggedIn, isArtist, async (req, res) => {
+  try {
+    const artist = await Artist.findOne({ user: req.session.user.id }).populate('user');
+    const CoverArtRequest = require('../models/CoverArtRequest');
+    const WebsiteSettings = require('../models/WebsiteSettings');
+    const settings = await WebsiteSettings.getSettings();
+    const coverArtCommission = settings.coverArtCommissionSettings || { enabled: true, percentage: 4 };
+    const commissionPct = coverArtCommission.enabled === false ? 0 : (Number(coverArtCommission.percentage) || 0);
+
+    const search = (req.query.search || '').trim().toLowerCase();
+    const status = req.query.status || 'all';
+    const payment = req.query.payment || 'all';
+
+    const query = { artist: req.session.user.id, deletedByArtist: { $ne: true } };
+    if (['pending', 'in_progress', 'completed', 'cancelled'].includes(status)) {
+      query.status = status;
+    }
+    if (['paid', 'unpaid', 'free'].includes(payment)) {
+      query.paymentStatus = payment;
+    }
+
+    const rawRequests = await CoverArtRequest.find(query)
+      .populate('designer', 'name email profileImage')
+      .sort({ createdAt: -1 })
+      .lean();
+
+    let requests = rawRequests.map(r => {
+      const isUnlocked = r.status === 'completed' && (r.price === 0 || r.paymentStatus === 'paid' || r.paymentStatus === 'free');
+      const platformFee = r.price > 0 ? Math.round((r.price * (commissionPct / 100)) * 100) / 100 : 0;
+      const totalPayable = Math.round((r.price + platformFee) * 100) / 100;
+      return {
+        ...r,
+        completedArtworkUrl: isUnlocked ? r.completedArtworkUrl : null,
+        isArtworkLocked: r.status === 'completed' && !isUnlocked,
+        isUnlocked,
+        platformFee,
+        totalPayable
+      };
+    });
+
+    if (search) {
+      requests = requests.filter(r => {
+        const hay = [r.releaseTitle, r.packageTitle, r.designer && r.designer.name].filter(Boolean).join(' ').toLowerCase();
+        return hay.includes(search);
+      });
+    }
+
+    res.render('artists/cover-art-requests', {
+      layout: false,
+      title: 'My Cover Art Requests',
+      currentPath: '/artists/cover-art-requests',
+      artist,
+      requests,
+      filters: { search: req.query.search || '', status, payment },
+      razorpayKeyId: process.env.RAZORPAY_KEY_ID || ''
+    });
+  } catch (error) {
+    console.error('Artist cover art requests error:', error);
+    req.flash('error', 'Failed to load your cover art requests.');
+    res.redirect('/artists/dashboard');
+  }
+});
+
+// Single-sided delete of Cover Art Request history from Artist Dashboard
+router.post('/cover-art-requests/:id/delete', isLoggedIn, isArtist, async (req, res) => {
+  try {
+    const CoverArtRequest = require('../models/CoverArtRequest');
+    const updated = await CoverArtRequest.findOneAndUpdate(
+      { _id: req.params.id, artist: req.session.user.id },
+      { deletedByArtist: true },
+      { new: true }
+    );
+    req.flash(updated ? 'success' : 'error', updated ? 'Request removed from your history.' : 'Request not found.');
+  } catch (error) {
+    console.error('Artist delete cover art request error:', error);
+    req.flash('error', 'Failed to remove request from history.');
+  }
+  res.redirect('/artists/cover-art-requests');
+});
+
+// Direct Download for Unlocked Cover Art (forces attachment download instead of opening in tab)
+router.get('/cover-art-requests/:id/download', isLoggedIn, isArtist, async (req, res) => {
+  try {
+    const CoverArtRequest = require('../models/CoverArtRequest');
+    const requestDoc = await CoverArtRequest.findOne({ _id: req.params.id, artist: req.session.user.id }).lean();
+
+    if (!requestDoc || requestDoc.status !== 'completed' || !requestDoc.completedArtworkUrl) {
+      req.flash('error', 'Cover art is not available for download.');
+      return res.redirect('/artists/cover-art-requests');
+    }
+
+    const isUnlocked = requestDoc.price === 0 || requestDoc.paymentStatus === 'paid' || requestDoc.paymentStatus === 'free';
+    if (!isUnlocked) {
+      req.flash('error', 'Please complete payment first to download this cover art.');
+      return res.redirect('/artists/cover-art-requests');
+    }
+
+    const fileRes = await axios.get(requestDoc.completedArtworkUrl, { responseType: 'arraybuffer', timeout: 30000 });
+    const contentType = fileRes.headers['content-type'] || 'image/png';
+    const ext = contentType.includes('jpeg') || contentType.includes('jpg')
+      ? 'jpg'
+      : contentType.includes('webp')
+        ? 'webp'
+        : 'png';
+    const safeName = (requestDoc.releaseTitle || 'cover-art')
+      .toLowerCase()
+      .replace(/[^a-z0-9-_]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'cover-art';
+
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Content-Disposition', `attachment; filename="${safeName}.${ext}"`);
+    res.send(Buffer.from(fileRes.data));
+  } catch (error) {
+    console.error('Cover art download error:', error);
+    req.flash('error', 'Failed to download cover art.');
+    res.redirect('/artists/cover-art-requests');
+  }
+});
+
+// Initiate Razorpay Order for Completed Cover Art Request
+router.post('/cover-art-requests/:id/pay', isLoggedIn, isArtist, async (req, res) => {
+  try {
+    const CoverArtRequest = require('../models/CoverArtRequest');
+    const WebsiteSettings = require('../models/WebsiteSettings');
+    const requestDoc = await CoverArtRequest.findOne({ _id: req.params.id, artist: req.session.user.id });
+
+    if (!requestDoc || requestDoc.status !== 'completed') {
+      return res.status(400).json({ success: false, message: 'Cover art is not ready for payment yet.' });
+    }
+    if (requestDoc.price === 0 || requestDoc.paymentStatus === 'paid' || requestDoc.paymentStatus === 'free') {
+      return res.json({ success: true, alreadyUnlocked: true });
+    }
+
+    const settings = await WebsiteSettings.getSettings();
+    const coverArtCommission = settings.coverArtCommissionSettings || { enabled: true, percentage: 4 };
+    const commissionPct = coverArtCommission.enabled === false ? 0 : (Number(coverArtCommission.percentage) || 0);
+    const platformFee = Math.round((requestDoc.price * (commissionPct / 100)) * 100) / 100;
+    const totalAmountPaid = Math.round((requestDoc.price + platformFee) * 100) / 100;
+
+    const { createOrder } = require('../utils/paymentService');
+    const orderResult = await createOrder({
+      amount: totalAmountPaid,
+      receipt: `cad_${requestDoc._id.toString().substring(0, 10)}`,
+      notes: {
+        type: 'cover_art_request',
+        requestId: requestDoc._id.toString(),
+        artistId: req.session.user.id
+      }
+    });
+
+    if (!orderResult.success) {
+      return res.status(500).json({ success: false, message: orderResult.error || 'Failed to initialize payment.' });
+    }
+
+    requestDoc.razorpayOrderId = orderResult.data.id;
+    await requestDoc.save();
+
+    res.json({
+      success: true,
+      order: orderResult.data,
+      razorpayKeyId: process.env.RAZORPAY_KEY_ID,
+      amount: totalAmountPaid,
+      requestId: requestDoc._id
+    });
+  } catch (error) {
+    console.error('Cover art pay init error:', error);
+    res.status(500).json({ success: false, message: 'Server error initiating payment.' });
+  }
+});
+
+// Verify Razorpay Payment & Unlock Cover Art
+router.post('/cover-art-requests/verify-payment', isLoggedIn, isArtist, async (req, res) => {
+  try {
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature, requestId } = req.body;
+    if (!requestId || !razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      return res.json({ success: false, message: 'Missing payment details.' });
+    }
+
+    const { verifyPayment } = require('../utils/paymentService');
+    const verification = verifyPayment({
+      orderId: razorpay_order_id,
+      paymentId: razorpay_payment_id,
+      signature: razorpay_signature
+    });
+
+    if (!verification.success) {
+      return res.json({ success: false, message: 'Payment signature verification failed.' });
+    }
+
+    const CoverArtRequest = require('../models/CoverArtRequest');
+    const WebsiteSettings = require('../models/WebsiteSettings');
+    const requestDoc = await CoverArtRequest.findOne({ _id: requestId, artist: req.session.user.id });
+    if (!requestDoc) {
+      return res.json({ success: false, message: 'Cover art request not found.' });
+    }
+
+    const settings = await WebsiteSettings.getSettings();
+    const coverArtCommission = settings.coverArtCommissionSettings || { enabled: true, percentage: 4 };
+    const commissionPct = coverArtCommission.enabled === false ? 0 : (Number(coverArtCommission.percentage) || 0);
+    const platformFee = Math.round((requestDoc.price * (commissionPct / 100)) * 100) / 100;
+    const totalAmountPaid = Math.round((requestDoc.price + platformFee) * 100) / 100;
+
+    requestDoc.paymentStatus = 'paid';
+    requestDoc.platformFee = platformFee;
+    requestDoc.totalAmountPaid = totalAmountPaid;
+    requestDoc.razorpayOrderId = razorpay_order_id;
+    requestDoc.razorpayPaymentId = razorpay_payment_id;
+    requestDoc.paidAt = new Date();
+    await requestDoc.save();
+
+    // Credit designer wallet
+    await User.findByIdAndUpdate(requestDoc.designer, { $inc: { walletBalance: requestDoc.price } });
+
+    const { logTransaction } = require('../utils/transactionLogger');
+    await logTransaction({
+      user: req.session.user.id,
+      type: 'cover_art',
+      amount: totalAmountPaid,
+      platformFee,
+      payee: requestDoc.designer,
+      paymentId: razorpay_payment_id,
+      orderId: razorpay_order_id,
+      sourceModel: 'CoverArtRequest',
+      sourceId: requestDoc._id,
+      description: `Cover art payment for ${requestDoc.releaseTitle}`
+    });
+
+    res.json({ success: true, message: 'Payment verified! Your cover art is now unlocked.' });
+  } catch (error) {
+    console.error('Cover art verify payment error:', error);
+    res.json({ success: false, message: 'Failed to verify payment.' });
+  }
+});
+
+// Artist <-> Cover Art Designer Messages (Anti-cheat protected)
+router.get('/cover-art-messages', isLoggedIn, isArtist, async (req, res) => {
+  try {
+    const artist = await Artist.findOne({ user: req.session.user.id }).populate('user');
+    const artistUserId = req.session.user.id;
+    const requestedDesignerId = req.query.designerId || null;
+
+    const designerUserIds = await getActiveCoverArtDesignerIds();
+    const designers = await User.find({ _id: { $in: designerUserIds }, isBlocked: { $ne: true } })
+      .select('name email profileImage city')
+      .lean();
+
+    let activeDesigner = null;
+    if (requestedDesignerId) {
+      activeDesigner = designers.find(d => d._id.toString() === requestedDesignerId.toString()) || null;
+    }
+    if (!activeDesigner && designers.length > 0) {
+      activeDesigner = designers[0];
+    }
+
+    let thread = [];
+    if (activeDesigner) {
+      thread = await Message.find({
+        $or: [
+          { sender: artistUserId, receiver: activeDesigner._id },
+          { sender: activeDesigner._id, receiver: artistUserId }
+        ],
+        isDeleted: { $ne: true }
+      }).sort({ createdAt: 1 }).lean();
+
+      await Message.updateMany(
+        { sender: activeDesigner._id, receiver: artistUserId, isRead: false },
+        { isRead: true, readAt: new Date() }
+      );
+    }
+
+    res.render('artists/cover-art-messages', {
+      layout: false,
+      title: 'Cover Art Designer Messages',
+      currentPath: '/artists/cover-art-messages',
+      artist,
+      designers,
+      activeDesigner,
+      thread
+    });
+  } catch (error) {
+    console.error('Artist cover art messages error:', error);
+    req.flash('error', 'Failed to load designer messages.');
+    res.redirect('/artists/dashboard');
+  }
+});
+
+router.get('/cover-art-messages/poll/:designerId', isLoggedIn, isArtist, async (req, res) => {
+  try {
+    const artistUserId = req.session.user.id;
+    const designerId = req.params.designerId;
+    const messages = await Message.find({
+      $or: [
+        { sender: artistUserId, receiver: designerId },
+        { sender: designerId, receiver: artistUserId }
+      ],
+      isDeleted: { $ne: true }
+    }).sort({ createdAt: 1 }).lean();
+
+    await Message.updateMany(
+      { sender: designerId, receiver: artistUserId, isRead: false },
+      { isRead: true, readAt: new Date() }
+    );
+
+    res.json({ success: true, messages });
+  } catch (error) {
+    console.error('Artist poll cover art messages error:', error);
+    res.status(500).json({ success: false, message: 'Failed to load messages.' });
+  }
+});
+
+router.post('/cover-art-messages/send', isLoggedIn, isArtist, async (req, res) => {
+  const { recipientId, content } = req.body;
+  const wantsJson = (req.headers.accept || '').includes('application/json') || req.xhr;
+  try {
+    const designerUserIds = await getActiveCoverArtDesignerIds();
+    if (!designerUserIds.includes(String(recipientId))) {
+      if (wantsJson) return res.status(404).json({ success: false, message: 'Cover Art Designer not found.' });
+      req.flash('error', 'Cover Art Designer not found.');
+      return res.redirect('/artists/cover-art-messages');
+    }
+
+    const { scanChatMessage } = require('../utils/chatModeration');
+    const scan = await scanChatMessage({
+      content,
+      senderId: req.session.user.id,
+      receiverId: recipientId,
+      MessageModel: Message
+    });
+
+    if (scan.blocked) {
+      if (wantsJson) return res.status(400).json({ success: false, message: scan.reason });
+      req.flash('error', scan.reason);
+      return res.redirect(`/artists/cover-art-messages?designerId=${recipientId}`);
+    }
+
+    const created = await Message.create({
+      sender: req.session.user.id,
+      receiver: recipientId,
+      content: content.trim(),
+      deliveredAt: new Date()
+    });
+
+    if (wantsJson) {
+      return res.json({ success: true, message: created });
+    }
+    res.redirect(`/artists/cover-art-messages?designerId=${recipientId}`);
+  } catch (error) {
+    console.error('Artist send cover art message error:', error);
+    if (wantsJson) return res.status(500).json({ success: false, message: 'Failed to send message.' });
+    req.flash('error', 'Failed to send message.');
+    res.redirect('/artists/cover-art-messages');
+  }
+});
+
+// Artist Refunded Status
+router.get('/refunds', isLoggedIn, isArtist, async (req, res) => {
+  try {
+    const artist = await Artist.findOne({ user: req.session.user.id }).populate('user');
+    const { getUserRefundsData } = require('../utils/refundQueryHelper');
+    const refundData = await getUserRefundsData(req.session.user.id, req.query);
+
+    res.render('artists/refunds', {
+      layout: false,
+      title: 'Refunded Status',
+      currentPath: '/artists/refunds',
+      artist,
+      ...refundData,
+      currentUserId: req.session.user.id
+    });
+  } catch (error) {
+    console.error('Artist refunds error:', error);
+    req.flash('error', 'Failed to load refunded transactions.');
+    res.redirect('/artists/dashboard');
   }
 });
 

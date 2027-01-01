@@ -1,0 +1,126 @@
+<%- include('../partials/artist-header') %>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div class="d-flex align-items-center gap-3">
+    <a href="/artists/cover-art-designers" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left me-1"></i> Back
+    </a>
+    <img src="<%= designerUser.profileImage || '/images/default-profile.svg' %>" alt="<%= designerUser.name %>" class="rounded-circle border border-secondary" width="54" height="54" style="object-fit: cover;" onerror="this.onerror=null;this.src='/images/default-profile.svg';">
+    <div>
+      <h2 class="fw-bold text-white mb-0"><%= designerUser.name %></h2>
+      <small class="text-white-50">
+        <%= application ? (application.city + ', ' + application.state + ' • ' + application.yearsOfExperience + ' yrs experience') : (designerUser.city || 'Cover Art Designer') %>
+      </small>
+    </div>
+  </div>
+  <a href="/artists/cover-art-messages?designerId=<%= designerUser._id %>" class="btn btn-outline-info">
+    <i class="bi bi-chat-dots me-1"></i> Message Designer
+  </a>
+</div>
+
+<div class="mb-5">
+  <h4 class="text-white mb-3"><i class="bi bi-box-seam me-2"></i>Packages</h4>
+  <% if (packages && packages.length > 0) { %>
+    <div class="row g-4">
+      <% packages.forEach(pkg => { %>
+        <div class="col-md-6 col-xl-4">
+          <div class="card bg-dark border-secondary text-white h-100">
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <h5 class="mb-0"><%= pkg.title %></h5>
+                <span class="badge bg-<%= pkg.price === 0 ? 'success' : 'primary' %> fs-6">
+                  <%= pkg.price === 0 ? 'FREE' : ('₹' + pkg.price) %>
+                </span>
+              </div>
+              <p class="small text-white-50 mb-2"><%= pkg.description %></p>
+              <div class="small text-info mb-2">
+                <i class="bi bi-clock me-1"></i><%= pkg.deliveryDays %> day(s) &bull;
+                <i class="bi bi-arrow-repeat ms-1 me-1"></i><%= pkg.revisions %> revision(s)
+              </div>
+              <% if (pkg.features && pkg.features.length > 0) { %>
+                <ul class="small text-white-50 ps-3 mb-3 flex-grow-1">
+                  <% pkg.features.forEach(f => { %>
+                    <li><%= f %></li>
+                  <% }); %>
+                </ul>
+              <% } else { %>
+                <div class="flex-grow-1"></div>
+              <% } %>
+              <button type="button" class="btn btn-primary w-100" data-bs-toggle="modal" data-bs-target="#requestPkgModal-<%= pkg._id %>">
+                Select Package &amp; Request
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal fade" id="requestPkgModal-<%= pkg._id %>" tabindex="-1">
+          <div class="modal-dialog">
+            <div class="modal-content bg-dark text-white border-secondary">
+              <div class="modal-header border-secondary">
+                <h5 class="modal-title">Request Cover Art: <%= pkg.title %></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+              </div>
+              <form method="POST" action="/artists/cover-art-designers/<%= designerUser._id %>/request">
+                <input type="hidden" name="packageId" value="<%= pkg._id %>">
+                <div class="modal-body">
+                  <div class="p-3 rounded bg-black border border-secondary text-white small mb-3">
+                    <strong>Package:</strong> <%= pkg.title %> &bull;
+                    <strong>Price:</strong> <%= pkg.price === 0 ? 'FREE' : ('₹' + pkg.price + ' (paid after artwork completion)') %>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Song / Album / Release Title *</label>
+                    <input type="text" name="releaseTitle" class="form-control bg-dark text-white border-secondary" required placeholder="e.g. Street Dreams EP">
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Design Brief &amp; Concept *</label>
+                    <textarea name="brief" class="form-control bg-dark text-white border-secondary" rows="4" required placeholder="Describe mood, colors, text on cover, vibe..."></textarea>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Extra Notes (optional)</label>
+                    <textarea name="referenceNotes" class="form-control bg-dark text-white border-secondary" rows="2" placeholder="Parental advisory tag, dimensions, etc."></textarea>
+                  </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                  <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                  <button type="submit" class="btn btn-primary">Send Request</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  <% } else { %>
+    <div class="card bg-dark border-secondary text-white-50 p-4 text-center">
+      This designer hasn't added any packages yet. You can still message them!
+    </div>
+  <% } %>
+</div>
+
+<div>
+  <h4 class="text-white mb-3"><i class="bi bi-images me-2"></i>Portfolio Cover Arts</h4>
+  <% if (portfolio && portfolio.length > 0) { %>
+    <div class="row g-3">
+      <% portfolio.forEach(item => { %>
+        <div class="col-md-4 col-lg-3">
+          <div class="card bg-dark border-secondary text-white h-100">
+            <img src="<%= item.imageUrl %>" alt="<%= item.title %>" class="card-img-top" style="height: 210px; object-fit: cover;">
+            <div class="card-body">
+              <span class="badge bg-primary mb-1"><%= item.category %></span>
+              <h6 class="mb-1"><%= item.title %></h6>
+              <% if (item.description) { %>
+                <p class="small text-white-50 mb-0"><%= item.description %></p>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  <% } else { %>
+    <div class="card bg-dark border-secondary text-white-50 p-4 text-center">
+      No portfolio artworks uploaded yet.
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/artist-footer') %>

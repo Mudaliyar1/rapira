@@ -508,4 +508,25 @@ router.post('/request/:id/delete', isLoggedIn, requireDistributorRole, async (re
     }
 });
 
+// Distributor Refunded Status
+router.get('/refunds', isLoggedIn, requireDistributorRole, async (req, res) => {
+    try {
+        const { getUserRefundsData } = require('../utils/refundQueryHelper');
+        const refundData = await getUserRefundsData(req.session.user.id, req.query);
+
+        res.render('distributor/refunds', {
+            layout: false,
+            title: 'Refunded Status',
+            currentPath: '/distributor-dashboard/refunds',
+            distributorUser: req.distributorUser || req.session.user,
+            ...refundData,
+            currentUserId: req.session.user.id
+        });
+    } catch (error) {
+        console.error('Distributor refunds error:', error);
+        req.flash('error', 'Failed to load refunded transactions.');
+        res.redirect('/distributor-dashboard');
+    }
+});
+
 module.exports = router;

@@ -32,7 +32,7 @@
                         <div class="col-md-6">
                             <label class="text-white-50 small d-block mb-1 text-uppercase ls-1">Transaction Type</label>
                             <h6 class="text-white">
-                                <i class="bi bi-<%= tx.type === 'ticket' ? 'ticket-perforated' : tx.type === 'beat' ? 'music-note-beamed' : tx.type === 'distribution' ? 'broadcast' : tx.type === 'product' ? 'bag' : tx.type === 'venue_commission' ? 'building' : 'gear' %> me-2 text-primary"></i>
+                                <i class="bi bi-<%= tx.type === 'ticket' ? 'ticket-perforated' : tx.type === 'beat' ? 'music-note-beamed' : tx.type === 'cover_art' ? 'palette' : tx.type === 'distribution' ? 'broadcast' : tx.type === 'product' ? 'bag' : tx.type === 'venue_commission' ? 'building' : 'gear' %> me-2 text-primary"></i>
                                 <%= tx.type.replace('_', ' ').split(' ').map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(' ') %>
                             </h6>
                         </div>
@@ -47,6 +47,71 @@
                     </div>
                 </div>
             </div>
+
+            <% if (tx.status === 'refunded') { 
+                const refundReason = tx.metadata && typeof tx.metadata.get === 'function' ? tx.metadata.get('refundReason') : (tx.metadata && tx.metadata.refundReason);
+                const refundedAt = tx.metadata && typeof tx.metadata.get === 'function' ? tx.metadata.get('refundedAt') : (tx.metadata && tx.metadata.refundedAt);
+            %>
+                <div class="glass-card-dark border border-warning mb-4">
+                    <div class="card-header border-bottom border-warning p-4">
+                        <h5 class="text-warning mb-0"><i class="bi bi-arrow-counterclockwise me-2"></i>Refund Details</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="text-white-50 small d-block mb-1 text-uppercase">Refunded Amount</label>
+                                <div class="text-warning fw-bold fs-5">₹<%= tx.amount.toLocaleString() %></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="text-white-50 small d-block mb-1 text-uppercase">Refunded At</label>
+                                <div class="text-white"><%= refundedAt ? new Date(refundedAt).toLocaleString() : tx.updatedAt.toLocaleString() %></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="text-white-50 small d-block mb-1 text-uppercase">Refunded For</label>
+                                <div class="text-white"><%= tx.description || tx.type.replace('_', ' ') %></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="text-white-50 small d-block mb-1 text-uppercase">Reason</label>
+                                <div class="text-white"><%= refundReason || 'Issued by administrator' %></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <% } %>
+
+            <% if (typeof coverArtDetails !== 'undefined' && coverArtDetails) { %>
+                <div class="glass-card-dark border border-secondary mb-4">
+                    <div class="card-header border-bottom border-secondary p-4">
+                        <h5 class="text-white mb-0"><i class="bi bi-palette me-2 text-primary"></i>Cover Art Order Details</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="text-white-50 small d-block mb-1 text-uppercase">Release Title</label>
+                                <div class="text-white fw-semibold"><%= coverArtDetails.releaseTitle %></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="text-white-50 small d-block mb-1 text-uppercase">Package</label>
+                                <div class="text-white fw-semibold"><%= coverArtDetails.packageTitle %></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="text-white-50 small d-block mb-1 text-uppercase">Order Status</label>
+                                <span class="badge bg-success"><%= (coverArtDetails.status || '').toUpperCase() %></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="text-white-50 small d-block mb-1 text-uppercase">Delivery Days</label>
+                                <div class="text-white"><%= coverArtDetails.deliveryDays %> day(s)</div>
+                            </div>
+                            <% if (coverArtDetails.brief) { %>
+                                <div class="col-12">
+                                    <label class="text-white-50 small d-block mb-1 text-uppercase">Design Brief</label>
+                                    <div class="text-white-50 small"><%= coverArtDetails.brief %></div>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            <% } %>
 
             <!-- Payment Breakdown -->
             <div class="glass-card-dark border border-secondary p-0 mb-4 overflow-hidden">
@@ -136,7 +201,7 @@
             <!-- Recipient Details -->
             <div class="glass-card-dark border border-secondary mb-4">
                 <div class="card-header border-bottom border-secondary p-4">
-                    <h6 class="text-white mb-0">Payee (Artist / Producer / Distributor)</h6>
+                    <h6 class="text-white mb-0">Payee (Artist / Producer / Distributor / Designer)</h6>
                 </div>
                 <div class="card-body p-4">
                     <% if (tx.payee) { %>

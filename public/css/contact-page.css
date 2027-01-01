@@ -1,0 +1,31 @@
+/* Contact page contrast is intentionally scoped so other pages keep their theme. */
+.contact-page {
+  color: #1f2937;
+}
+
+.contact-page h2,
+.contact-page h4,
+.contact-page .form-label {
+  color: #1f2937 !important;
+}
+
+.contact-page .form-control {
+  background: #ffffff !important;
+  color: #1f2937 !important;
+  border: 1px solid #c8b9a9 !important;
+  box-shadow: none;
+}
+
+.contact-page .form-control::placeholder {
+  color: #6b7280 !important;
+  opacity: 1;
+}
+
+.contact-page .form-control:focus {
+  border-color: #4f46e5 !important;
+  box-shadow: 0 0 0 .2rem rgba(79, 70, 229, .18) !important;
+}
+
+.contact-page .btn-primary {
+  color: #ffffff !important;
+}

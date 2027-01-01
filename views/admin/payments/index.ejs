@@ -2,9 +2,9 @@
 
 <div class="container-fluid py-4">
     <!-- Revenue Overview Stats -->
-    <div class="row g-4 mb-4">
-        <div class="col-xl-3 col-sm-6">
-            <div class="glass-card-dark border border-secondary p-3 text-center">
+    <div class="row g-3 mb-4">
+        <div class="col-lg col-sm-6">
+            <div class="glass-card-dark border border-secondary p-3 text-center h-100">
                 <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center mx-auto mb-2" style="width: 48px; height: 48px;">
                     <i class="bi bi-currency-rupee text-primary fs-4"></i>
                 </div>
@@ -12,8 +12,8 @@
                 <p class="text-muted small mb-0">Total Revenue Collected</p>
             </div>
         </div>
-        <div class="col-xl-3 col-sm-6">
-            <div class="glass-card-dark border border-secondary p-3 text-center">
+        <div class="col-lg col-sm-6">
+            <div class="glass-card-dark border border-secondary p-3 text-center h-100">
                 <div class="rounded-circle bg-success bg-opacity-10 d-flex align-items-center justify-content-center mx-auto mb-2" style="width: 48px; height: 48px;">
                     <i class="bi bi-graph-up-arrow text-success fs-4"></i>
                 </div>
@@ -21,8 +21,8 @@
                 <p class="text-muted small mb-0">Platform Earnings</p>
             </div>
         </div>
-        <div class="col-xl-3 col-sm-6">
-            <div class="glass-card-dark border border-secondary p-3 text-center">
+        <div class="col-lg col-sm-6">
+            <div class="glass-card-dark border border-secondary p-3 text-center h-100">
                 <div class="rounded-circle bg-warning bg-opacity-10 d-flex align-items-center justify-content-center mx-auto mb-2" style="width: 48px; height: 48px;">
                     <i class="bi bi-hourglass-split text-warning fs-4"></i>
                 </div>
@@ -30,8 +30,17 @@
                 <p class="text-muted small mb-0">Pending Payouts</p>
             </div>
         </div>
-        <div class="col-xl-3 col-sm-6">
-            <div class="glass-card-dark border border-secondary p-3 text-center">
+        <div class="col-lg col-sm-6">
+            <div class="glass-card-dark border border-secondary p-3 text-center h-100">
+                <div class="rounded-circle bg-danger bg-opacity-10 d-flex align-items-center justify-content-center mx-auto mb-2" style="width: 48px; height: 48px;">
+                    <i class="bi bi-arrow-counterclockwise text-danger fs-4"></i>
+                </div>
+                <h4 class="text-white mb-1">₹<%= (stats.totalRefunded || 0).toLocaleString() %></h4>
+                <p class="text-muted small mb-0">Total Refunded</p>
+            </div>
+        </div>
+        <div class="col-lg col-sm-6">
+            <div class="glass-card-dark border border-secondary p-3 text-center h-100">
                 <div class="rounded-circle bg-info bg-opacity-10 d-flex align-items-center justify-content-center mx-auto mb-2" style="width: 48px; height: 48px;">
                     <i class="bi bi-credit-card text-info fs-4"></i>
                 </div>
@@ -44,8 +53,8 @@
     <!-- Filters Section -->
     <div class="glass-card-dark border border-secondary mb-4">
         <div class="card-body">
-            <form method="GET" action="/admin/payments" class="row g-3">
-                <div class="col-md-3">
+            <form method="GET" action="/admin/payments" class="row g-2">
+                <div class="col-md-2">
                     <label class="form-label text-white-50 small">Search</label>
                     <input type="text" name="search" class="form-control bg-dark border-secondary text-white" placeholder="Payment ID, Order ID..." value="<%= filters.search || '' %>">
                 </div>
@@ -56,10 +65,20 @@
                         <option value="ticket" <%= filters.type === 'ticket' ? 'selected' : '' %>>Concert Tickets</option>
                         <option value="product" <%= filters.type === 'product' ? 'selected' : '' %>>Shop Orders</option>
                         <option value="beat" <%= filters.type === 'beat' ? 'selected' : '' %>>Beat Purchases</option>
+                        <option value="cover_art" <%= filters.type === 'cover_art' ? 'selected' : '' %>>Cover Art Orders</option>
                         <option value="subscription" <%= filters.type === 'subscription' ? 'selected' : '' %>>Subscription</option>
                         <option value="registration" <%= filters.type === 'registration' ? 'selected' : '' %>>Registration Fees</option>
                         <option value="distribution" <%= filters.type === 'distribution' ? 'selected' : '' %>>Music Distribution</option>
                         <option value="venue_commission" <%= filters.type === 'venue_commission' ? 'selected' : '' %>>Venue Commission</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-white-50 small">Status</label>
+                    <select name="status" class="form-select bg-dark border-secondary text-white">
+                        <option value="all">All Statuses</option>
+                        <option value="success" <%= filters.status === 'success' ? 'selected' : '' %>>Success</option>
+                        <option value="refunded" <%= filters.status === 'refunded' ? 'selected' : '' %>>Refunded</option>
+                        <option value="failed" <%= filters.status === 'failed' ? 'selected' : '' %>>Failed</option>
                     </select>
                 </div>
                 <div class="col-md-2">
@@ -71,7 +90,7 @@
                         <option value="not_applicable" <%= filters.payoutStatus === 'not_applicable' ? 'selected' : '' %>>N/A</option>
                     </select>
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-1">
                     <label class="form-label text-white-50 small">From</label>
                     <input type="date" name="startDate" class="form-control bg-dark border-secondary text-white" value="<%= filters.startDate || '' %>">
                 </div>
@@ -90,11 +109,22 @@
 
     <!-- Transactions Table -->
     <div class="glass-card-dark border border-secondary overflow-hidden">
+        <div class="d-flex justify-content-between align-items-center p-3 border-bottom border-secondary bg-dark bg-opacity-25">
+            <div class="text-white-50 small">
+                Select transactions to bulk delete (requires admin password)
+            </div>
+            <button type="button" class="btn btn-outline-danger btn-sm" id="bulkDeleteTxBtn" disabled data-bs-toggle="modal" data-bs-target="#bulkDeleteTxModal">
+                <i class="bi bi-trash me-1"></i> Delete Selected (<span id="selectedTxCount">0</span>)
+            </button>
+        </div>
         <div class="table-responsive">
             <table class="table table-dark table-hover mb-0">
                 <thead class="bg-dark text-white-50 small">
                     <tr>
-                        <th class="ps-4">DATE</th>
+                        <th class="ps-4" style="width: 40px;">
+                            <input type="checkbox" class="form-check-input" id="selectAllTx" aria-label="Select all transactions">
+                        </th>
+                        <th>DATE</th>
                         <th>TRANSACTION</th>
                         <th>USER</th>
                         <th>AMOUNT</th>
@@ -109,6 +139,9 @@
                         <% transactions.forEach(tx => { %>
                             <tr>
                                 <td class="ps-4">
+                                    <input type="checkbox" class="form-check-input tx-check" value="<%= tx._id %>" aria-label="Select transaction">
+                                </td>
+                                <td>
                                     <div class="small"><%= tx.createdAt.toLocaleDateString() %></div>
                                     <div class="text-muted smaller"><%= tx.createdAt.toLocaleTimeString() %></div>
                                 </td>
@@ -179,7 +212,14 @@
                                                 </li>
                                             <% } %>
                                             <li><hr class="dropdown-divider border-secondary"></li>
-                                            <li><a class="dropdown-item text-danger" href="#"><i class="bi bi-receipt me-2"></i>Issue Refund</a></li>
+                                            <% if (tx.status !== 'refunded') { %>
+                                                <li><a class="dropdown-item text-warning" href="/admin/payments/refund/<%= tx._id %>"><i class="bi bi-receipt me-2"></i>Issue Refund</a></li>
+                                            <% } %>
+                                            <li>
+                                                <button type="button" class="dropdown-item text-danger single-delete-tx-btn" data-tx-id="<%= tx._id %>" data-payment-id="<%= tx.paymentId %>" data-bs-toggle="modal" data-bs-target="#singleDeleteTxModal">
+                                                    <i class="bi bi-trash me-2"></i>Delete History
+                                                </button>
+                                            </li>
                                         </ul>
                                     </div>
                                 </td>
@@ -187,7 +227,7 @@
                         <% }); %>
                     <% } else { %>
                         <tr>
-                            <td colspan="8" class="text-center py-5">
+                            <td colspan="9" class="text-center py-5">
                                 <i class="bi bi-cash-stack display-1 text-muted opacity-25 mb-4 d-block"></i>
                                 <h5 class="text-muted">No transactions found</h5>
                                 <p class="text-muted small">Try adjusting your filters or search term</p>
@@ -227,7 +267,114 @@
             </nav>
         </div>
     <% } %>
+
+    <!-- Bulk Delete Modal -->
+    <div class="modal fade" id="bulkDeleteTxModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content bg-dark text-white border-secondary">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title text-danger"><i class="bi bi-trash me-2"></i>Bulk Delete Transaction History</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="/admin/payments/delete-selected" method="POST" id="bulkDeleteTxForm">
+                    <div id="bulkDeleteTxInputs"></div>
+                    <div class="modal-body">
+                        <p class="small text-white-50">You are about to permanently delete <strong id="bulkDeleteTxCountText" class="text-white">0</strong> transaction record(s). Enter your admin password to confirm.</p>
+                        <div class="mb-2">
+                            <label class="form-label text-white">Admin Password *</label>
+                            <input type="password" name="adminPassword" class="form-control bg-dark border-secondary text-white" required placeholder="Enter admin password">
+                        </div>
+                    </div>
+                    <div class="modal-footer border-secondary">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger">Delete Selected</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Single Delete Modal -->
+    <div class="modal fade" id="singleDeleteTxModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content bg-dark text-white border-secondary">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title text-danger"><i class="bi bi-trash me-2"></i>Delete Transaction History</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="" method="POST" id="singleDeleteTxForm">
+                    <div class="modal-body">
+                        <p class="small text-white-50">Delete transaction <strong id="singleDeletePaymentId" class="text-white font-monospace"></strong>? Enter your admin password to confirm.</p>
+                        <div class="mb-2">
+                            <label class="form-label text-white">Admin Password *</label>
+                            <input type="password" name="adminPassword" class="form-control bg-dark border-secondary text-white" required placeholder="Enter admin password">
+                        </div>
+                    </div>
+                    <div class="modal-footer border-secondary">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger">Delete Record</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
+
+<script>
+    (function () {
+        const selectAll = document.getElementById('selectAllTx');
+        const checks = () => Array.from(document.querySelectorAll('.tx-check'));
+        const bulkBtn = document.getElementById('bulkDeleteTxBtn');
+        const countEl = document.getElementById('selectedTxCount');
+        const bulkCountText = document.getElementById('bulkDeleteTxCountText');
+        const bulkInputs = document.getElementById('bulkDeleteTxInputs');
+
+        function syncSelection() {
+            const selected = checks().filter(c => c.checked);
+            if (countEl) countEl.textContent = String(selected.length);
+            if (bulkCountText) bulkCountText.textContent = String(selected.length);
+            if (bulkBtn) {
+                bulkBtn.disabled = selected.length === 0;
+                bulkBtn.classList.toggle('btn-danger', selected.length > 0);
+                bulkBtn.classList.toggle('btn-outline-danger', selected.length === 0);
+            }
+            if (selectAll) {
+                const all = checks();
+                selectAll.checked = all.length > 0 && selected.length === all.length;
+            }
+            if (bulkInputs) {
+                bulkInputs.innerHTML = '';
+                selected.forEach(c => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'transactionIds';
+                    input.value = c.value;
+                    bulkInputs.appendChild(input);
+                });
+            }
+        }
+
+        selectAll?.addEventListener('change', () => {
+            checks().forEach(c => { c.checked = selectAll.checked; });
+            syncSelection();
+        });
+
+        document.addEventListener('change', (e) => {
+            if (e.target && e.target.classList.contains('tx-check')) {
+                syncSelection();
+            }
+        });
+
+        document.querySelectorAll('.single-delete-tx-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const txId = btn.dataset.txId;
+                const paymentId = btn.dataset.paymentId;
+                document.getElementById('singleDeleteTxForm').action = `/admin/payments/${txId}/delete`;
+                document.getElementById('singleDeletePaymentId').textContent = paymentId || txId;
+            });
+        });
+    })();
+</script>
 
 <%- contentFor('scripts') %>
 <style>

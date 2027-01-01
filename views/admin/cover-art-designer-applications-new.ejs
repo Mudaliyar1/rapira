@@ -1,0 +1,98 @@
+<%- contentFor('title') %>Cover Art Designer Applications
+<%- contentFor('body') %>
+<link rel="stylesheet" href="/css/cover-art-designer-admin.css">
+<div class="container-fluid py-4 cad-page">
+  <div class="d-flex flex-wrap gap-3 justify-content-between align-items-start mb-4">
+    <div>
+      <div class="text-uppercase small fw-bold text-primary mb-2">Admin applications</div>
+      <h1 class="display-6 fw-bold mb-1">Cover Art Designer Applications</h1>
+      <p class="cad-muted mb-0">Review complete applications and manage their history from one place.</p>
+    </div>
+    <a href="/admin/website-settings#registration-fees" class="btn btn-outline-light">Fee Settings</a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <% [['total','Total','#6366f1'],['pending','Pending','#f59e0b'],['approved','Approved','#10b981'],['rejected','Rejected','#ef4444']].forEach(([key,label,color]) => { %>
+      <div class="col-6 col-xl-3"><div class="cad-panel cad-stat p-3" style="border-top: 3px solid <%= color %>"><span class="cad-muted"><%= label %></span><strong><%= stats[key] %></strong></div></div>
+    <% }); %>
+  </div>
+
+  <div class="cad-panel overflow-hidden">
+    <div class="cad-toolbar p-3">
+      <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+        <div><h2 class="h5 mb-1">Application history</h2><span class="cad-muted small"><%= applications.length %> result<%= applications.length === 1 ? '' : 's' %> shown</span></div>
+        <form method="POST" action="/cover-art-designer-applications/admin/delete-selected" id="bulkDeleteForm">
+          <div id="bulkDeleteInputs"></div>
+          <button type="submit" class="btn btn-outline-danger btn-sm" id="bulkDeleteButton" onclick="return confirm('Delete the selected application history records?')">Delete selected</button>
+        </form>
+      </div>
+      <form method="GET" action="/cover-art-designer-applications/admin" class="row g-3 align-items-end">
+        <div class="col-12 col-lg-4"><label class="form-label small cad-muted">Search applicant or address</label><input name="search" value="<%= search || '' %>" class="form-control cad-input" placeholder="Name, email, address..."></div>
+        <div class="col-6 col-lg-2"><label class="form-label small cad-muted">State</label><select name="state" class="form-select cad-select"><option value="">All states</option><% (states || []).forEach(option => { %><option value="<%= option %>" <%= state === option ? 'selected' : '' %>><%= option %></option><% }); %></select></div>
+        <div class="col-6 col-lg-2"><label class="form-label small cad-muted">City</label><select name="city" class="form-select cad-select"><option value="">All cities</option><% (cities || []).forEach(option => { %><option value="<%= option %>" <%= city === option ? 'selected' : '' %>><%= option %></option><% }); %></select></div>
+        <div class="col-6 col-lg-2"><label class="form-label small cad-muted">From date &amp; time</label><input type="datetime-local" name="submittedFrom" value="<%= submittedFrom || '' %>" class="form-control cad-input"></div>
+        <div class="col-6 col-lg-2"><label class="form-label small cad-muted">To date &amp; time</label><input type="datetime-local" name="submittedTo" value="<%= submittedTo || '' %>" class="form-control cad-input"></div>
+        <div class="col-6 col-lg-2"><label class="form-label small cad-muted">Status</label><select name="status" class="form-select cad-select"><% ['all','pending','approved','rejected'].forEach(value => { %><option value="<%= value %>" <%= selectedStatus === value ? 'selected' : '' %>><%= value[0].toUpperCase()+value.slice(1) %></option><% }); %></select></div>
+        <div class="col-6 col-lg-3 d-flex gap-2"><button class="btn btn-primary flex-grow-1">Apply filters</button><a href="/cover-art-designer-applications/admin" class="btn btn-outline-light">Reset</a></div>
+      </form>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table cad-table align-middle mb-0">
+        <thead><tr><th class="ps-3"><input type="checkbox" class="cad-check" id="selectAll" aria-label="Select all" onclick="document.querySelectorAll('.application-check').forEach(function(check){check.checked=this.checked}.bind(this)); document.getElementById('bulkDeleteButton').classList.toggle('btn-danger',this.checked); document.getElementById('bulkDeleteButton').classList.toggle('btn-outline-danger',!this.checked);"></th><th>Applicant</th><th>Location</th><th>Experience</th><th>Fee / payment</th><th>Status</th><th>Submitted</th><th class="text-end pe-3">Actions</th></tr></thead>
+        <tbody>
+          <% applications.forEach(application => { %>
+            <tr>
+              <td class="ps-3"><input type="checkbox" class="cad-check application-check" name="applicationIds" value="<%= application._id %>" form="bulkDeleteForm" aria-label="Select application" onchange="document.getElementById('selectAll').checked=[...document.querySelectorAll('.application-check')].every(function(check){return check.checked}); document.getElementById('bulkDeleteButton').classList.toggle('btn-danger',[...document.querySelectorAll('.application-check')].some(function(check){return check.checked})); document.getElementById('bulkDeleteButton').classList.toggle('btn-outline-danger',![...document.querySelectorAll('.application-check')].some(function(check){return check.checked}));"></td>
+              <td><strong><%= application.user ? application.user.name : 'Deleted User' %></strong><br><small class="cad-muted"><%= application.user ? application.user.email : 'No account email' %></small></td>
+              <td class="cad-location"><%= application.city %>, <%= application.state %><br><small class="cad-muted"><%= application.address || 'Address not provided' %></small></td>
+              <td><%= application.yearsOfExperience %> years</td>
+              <td>₹<%= application.registrationFee || 0 %><br><small class="cad-muted"><%= application.paymentStatus || 'not required' %></small></td>
+              <td><span class="badge rounded-pill text-bg-<%= application.status === 'approved' ? 'success' : application.status === 'rejected' ? 'danger' : 'warning' %>"><%= application.status %></span></td>
+              <td class="text-nowrap"><%= new Date(application.createdAt).toLocaleDateString('en-IN') %></td>
+              <td class="text-end pe-3 cad-actions"><a href="/cover-art-designer-applications/admin/<%= application._id %>" class="btn btn-sm btn-primary">View details</a><form method="POST" action="/cover-art-designer-applications/admin/<%= application._id %>/delete" class="d-inline ms-1" onsubmit="return confirm('Delete this application history record?')"><button class="btn btn-sm btn-outline-danger" title="Delete history">Delete</button></form></td>
+            </tr>
+          <% }); %>
+          <% if (!applications.length) { %><tr><td colspan="8" class="text-center py-5 cad-muted">No applications match these filters.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+  const selectAll = document.getElementById('selectAll');
+  const checks = [...document.querySelectorAll('.application-check')];
+  const bulkButton = document.getElementById('bulkDeleteButton');
+  const bulkForm = document.getElementById('bulkDeleteForm');
+  const updateBulkState = () => {
+    const hasSelection = checks.some(check => check.checked);
+    bulkButton.classList.toggle('btn-danger', hasSelection);
+    bulkButton.classList.toggle('btn-outline-danger', !hasSelection);
+  };
+  bulkForm?.addEventListener('submit', (event) => {
+    const selected = checks.filter(check => check.checked);
+    if (!selected.length) { event.preventDefault(); return; }
+    const holder = document.getElementById('bulkDeleteInputs');
+    holder.replaceChildren(...selected.map(check => { const input = document.createElement('input'); input.type = 'hidden'; input.name = 'applicationIds'; input.value = check.value; return input; }));
+  });
+  selectAll?.addEventListener('change', () => { checks.forEach(check => { check.checked = selectAll.checked; }); updateBulkState(); });
+  checks.forEach(check => check.addEventListener('change', updateBulkState));
+</script>
+<%- contentFor('extraStyles') %>
+<style>
+  .cad-page { color: #f8fafc; }
+  .cad-muted { color: #aeb8c8; }
+  .cad-panel { background: #1b2027; border: 1px solid #35404d; border-radius: 16px; }
+  .cad-stat { min-height: 112px; }
+  .cad-stat strong { display: block; font-size: 2rem; line-height: 1; margin-top: 8px; }
+  .cad-toolbar { background: #151a20; border-bottom: 1px solid #35404d; border-radius: 16px 16px 0 0; }
+  .cad-input, .cad-select { background: #10151b !important; color: #f8fafc !important; border: 1px solid #465260 !important; }
+  .cad-input::placeholder { color: #8995a5; }
+  .cad-table { --bs-table-bg: transparent; --bs-table-color: #f8fafc; --bs-table-border-color: #35404d; }
+  .cad-table thead th { color: #b9c5d3; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+  .cad-table td { color: #f8fafc; vertical-align: middle; }
+  .cad-table tr:hover td { background: #222a33; }
+  .cad-location { max-width: 290px; }
+  .cad-actions { white-space: nowrap; }
+  .cad-check { width: 18px; height: 18px; accent-color: #6366f1; }
+</style>

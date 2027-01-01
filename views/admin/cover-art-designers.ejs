@@ -1,0 +1,163 @@
+<%- contentFor('title') %>Cover Art Designers
+<%- contentFor('body') %>
+<link rel="stylesheet" href="/css/cover-art-designer-admin.css">
+<div class="container-fluid py-4 cad-page">
+  <div class="d-flex flex-wrap gap-3 justify-content-between align-items-start mb-4">
+    <div>
+      <div class="text-uppercase small fw-bold text-primary mb-2">Role Management</div>
+      <h1 class="display-6 fw-bold mb-1">Cover Art Designers</h1>
+      <p class="cad-muted mb-0">Manage all active Cover Art Designers (approved applications and direct admin grants).</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="/cover-art-designer-applications/admin" class="btn btn-outline-light">
+        <i class="bi bi-file-earmark-text me-1"></i> Applications
+      </a>
+      <a href="/admin/users" class="btn btn-primary">
+        <i class="bi bi-person-plus me-1"></i> Grant via Users
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <% [
+      ['total', 'Total Designers', '#6366f1'],
+      ['approvedApps', 'Via Application', '#10b981'],
+      ['directGrants', 'Direct Admin Grant', '#3b82f6'],
+      ['blocked', 'Blocked Designers', '#ef4444']
+    ].forEach(([key, label, color]) => { %>
+      <div class="col-6 col-xl-3">
+        <div class="cad-panel cad-stat p-3" style="border-top: 3px solid <%= color %>">
+          <span class="cad-muted"><%= label %></span>
+          <strong><%= stats[key] %></strong>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+
+  <div class="cad-panel overflow-hidden">
+    <div class="cad-toolbar p-3">
+      <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+        <div>
+          <h2 class="h5 mb-1">Active Cover Art Designers</h2>
+          <span class="cad-muted small"><%= designers.length %> designer<%= designers.length === 1 ? '' : 's' %> shown</span>
+        </div>
+      </div>
+      <form method="GET" action="/cover-art-designer-applications/admin/list" class="row g-3 align-items-end">
+        <div class="col-12 col-lg-5">
+          <label class="form-label small cad-muted">Search designer</label>
+          <input name="search" value="<%= filters.search || '' %>" class="form-control cad-input" placeholder="Name, email, city, state, tools...">
+        </div>
+        <div class="col-6 col-lg-2">
+          <label class="form-label small cad-muted">Status</label>
+          <select name="status" class="form-select cad-select">
+            <option value="all" <%= filters.status === 'all' ? 'selected' : '' %>>All</option>
+            <option value="active" <%= filters.status === 'active' ? 'selected' : '' %>>Active</option>
+            <option value="blocked" <%= filters.status === 'blocked' ? 'selected' : '' %>>Blocked</option>
+          </select>
+        </div>
+        <div class="col-6 col-lg-2">
+          <label class="form-label small cad-muted">Sort By</label>
+          <select name="sortBy" class="form-select cad-select">
+            <option value="recent" <%= filters.sortBy === 'recent' ? 'selected' : '' %>>Recent First</option>
+            <option value="name" <%= filters.sortBy === 'name' ? 'selected' : '' %>>Name (A-Z)</option>
+            <option value="email" <%= filters.sortBy === 'email' ? 'selected' : '' %>>Email</option>
+          </select>
+        </div>
+        <div class="col-12 col-lg-3 d-flex gap-2">
+          <button class="btn btn-primary flex-grow-1">Apply filters</button>
+          <a href="/cover-art-designer-applications/admin/list" class="btn btn-outline-light">Reset</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table cad-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th class="ps-3">Designer</th>
+            <th>Location / Tools</th>
+            <th>Access Source</th>
+            <th>Status</th>
+            <th>Granted On</th>
+            <th class="text-end pe-3">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (designers.length > 0) { %>
+            <% designers.forEach(item => { const u = item.user; const app = item.application; %>
+              <tr>
+                <td class="ps-3">
+                  <div class="d-flex align-items-center gap-2">
+                    <img src="<%= (u.profileImage && u.profileImage !== '/images/default-profile.svg') ? u.profileImage : ('https://ui-avatars.com/api/?name=' + encodeURIComponent((u.name || 'U').charAt(0).toUpperCase()) + '&background=6366f1&color=fff&bold=true&size=128') %>"
+                         alt="<%= u.name %>" class="rounded-circle border border-secondary" width="38" height="38" style="object-fit: cover;">
+                    <div>
+                      <strong><%= u.name %></strong><br>
+                      <small class="cad-muted"><%= u.email %></small>
+                    </div>
+                  </div>
+                </td>
+                <td class="cad-location">
+                  <% if (app) { %>
+                    <%= app.city %>, <%= app.state %><br>
+                    <small class="cad-muted"><%= app.designTools || 'No tools listed' %></small>
+                  <% } else { %>
+                    <%= u.city || 'Location not set' %><br>
+                    <small class="cad-muted">Granted directly by admin</small>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (item.accessSource === 'application') { %>
+                    <span class="badge rounded-pill text-bg-success">Approved Application</span>
+                  <% } else { %>
+                    <span class="badge rounded-pill text-bg-info">Direct Admin Grant</span>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (u.isBlocked) { %>
+                    <span class="badge rounded-pill text-bg-danger">Blocked</span>
+                  <% } else { %>
+                    <span class="badge rounded-pill text-bg-success">Active</span>
+                  <% } %>
+                </td>
+                <td>
+                  <%= new Date(item.assignedAt || u.createdAt).toLocaleDateString('en-IN') %>
+                </td>
+                <td class="text-end pe-3 cad-actions">
+                  <div class="btn-group btn-group-sm">
+                    <a href="/admin/users/<%= u._id %>/details" class="btn btn-outline-light" title="User Details">
+                      <i class="bi bi-eye"></i>
+                    </a>
+                    <a href="/admin/users/<%= u._id %>/edit" class="btn btn-outline-primary" title="Edit User">
+                      <i class="bi bi-pencil"></i>
+                    </a>
+                    <% if (app) { %>
+                      <a href="/cover-art-designer-applications/admin/<%= app._id %>" class="btn btn-outline-info" title="View Application">
+                        <i class="bi bi-file-earmark-text"></i>
+                      </a>
+                    <% } %>
+                    <form method="POST" action="/cover-art-designer-applications/admin/designers/<%= u._id %>/toggle-block" class="d-inline">
+                      <button type="submit" class="btn <%= u.isBlocked ? 'btn-outline-success' : 'btn-outline-warning' %>" title="<%= u.isBlocked ? 'Unblock Designer' : 'Block Designer' %>">
+                        <i class="bi <%= u.isBlocked ? 'bi-unlock' : 'bi-lock' %>"></i>
+                      </button>
+                    </form>
+                    <form method="POST" action="/cover-art-designer-applications/admin/designers/<%= u._id %>/revoke" class="d-inline" onsubmit="return confirm('Revoke Cover Art Designer role from <%= u.name %>?')">
+                      <button type="submit" class="btn btn-outline-danger" title="Revoke Role">
+                        <i class="bi bi-x-circle"></i>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }); %>
+          <% } else { %>
+            <tr>
+              <td colspan="6" class="text-center py-5 cad-muted">
+                No Cover Art Designers found matching the current filters.
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

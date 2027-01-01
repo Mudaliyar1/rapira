@@ -1,0 +1,172 @@
+<%- include('../partials/cover-art-designer-header') %>
+
+<div class="p-3 rounded bg-warning bg-opacity-10 border border-warning text-warning small mb-3">
+  <i class="bi bi-shield-lock-fill me-1"></i>
+  <strong>RAPIRA Shield Active:</strong> Sharing phone numbers, emails, Instagram/WhatsApp/Telegram handles, links, or coded contact details is strictly blocked.
+</div>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card bg-dark border-secondary text-white h-100">
+      <div class="card-header border-secondary">
+        <h6 class="mb-0">Artists</h6>
+      </div>
+      <div class="list-group list-group-flush">
+        <% if (artists && artists.length > 0) { %>
+          <% artists.forEach(a => { %>
+            <a href="/cover-art-designer-dashboard/messages?artistId=<%= a._id %>"
+               class="list-group-item list-group-item-action bg-dark text-white border-secondary <%= activeArtist && activeArtist._id.toString() === a._id.toString() ? 'active bg-primary' : '' %>">
+              <div class="d-flex align-items-center gap-2">
+                <img src="<%= a.profileImage || '/images/default-profile.svg' %>" alt="<%= a.name %>" class="rounded-circle" width="36" height="36" style="object-fit: cover;" onerror="this.onerror=null;this.src='/images/default-profile.svg';">
+                <div>
+                  <div class="fw-semibold"><%= a.name %></div>
+                  <small class="text-white-50"><%= a.city || 'Artist' %></small>
+                </div>
+              </div>
+            </a>
+          <% }); %>
+        <% } else { %>
+          <div class="p-3 text-white-50 small">No artist conversations yet.</div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card bg-dark border-secondary text-white h-100">
+      <div class="card-header border-secondary">
+        <h6 class="mb-0">
+          <%= activeArtist ? ('Chat with ' + activeArtist.name) : 'Select an Artist' %>
+        </h6>
+      </div>
+      <div class="card-body d-flex flex-column" style="min-height: 420px; max-height: 520px;">
+        <% if (activeArtist) { %>
+          <div class="flex-grow-1 overflow-auto mb-3 pe-2" id="chatMessagesBox">
+            <% if (thread && thread.length > 0) { %>
+              <% thread.forEach(msg => { const isMe = msg.sender.toString() === designerUser._id.toString(); %>
+                <div class="d-flex mb-2 <%= isMe ? 'justify-content-end' : 'justify-content-start' %>" data-msg-id="<%= msg._id %>">
+                  <div class="p-2 px-3 rounded-3 <%= isMe ? 'bg-primary text-white' : 'bg-secondary text-white' %>" style="max-width: 75%;">
+                    <div><%= msg.content %></div>
+                    <small class="opacity-75 d-block text-end" style="font-size: 0.7rem;">
+                      <%= new Date(msg.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) %>
+                    </small>
+                  </div>
+                </div>
+              <% }); %>
+            <% } else { %>
+              <div class="text-center text-white-50 py-5" id="designerChatEmptyState">No messages yet. Say hello!</div>
+            <% } %>
+          </div>
+
+          <div id="designerChatAlert" class="p-2 px-3 rounded bg-danger bg-opacity-10 border border-danger text-danger small mb-2 d-none"></div>
+
+          <form method="POST" action="/cover-art-designer-dashboard/messages/send" class="d-flex gap-2" id="designerChatForm">
+            <input type="hidden" name="recipientId" value="<%= activeArtist._id %>">
+            <input type="text" name="content" id="designerChatInput" class="form-control bg-dark text-white border-secondary" required autocomplete="off" placeholder="Type your message (no phone, email, links, or handles)...">
+            <button type="submit" class="btn btn-primary" id="designerChatSendBtn">
+              <i class="bi bi-send"></i>
+            </button>
+          </form>
+        <% } else { %>
+          <div class="text-center text-white-50 my-auto">
+            Artists who message you or request cover art will appear here.
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const chatBox = document.getElementById('chatMessagesBox');
+    const form = document.getElementById('designerChatForm');
+    const input = document.getElementById('designerChatInput');
+    const sendBtn = document.getElementById('designerChatSendBtn');
+    const alertBox = document.getElementById('designerChatAlert');
+    const currentUserId = '<%= designerUser._id %>';
+    const activeArtistId = '<%= activeArtist ? activeArtist._id : "" %>';
+
+    if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+    if (!form || !activeArtistId) return;
+
+    function showError(msg) {
+      alertBox.textContent = msg;
+      alertBox.classList.remove('d-none');
+    }
+
+    function clearError() {
+      alertBox.classList.add('d-none');
+      alertBox.textContent = '';
+    }
+
+    function appendMessage(msg) {
+      if (!msg || !msg._id || chatBox.querySelector(`[data-msg-id="${msg._id}"]`)) return;
+      const emptyState = document.getElementById('designerChatEmptyState');
+      if (emptyState) emptyState.remove();
+
+      const isMe = String(msg.sender) === String(currentUserId);
+      const wrapper = document.createElement('div');
+      wrapper.className = `d-flex mb-2 ${isMe ? 'justify-content-end' : 'justify-content-start'}`;
+      wrapper.setAttribute('data-msg-id', msg._id);
+
+      const bubble = document.createElement('div');
+      bubble.className = `p-2 px-3 rounded-3 ${isMe ? 'bg-primary text-white' : 'bg-secondary text-white'}`;
+      bubble.style.maxWidth = '75%';
+
+      const textDiv = document.createElement('div');
+      textDiv.textContent = msg.content;
+
+      const timeSmall = document.createElement('small');
+      timeSmall.className = 'opacity-75 d-block text-end';
+      timeSmall.style.fontSize = '0.7rem';
+      timeSmall.textContent = new Date(msg.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+
+      bubble.appendChild(textDiv);
+      bubble.appendChild(timeSmall);
+      wrapper.appendChild(bubble);
+      chatBox.appendChild(wrapper);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearError();
+      const content = input.value.trim();
+      if (!content) return;
+
+      sendBtn.disabled = true;
+      try {
+        const res = await fetch('/cover-art-designer-dashboard/messages/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ recipientId: activeArtistId, content })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          showError(data.message || 'Message could not be sent.');
+        } else {
+          input.value = '';
+          appendMessage(data.message);
+        }
+      } catch (err) {
+        showError('Network error while sending message.');
+      } finally {
+        sendBtn.disabled = false;
+        input.focus();
+      }
+    });
+
+    setInterval(async () => {
+      try {
+        const res = await fetch(`/cover-art-designer-dashboard/messages/poll/${activeArtistId}`);
+        const data = await res.json();
+        if (data.success && Array.isArray(data.messages)) {
+          data.messages.forEach(appendMessage);
+        }
+      } catch (_) {}
+    }, 3000);
+  })();
+</script>
+
+<%- include('../partials/cover-art-designer-footer') %>

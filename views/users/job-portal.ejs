@@ -52,6 +52,26 @@
         </div>
       </div>
 
+      <!-- 4. Cover Art Designer Card -->
+      <div class="rh-job-card">
+        <div class="rh-job-card-main">
+          <div class="rh-job-icon-wrap" aria-hidden="true"><i class="bi bi-palette-fill"></i></div>
+          <div class="rh-job-card-content">
+            <h2 class="rh-job-card-title">Cover Art Designer</h2>
+            <p class="rh-job-card-desc">Design release covers and visual identities for artists and music projects.</p>
+          </div>
+        </div>
+        <div class="rh-job-card-action">
+          <% if (hasCoverArtDesignerRole) { %>
+            <a href="/cover-art-designer-dashboard" class="rh-job-status-btn rh-status-active"><i class="bi bi-grid-1x2-fill"></i><span>Open Dashboard</span></a>
+          <% } else if (pendingCoverArtDesignerApplication) { %>
+            <a href="/cover-art-designer-applications/status" class="rh-job-status-btn rh-status-pending"><i class="bi bi-hourglass-split"></i><span>Application Status</span></a>
+          <% } else { %>
+            <a href="/cover-art-designer-applications/apply" class="rh-job-apply-btn"><i class="bi bi-plus-circle"></i><span>Apply Now</span></a>
+          <% } %>
+        </div>
+      </div>
+
       <!-- 2. Producer Card -->
       <div class="rh-job-card">
         <div class="rh-job-card-main">

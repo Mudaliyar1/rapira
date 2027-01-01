@@ -125,9 +125,9 @@
             <!-- City -->
             <div class="col-md-6">
               <label for="city" class="rh-form-label">City <span class="text-danger">*</span></label>
-              <input type="text" class="rh-form-control" id="city" name="city" required
-                     placeholder="Your current city"
-                     value="<%= typeof savedFormData !== 'undefined' && savedFormData.city ? savedFormData.city : '' %>">
+              <select class="rh-form-select" id="city" name="city" required <%= typeof savedFormData === 'undefined' || !savedFormData.state ? 'disabled' : '' %>>
+                <option value=""><%= typeof savedFormData !== 'undefined' && savedFormData.state ? 'Select your city' : 'Select state first' %></option>
+              </select>
             </div>
 
             <!-- Age -->
@@ -189,6 +189,43 @@
 
 <script>
   document.addEventListener('DOMContentLoaded', function() {
+    const stateSelect = document.getElementById('state');
+    const citySelect = document.getElementById('city');
+    const savedArtistCity = <%- JSON.stringify(typeof savedFormData !== 'undefined' && savedFormData.city ? savedFormData.city : '') %>;
+    const cityMap = {
+      'Andhra Pradesh': ['Visakhapatnam', 'Vijayawada', 'Tirupati'], 'Arunachal Pradesh': ['Itanagar', 'Tawang'], 'Assam': ['Guwahati', 'Dibrugarh'],
+      'Bihar': ['Patna', 'Gaya', 'Muzaffarpur'], 'Chhattisgarh': ['Raipur', 'Bhilai'], 'Goa': ['Panaji', 'Margao'],
+      'Gujarat': ['Ahmedabad', 'Surat', 'Vadodara', 'Rajkot'], 'Haryana': ['Gurugram', 'Faridabad', 'Panipat'],
+      'Himachal Pradesh': ['Shimla', 'Dharamshala'], 'Jharkhand': ['Ranchi', 'Jamshedpur'], 'Karnataka': ['Bengaluru', 'Mysuru', 'Mangaluru'],
+      'Kerala': ['Kochi', 'Thiruvananthapuram', 'Kozhikode'], 'Madhya Pradesh': ['Bhopal', 'Indore', 'Gwalior'],
+      'Maharashtra': ['Mumbai', 'Pune', 'Nagpur', 'Nashik'], 'Manipur': ['Imphal'], 'Meghalaya': ['Shillong'], 'Mizoram': ['Aizawl'],
+      'Nagaland': ['Kohima', 'Dimapur'], 'Odisha': ['Bhubaneswar', 'Cuttack'], 'Punjab': ['Amritsar', 'Ludhiana', 'Chandigarh'],
+      'Rajasthan': ['Jaipur', 'Jodhpur', 'Udaipur'], 'Sikkim': ['Gangtok'], 'Tamil Nadu': ['Chennai', 'Coimbatore', 'Madurai'],
+      'Telangana': ['Hyderabad', 'Warangal'], 'Tripura': ['Agartala'], 'Uttar Pradesh': ['Lucknow', 'Noida', 'Kanpur', 'Varanasi'],
+      'Uttarakhand': ['Dehradun', 'Haridwar'], 'West Bengal': ['Kolkata', 'Siliguri'], 'Andaman and Nicobar Islands': ['Port Blair'],
+      'Chandigarh': ['Chandigarh'], 'Dadra and Nagar Haveli and Daman and Diu': ['Daman', 'Silvassa'], 'Delhi': ['New Delhi', 'Delhi'],
+      'Jammu and Kashmir': ['Srinagar', 'Jammu'], 'Ladakh': ['Leh', 'Kargil'], 'Lakshadweep': ['Kavaratti'], 'Puducherry': ['Puducherry']
+    };
+
+    function updateArtistCities(selectedCity) {
+      if (!stateSelect || !citySelect) return;
+      const cities = cityMap[stateSelect.value] || [];
+      citySelect.innerHTML = '<option value="">Select your city</option>';
+      cities.forEach(city => {
+        const option = document.createElement('option');
+        option.value = city;
+        option.textContent = city;
+        if (city === selectedCity) option.selected = true;
+        citySelect.appendChild(option);
+      });
+      citySelect.disabled = !stateSelect.value;
+    }
+
+    if (stateSelect && citySelect) {
+      stateSelect.addEventListener('change', function() { updateArtistCities(''); });
+      updateArtistCities(savedArtistCity);
+    }
+
     const phoneInput = document.getElementById('phoneNumber');
     if (phoneInput) {
       phoneInput.addEventListener('input', function() {

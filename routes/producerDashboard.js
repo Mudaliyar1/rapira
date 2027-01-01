@@ -424,4 +424,25 @@ router.post('/beats/:id/delete', isLoggedIn, requireProducerRole, async (req, re
   }
 });
 
+// Producer Refunded Status
+router.get('/refunds', isLoggedIn, requireProducerRole, async (req, res) => {
+  try {
+    const { getUserRefundsData } = require('../utils/refundQueryHelper');
+    const refundData = await getUserRefundsData(req.session.user.id, req.query);
+
+    res.render('producer/refunds', {
+      layout: false,
+      title: 'Refunded Status',
+      currentPath: '/producer-dashboard/refunds',
+      producerUser: req.producerUser || req.session.user,
+      ...refundData,
+      currentUserId: req.session.user.id
+    });
+  } catch (error) {
+    console.error('Producer refunds error:', error);
+    req.flash('error', 'Failed to load refunded transactions.');
+    res.redirect('/producer-dashboard');
+  }
+});
+
 module.exports = router;

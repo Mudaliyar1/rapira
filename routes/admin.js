@@ -918,10 +918,16 @@ router.get('/users/:id/edit', isLoggedIn, hasAdminPermission('manage_users_list'
       ? await UserRole.exists({ user: user._id, role: distributorRole._id })
       : false;
 
+    let coverArtDesignerRole = await Role.findOne({ name: { $regex: '^cover art designer$', $options: 'i' } });
+    const hasCoverArtDesignerRole = coverArtDesignerRole
+      ? await UserRole.exists({ user: user._id, role: coverArtDesignerRole._id })
+      : false;
+
     res.render('admin/edit-user', {
       user,
       hasProducerRole,
       hasDistributorRole,
+      hasCoverArtDesignerRole,
       layout: 'admin',
       currentPath: '/admin/users'
     });
@@ -962,7 +968,7 @@ router.get('/users/:id/delete-confirm', isLoggedIn, hasAdminPermission('manage_u
 // Update user
 router.post('/users/:id/update', isLoggedIn, hasAdminPermission('manage_users_list'), async (req, res) => {
   try {
-    const { role, makeProducer, makeDistributor } = req.body;
+    const { role, makeProducer, makeDistributor, makeCoverArtDesigner } = req.body;
 
     const user = await User.findById(req.params.id);
 
@@ -1058,6 +1064,29 @@ router.post('/users/:id/update', isLoggedIn, hasAdminPermission('manage_users_li
         );
       } else {
         await UserRole.findOneAndDelete({ user: user._id, role: distributorRole._id });
+      }
+    }
+
+    let coverArtDesignerRole = await Role.findOne({ name: { $regex: '^cover art designer$', $options: 'i' } });
+    if (!coverArtDesignerRole && makeCoverArtDesigner === 'on') {
+      coverArtDesignerRole = new Role({
+        name: 'Cover Art Designer',
+        description: 'Creates cover art and visual assets for music releases',
+        icon: 'bi-palette-fill',
+        createdBy: req.session.user.id
+      });
+      await coverArtDesignerRole.save();
+    }
+
+    if (coverArtDesignerRole) {
+      if (makeCoverArtDesigner === 'on') {
+        await UserRole.findOneAndUpdate(
+          { user: user._id, role: coverArtDesignerRole._id },
+          { user: user._id, role: coverArtDesignerRole._id },
+          { upsert: true, new: true, setDefaultsOnInsert: true }
+        );
+      } else {
+        await UserRole.findOneAndDelete({ user: user._id, role: coverArtDesignerRole._id });
       }
     }
 

@@ -70,6 +70,11 @@
         </button>
       </li>
       <li class="nav-item" role="presentation">
+        <button class="nav-link text-white" id="cover-art-commission-tab" data-bs-toggle="tab" data-bs-target="#cover-art-commission" type="button" role="tab">
+          <i class="bi bi-palette me-2"></i>Cover Art Commission
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
         <button class="nav-link text-white" id="registration-fees-tab" data-bs-toggle="tab" data-bs-target="#registration-fees" type="button" role="tab">
           <i class="bi bi-credit-card-2-front me-2"></i>Application Fees
         </button>
@@ -1132,6 +1137,50 @@
         </form>
       </div>
 
+      <!-- Cover Art Commission Tab -->
+      <div class="tab-pane fade" id="cover-art-commission" role="tabpanel">
+        <form action="/admin/website-settings/cover-art-commission" method="POST">
+          <div class="row">
+            <div class="col-md-8">
+              <h5 class="text-white mb-3">Cover Art Designer Commission Settings</h5>
+
+              <div class="form-check form-switch mb-4">
+                <input class="form-check-input" type="checkbox" id="coverArtCommissionEnabled"
+                       name="coverArtCommissionEnabled"
+                       <%= (!settings.coverArtCommissionSettings || settings.coverArtCommissionSettings.enabled !== false) ? 'checked' : '' %>>
+                <label class="form-check-label text-white fw-bold" for="coverArtCommissionEnabled">
+                  Enable Platform Commission on Cover Art Orders
+                </label>
+                <div class="text-muted small">
+                  Turn this off if you want 0% platform fee on Cover Art Designer orders.
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label for="coverArtCommissionPercentage" class="form-label text-white fw-bold">Commission Percentage</label>
+                <div class="input-group">
+                  <input type="number" class="form-control" id="coverArtCommissionPercentage"
+                         name="coverArtCommissionPercentage"
+                         value="<%= settings.coverArtCommissionSettings ? settings.coverArtCommissionSettings.percentage : 4 %>"
+                         min="0" max="100" step="0.1" required>
+                  <span class="input-group-text">%</span>
+                </div>
+                <small class="text-muted">
+                  When enabled, this percentage is added as a platform fee when an artist pays to unlock completed cover art.
+                  <br><strong>Example:</strong> A ₹500 cover art with 4% commission = ₹500 designer fee + ₹20 platform fee = ₹520 total for the artist to pay.
+                </small>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-save me-1"></i>Save Cover Art Commission Settings
+            </button>
+          </div>
+        </form>
+      </div>
+
       <!-- Registration Fees Tab -->
       <div class="tab-pane fade" id="registration-fees" role="tabpanel">
         <form action="/admin/website-settings/registration-fees" method="POST">
@@ -1174,6 +1223,19 @@
                          min="0" step="1" required>
                 </div>
                 <small class="text-muted">Fee charged when a user applies to become a Distributor. Set 0 for free.</small>
+              </div>
+
+              <div class="mb-4 p-3 border border-secondary rounded-3">
+                <div class="form-check form-switch mb-3">
+                  <input class="form-check-input" type="checkbox" id="coverArtDesignerRegistrationFeeEnabled" name="coverArtDesignerRegistrationFeeEnabled" <%= settings.registrationFees && settings.registrationFees.coverArtDesignerRegistrationFeeEnabled ? 'checked' : '' %>>
+                  <label class="form-check-label text-white fw-bold" for="coverArtDesignerRegistrationFeeEnabled">Enable Cover Art Designer Application Fee</label>
+                </div>
+                <label for="coverArtDesignerRegistrationFee" class="form-label text-white fw-bold">Cover Art Designer Fee (₹)</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-dark text-white border-secondary">₹</span>
+                  <input type="number" class="form-control bg-dark text-white border-secondary" id="coverArtDesignerRegistrationFee" name="coverArtDesignerRegistrationFee" value="<%= settings.registrationFees ? settings.registrationFees.coverArtDesignerRegistrationFee : 0 %>" min="0" step="1">
+                </div>
+                <small class="text-muted">The fee is charged only when the toggle is enabled. Leave disabled for free applications.</small>
               </div>
 
               <hr class="border-secondary my-4">
