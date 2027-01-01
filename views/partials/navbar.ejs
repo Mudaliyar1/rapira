@@ -187,17 +187,11 @@
         <!-- Help & Support Dropdown -->
         <% if (typeof menuSettings !== 'undefined' && menuSettings && menuSettings.helpSupportMenu && menuSettings.helpSupportMenu.enabled) { %>
         <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle <%= typeof path !== 'undefined' && path && (path === '/contact' || path === '/terms-of-service' || path === '/privacy-policy' || path === '/refund-policy' || path === '/subscription-policy' || path === '/shopping-policy' || path === '/event-attending-policy' || path === '/temp-email-policy' || path === '/account-reactivation' || path === '/demo') ? 'active' : '' %>"
+          <a class="nav-link dropdown-toggle <%= typeof path !== 'undefined' && path && (path === '/contact' || path === '/terms-of-service' || path === '/privacy-policy' || path === '/refund-policy' || path === '/subscription-policy' || path === '/shopping-policy' || path === '/event-attending-policy' || path === '/temp-email-policy' || path === '/account-reactivation') ? 'active' : '' %>"
              href="#" id="helpDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
             <span class="rh-nav-label"><i class="bi bi-question-circle"></i> Help & Support</span>
           </a>
           <ul class="dropdown-menu <%= isCreamNavbar ? 'rh-cream-dropdown-menu' : 'glass-card-dark' %>" aria-labelledby="helpDropdown">
-            <% if (menuSettings.helpSupportMenu.items.demo) { %>
-            <li><a class="dropdown-item <%= isCreamNavbar ? 'rh-cream-dropdown-item' : 'text-white' %> <%= typeof path !== 'undefined' && path && path === '/demo' ? 'active' : '' %>" href="/demo"><i class="bi bi-play-circle me-2"></i>Interactive Demo</a></li>
-            <% } %>
-            <% if (menuSettings.helpSupportMenu.items.contact || menuSettings.helpSupportMenu.items.termsOfService || menuSettings.helpSupportMenu.items.privacyPolicy || menuSettings.helpSupportMenu.items.refundPolicy || menuSettings.helpSupportMenu.items.subscriptionPolicy) { %>
-            <li><hr class="dropdown-divider <%= isCreamNavbar ? 'rh-cream-dropdown-divider' : 'border-secondary' %>"></li>
-            <% } %>
             <% if (menuSettings.helpSupportMenu.items.contact) { %>
             <li><a class="dropdown-item <%= isCreamNavbar ? 'rh-cream-dropdown-item' : 'text-white' %> <%= typeof path !== 'undefined' && path && path === '/contact' ? 'active' : '' %>" href="/contact"><i class="bi bi-envelope me-2"></i>Contact Us</a></li>
             <% } %>

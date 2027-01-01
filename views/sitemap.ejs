@@ -1,0 +1,246 @@
+<style>
+  .rapira-sitemap-page {
+    color: #1f1918;
+    padding: 2.5rem 0 4rem;
+  }
+
+  .rapira-sitemap-hero {
+    border-bottom: 1px solid rgba(139, 30, 30, 0.14);
+    padding-bottom: 1.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .rapira-sitemap-title {
+    color: #1f1918 !important;
+    font-weight: 800;
+  }
+
+  .rapira-sitemap-title span {
+    color: #8b1e1e;
+  }
+
+  .rapira-sitemap-card {
+    background: #fffaf5;
+    border: 1px solid rgba(139, 30, 30, 0.14);
+    border-radius: 16px;
+    padding: 1.5rem;
+    height: 100%;
+    box-shadow: 0 6px 20px rgba(31, 25, 24, 0.04);
+  }
+
+  .rapira-sitemap-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 0.75rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid rgba(139, 30, 30, 0.12);
+  }
+
+  .rapira-sitemap-card-head h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1f1918 !important;
+    margin: 0;
+  }
+
+  .rapira-sitemap-count {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #8b1e1e;
+    background: rgba(139, 30, 30, 0.08);
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+  }
+
+  .rapira-sitemap-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+
+  .rapira-sitemap-list a {
+    color: #3d312e;
+    text-decoration: none;
+    font-size: 0.92rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: color 0.15s ease;
+  }
+
+  .rapira-sitemap-list a:hover {
+    color: #8b1e1e;
+    text-decoration: underline;
+  }
+
+  .rapira-sitemap-search {
+    background: #ffffff;
+    border: 1px solid rgba(139, 30, 30, 0.22);
+    border-radius: 10px;
+    color: #1f1918;
+    padding: 0.6rem 1rem;
+  }
+
+  .rapira-sitemap-search:focus {
+    border-color: #8b1e1e;
+    box-shadow: 0 0 0 0.2rem rgba(139, 30, 30, 0.14);
+  }
+</style>
+
+<div class="rapira-sitemap-page">
+  <div class="container">
+    <div class="rapira-sitemap-hero d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <h1 class="display-6 rapira-sitemap-title mb-1">Website <span>Sitemap</span></h1>
+        <p class="mb-0" style="color: #5c4f4b;">All public pages, concerts, artists, shop items, and policies on Rapira.</p>
+      </div>
+      <div style="min-width: 260px;">
+        <input type="text" id="sitemapFilterInput" class="form-control rapira-sitemap-search" placeholder="Filter links...">
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-xl-4">
+        <div class="rapira-sitemap-card">
+          <div class="rapira-sitemap-card-head">
+            <h2><i class="bi bi-compass me-2 text-danger"></i>Main Pages</h2>
+            <span class="rapira-sitemap-count">9</span>
+          </div>
+          <ul class="rapira-sitemap-list">
+            <li><a href="/"><i class="bi bi-chevron-right small"></i> Home</a></li>
+            <li><a href="/concerts"><i class="bi bi-chevron-right small"></i> Concerts</a></li>
+            <li><a href="/daily-concerts"><i class="bi bi-chevron-right small"></i> Daily Concerts</a></li>
+            <li><a href="/artists"><i class="bi bi-chevron-right small"></i> Artists</a></li>
+            <li><a href="/content"><i class="bi bi-chevron-right small"></i> Music &amp; Videos</a></li>
+            <li><a href="/shop"><i class="bi bi-chevron-right small"></i> Rapira Shop</a></li>
+            <li><a href="/about"><i class="bi bi-chevron-right small"></i> About Us</a></li>
+            <li><a href="/contact"><i class="bi bi-chevron-right small"></i> Contact Us</a></li>
+            <li><a href="/website-updates"><i class="bi bi-chevron-right small"></i> Website Updates</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-xl-4">
+        <div class="rapira-sitemap-card">
+          <div class="rapira-sitemap-card-head">
+            <h2><i class="bi bi-person-badge me-2 text-danger"></i>Community &amp; Account</h2>
+            <span class="rapira-sitemap-count">7</span>
+          </div>
+          <ul class="rapira-sitemap-list">
+            <li><a href="/find-my-artist"><i class="bi bi-chevron-right small"></i> Find My Artist</a></li>
+            <li><a href="/subscriptions"><i class="bi bi-chevron-right small"></i> Subscriptions</a></li>
+            <li><a href="/learning"><i class="bi bi-chevron-right small"></i> Learning Modules</a></li>
+            <li><a href="/auth/login"><i class="bi bi-chevron-right small"></i> Login</a></li>
+            <li><a href="/auth/register"><i class="bi bi-chevron-right small"></i> Register</a></li>
+            <li><a href="/account-reactivation"><i class="bi bi-chevron-right small"></i> Account Reactivation</a></li>
+            <li><a href="/faq"><i class="bi bi-chevron-right small"></i> FAQ</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-xl-4">
+        <div class="rapira-sitemap-card">
+          <div class="rapira-sitemap-card-head">
+            <h2><i class="bi bi-shield-check me-2 text-danger"></i>Policies &amp; Legal</h2>
+            <span class="rapira-sitemap-count">8</span>
+          </div>
+          <ul class="rapira-sitemap-list">
+            <li><a href="/privacy-policy"><i class="bi bi-chevron-right small"></i> Privacy Policy</a></li>
+            <li><a href="/terms-of-service"><i class="bi bi-chevron-right small"></i> Terms of Service</a></li>
+            <li><a href="/refund-policy"><i class="bi bi-chevron-right small"></i> Refund Policy</a></li>
+            <li><a href="/subscription-policy"><i class="bi bi-chevron-right small"></i> Subscription Policy</a></li>
+            <li><a href="/shopping-policy"><i class="bi bi-chevron-right small"></i> Shopping Policy</a></li>
+            <li><a href="/document-id-policy"><i class="bi bi-chevron-right small"></i> Document &amp; ID Policy</a></li>
+            <li><a href="/event-attending-policy"><i class="bi bi-chevron-right small"></i> Event Attending Policy</a></li>
+            <li><a href="/temp-email-policy"><i class="bi bi-chevron-right small"></i> Temp Email Policy</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-xl-4">
+        <div class="rapira-sitemap-card">
+          <div class="rapira-sitemap-card-head">
+            <h2><i class="bi bi-calendar-event me-2 text-danger"></i>Concerts</h2>
+            <span class="rapira-sitemap-count"><%= concerts.length %></span>
+          </div>
+          <ul class="rapira-sitemap-list">
+            <% if (concerts && concerts.length > 0) { %>
+              <% concerts.forEach(c => { %>
+                <li>
+                  <a href="/concerts/<%= c._id %>">
+                    <i class="bi bi-chevron-right small"></i>
+                    <%= c.title %><%= c.city ? (' — ' + c.city) : '' %>
+                  </a>
+                </li>
+              <% }); %>
+            <% } else { %>
+              <li class="text-muted small">No upcoming concerts listed.</li>
+            <% } %>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-xl-4">
+        <div class="rapira-sitemap-card">
+          <div class="rapira-sitemap-card-head">
+            <h2><i class="bi bi-mic me-2 text-danger"></i>Artists</h2>
+            <span class="rapira-sitemap-count"><%= artists.length %></span>
+          </div>
+          <ul class="rapira-sitemap-list">
+            <% if (artists && artists.length > 0) { %>
+              <% artists.forEach(a => { %>
+                <li>
+                  <a href="/artists/<%= a._id %>">
+                    <i class="bi bi-chevron-right small"></i>
+                    <%= a.stageName || 'Artist' %><%= a.genre ? (' (' + a.genre + ')') : '' %>
+                  </a>
+                </li>
+              <% }); %>
+            <% } else { %>
+              <li class="text-muted small">No artists listed.</li>
+            <% } %>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-xl-4">
+        <div class="rapira-sitemap-card">
+          <div class="rapira-sitemap-card-head">
+            <h2><i class="bi bi-bag me-2 text-danger"></i>Shop Products</h2>
+            <span class="rapira-sitemap-count"><%= products.length %></span>
+          </div>
+          <ul class="rapira-sitemap-list">
+            <% if (products && products.length > 0) { %>
+              <% products.forEach(p => { %>
+                <li>
+                  <a href="/shop/product/<%= p._id %>">
+                    <i class="bi bi-chevron-right small"></i>
+                    <%= p.name %>
+                  </a>
+                </li>
+              <% }); %>
+            <% } else { %>
+              <li class="text-muted small">No shop products listed.</li>
+            <% } %>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('sitemapFilterInput')?.addEventListener('input', function () {
+    const q = this.value.trim().toLowerCase();
+    document.querySelectorAll('.rapira-sitemap-list li').forEach(li => {
+      if (!li.querySelector('a')) return;
+      li.style.display = li.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+</script>

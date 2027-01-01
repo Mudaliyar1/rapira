@@ -344,8 +344,7 @@ app.set('layout extractStyles', true);
 app.locals.layouts = {
   main: 'layouts/main',
   admin: 'layouts/admin',
-  artist: 'layouts/artist',
-  demo: 'layouts/demo'
+  artist: 'layouts/artist'
 };
 
 // Make date formatter available in all EJS templates
@@ -525,7 +524,7 @@ app.use(async (req, res, next) => {
     // Clear "must be logged in" message for public pages
     // This prevents the message from showing on public pages after being redirected from protected pages
     const publicPaths = ['/', '/auth/login', '/auth/register', '/auth/forgot-password', '/auth/reset-password',
-      '/about', '/contact', '/faq', '/artists', '/concerts', '/shop', '/pages', '/content', '/demo',
+      '/about', '/contact', '/faq', '/artists', '/concerts', '/shop', '/pages', '/content',
       '/privacy-policy', '/terms-of-service', '/refund-policy', '/subscription-policy',
       '/shopping-policy', '/event-attending-policy', '/document-id-policy', '/temp-email-policy', '/account-reactivation',
       '/tickets/validate', '/find-my-artist', '/team-requirement'];
@@ -655,7 +654,6 @@ const roleSlotRoutes = require('./routes/roleSlots');
 const bookingRequestRoutes = require('./routes/bookingRequests');
 const dailyConcertsRoutes = require('./routes/dailyConcerts');
 const adminDailyConcertsRoutes = require('./routes/adminDailyConcerts');
-const demoRoutes = require('./routes/demo');
 const contentRoutes = require('./routes/content');
 const refundRequestRoutes = require('./routes/refundRequests');
 const adminTicketsRoutes = require('./routes/adminTickets');
@@ -780,7 +778,6 @@ app.use('/roles', roleRoutes);
 app.use('/learning', learningRoutes);
 app.use('/messages', messageRoutes);
 app.use('/content', contentRoutes); // Mount content routes
-app.use('/demo', demoRoutes); // Mount demo routes
 app.use('/', artistUpgradeRoutes); // Mount artist upgrade routes
 // Mount team requirement routes
 app.use('/team-requirement', teamRequirementRoutes);

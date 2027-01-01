@@ -52,29 +52,21 @@ class LoadingSpinnerManager {
    * Detect page load and refresh
    */
   detectPageLoadOrRefresh() {
-    // Show spinner on page load
-    if (document.readyState === 'loading' || document.readyState === 'interactive') {
+    // Only show skeleton while DOM is still parsing (not once interactive/rendered)
+    if (document.readyState === 'loading') {
       this.show('Loading...');
+    } else {
+      this.hide();
     }
 
-    // Hide spinner when page fully loads - wait for all resources
-    window.addEventListener('load', () => {
-      // Wait for all images and resources to fully load
-      if (document.readyState === 'complete') {
-        setTimeout(() => {
-          this.hide();
-        }, 300);
-      }
+    // Hide skeleton immediately once DOM is ready
+    document.addEventListener('DOMContentLoaded', () => {
+      this.hide();
     });
 
-    // Additional check - hide spinner when document is interactive and all scripts loaded
-    document.addEventListener('DOMContentLoaded', () => {
-      // Check again after a delay to ensure everything is ready
-      setTimeout(() => {
-        if (document.readyState === 'complete' && !this.isLoading) {
-          this.hide();
-        }
-      }, 1000);
+    // Ensure skeleton is hidden on full load
+    window.addEventListener('load', () => {
+      this.hide();
     });
 
     // Listen for page unload/navigation (single listener for all cases)

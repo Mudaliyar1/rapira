@@ -612,17 +612,6 @@ router.get('/email-test', (req, res) => {
   res.render('email-test');
 });
 
-// Demo page
-router.get('/demo', (req, res) => {
-  const currentUser = req.session.user || null;
-  res.render('demo', {
-    title: 'Interactive Demo - Rapira',
-    description: 'Try out Rapira features with our interactive demo. Learn how to become an artist, create concerts, purchase tickets, and more.',
-    path: '/demo',
-    currentUser
-  });
-});
-
 // Test concert submission email route
 router.get('/test-concert-email', async (req, res) => {
   try {
@@ -756,6 +745,31 @@ router.get('/robots.txt', (req, res) => {
   res.send(content);
 });
 
+// Human-readable HTML Sitemap page
+router.get('/sitemap', async (req, res) => {
+  try {
+    const [concerts, artists, products] = await Promise.all([
+      Concert.find({ status: 'approved' }).select('_id title date city').sort({ date: -1 }).limit(100).lean().catch(() => []),
+      Artist.find({}).select('_id stageName genre').sort({ stageName: 1 }).limit(100).lean().catch(() => []),
+      require('../models/Product').find({ isActive: { $ne: false } }).select('_id name category').sort({ createdAt: -1 }).limit(100).lean().catch(() => [])
+    ]);
+
+    res.render('sitemap', {
+      title: 'Sitemap - Rapira',
+      description: 'Browse all pages, concerts, artists, shop products, and policies on Rapira.',
+      path: '/sitemap',
+      concerts,
+      artists,
+      products,
+      currentUser: req.session.user || null
+    });
+  } catch (error) {
+    console.error('HTML sitemap error:', error);
+    req.flash('error', 'Unable to load sitemap.');
+    res.redirect('/');
+  }
+});
+
 // Dynamic XML Sitemap for SEO
 router.get('/sitemap.xml', async (req, res) => {
   try {
@@ -772,12 +786,7 @@ router.get('/sitemap.xml', async (req, res) => {
       { loc: '/content', changefreq: 'daily', priority: '0.8' },
       { loc: '/about', changefreq: 'monthly', priority: '0.6' },
       { loc: '/contact', changefreq: 'monthly', priority: '0.6' },
-      { loc: '/demo', changefreq: 'monthly', priority: '0.6' },
-      { loc: '/demo/artist', changefreq: 'monthly', priority: '0.5' },
-      { loc: '/demo/concert', changefreq: 'monthly', priority: '0.5' },
-      { loc: '/demo/ticket', changefreq: 'monthly', priority: '0.5' },
-      { loc: '/demo/content', changefreq: 'monthly', priority: '0.5' },
-      { loc: '/demo/subscription', changefreq: 'monthly', priority: '0.5' },
+      { loc: '/sitemap', changefreq: 'weekly', priority: '0.6' },
       { loc: '/faq', changefreq: 'monthly', priority: '0.5' },
       { loc: '/privacy-policy', changefreq: 'yearly', priority: '0.3' },
       { loc: '/terms-of-service', changefreq: 'yearly', priority: '0.3' },
