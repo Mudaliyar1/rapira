@@ -1,3 +1,8 @@
+const util = require('util');
+if (util.isArray !== Array.isArray) {
+  util.isArray = Array.isArray;
+}
+
 require('dotenv').config();
 
 // Force Node.js DNS to use Google DNS (8.8.8.8) to bypass local DNS issues

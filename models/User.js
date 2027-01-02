@@ -156,7 +156,28 @@ const UserSchema = new mongoose.Schema({
   wishlist: [{
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Product'
-  }]
+  }],
+  googleId: {
+    type: String,
+    default: null,
+    index: true
+  },
+  googleEmail: {
+    type: String,
+    default: null
+  },
+  createdViaGoogle: {
+    type: Boolean,
+    default: false
+  },
+  termsAccepted: {
+    type: Boolean,
+    default: false
+  },
+  termsAcceptedAt: {
+    type: Date,
+    default: null
+  }
 }, { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } });
 
 // Hash password before saving

@@ -121,6 +121,20 @@
               <span>Change Password</span>
             </a>
 
+            <% if (user.googleId) { %>
+              <form action="/auth/google/disconnect" method="POST" class="d-inline" onsubmit="return confirm('Disconnect your Google account?')">
+                <button type="submit" class="rh-profile-nav-pill border-0" title="Connected: <%= user.googleEmail || user.email %>">
+                  <i class="bi bi-google text-success"></i>
+                  <span>Google Connected (<%= user.googleEmail || user.email %>) • Disconnect</span>
+                </button>
+              </form>
+            <% } else { %>
+              <a href="/auth/google?mode=connect" class="rh-profile-nav-pill">
+                <i class="bi bi-google"></i>
+                <span>Connect Google Account</span>
+              </a>
+            <% } %>
+
             <a href="/users/venue-requests" class="rh-profile-nav-pill">
               <i class="bi bi-building"></i>
               <span>My Venue Requests</span>
@@ -222,6 +236,20 @@
                 <i class="bi bi-heart"></i>
                 <span class="rh-profile-mobile-nav-label">My Wishlist</span>
               </a>
+
+              <% if (user.googleId) { %>
+                <form action="/auth/google/disconnect" method="POST" class="d-inline w-100" onsubmit="return confirm('Disconnect your Google account?')">
+                  <button type="submit" class="rh-profile-mobile-nav-item border-0 w-100 text-start">
+                    <i class="bi bi-google text-success"></i>
+                    <span class="rh-profile-mobile-nav-label">Disconnect Google</span>
+                  </button>
+                </form>
+              <% } else { %>
+                <a href="/auth/google?mode=connect" class="rh-profile-mobile-nav-item">
+                  <i class="bi bi-google"></i>
+                  <span class="rh-profile-mobile-nav-label">Connect Google</span>
+                </a>
+              <% } %>
 
               <a href="/users/job-portal" class="rh-profile-mobile-nav-item">
                 <i class="bi bi-briefcase-fill"></i>

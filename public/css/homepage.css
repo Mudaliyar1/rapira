@@ -16352,6 +16352,18 @@ body.rapira-cream-theme-page main {
   color: #1f1918;
 }
 
+body.rapira-cream-theme-page main :is(.form-control, .form-select):not(.bg-dark):not(.bg-black):not(:is(.bg-dark, .bg-black, .glass-card-dark) *) {
+  background-color: #ffffff !important;
+  color: #1f1918 !important;
+  -webkit-text-fill-color: #1f1918 !important;
+  border-color: rgba(139, 30, 30, 0.24) !important;
+}
+
+body.rapira-cream-theme-page main :is(.form-control, .form-select):not(.bg-dark):not(.bg-black):not(:is(.bg-dark, .bg-black, .glass-card-dark) *)::placeholder {
+  color: #7c6f6a !important;
+  -webkit-text-fill-color: #7c6f6a !important;
+}
+
 body.rapira-cream-theme-page main :is(.text-white, .text-light):not(.btn):not(.badge):not(.bg-dark):not(.bg-black):not(.bg-primary):not(.bg-danger):not(.bg-success):not(.bg-secondary):not(:is(.bg-dark, .bg-black, .bg-primary, .bg-danger, .bg-success, .bg-secondary, .glass-card-dark, .rapira-demo-cta, .rh-hero-banner, .rh-banner-slide, .carousel-item, .btn, .badge, .modal-content.bg-dark, [style*="background-color: #0"], [style*="background-color: #1"], [style*="background-color:#0"], [style*="background-color:#1"]) *) {
   color: #1f1918 !important;
   -webkit-text-fill-color: #1f1918 !important;

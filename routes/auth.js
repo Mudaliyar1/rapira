@@ -717,4 +717,278 @@ router.post('/set-new-password', isNotLoggedIn, async (req, res) => {
   }
 });
 
+// =============================================================================
+// GOOGLE OAUTH 2.0 (SIGN IN, SIGN UP WITH CONSENT, AND PROFILE CONNECT)
+// =============================================================================
+
+function getGoogleRedirectUri(req) {
+  if (process.env.GOOGLE_CALLBACK_URL) {
+    return process.env.GOOGLE_CALLBACK_URL.trim();
+  }
+  const baseUrl = (process.env.BASE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
+  return `${baseUrl}/auth/google/callback`;
+}
+
+async function completeGoogleLoginSession(req, res, user, successMessage = 'Logged in with Google successfully!') {
+  user.lastLogin = new Date();
+  user.currentLoginTime = new Date();
+  user.isOnline = true;
+  await user.save();
+
+  req.session.user = {
+    id: user._id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    isSuperAdmin: user.isSuperAdmin || false,
+    adminPermissions: user.adminPermissions || [],
+    profileImage: user.profileImage,
+    loginTime: new Date().toISOString()
+  };
+  req.session.freshLogin = true;
+
+  req.session.save((err) => {
+    if (err) {
+      console.error('Google session save error:', err);
+      req.flash('error', 'Login failed. Please try again.');
+      return res.redirect('/auth/login');
+    }
+    req.flash('success', successMessage);
+    if (user.role === 'admin' || user.role === 'superAdmin') {
+      return res.redirect('/admin');
+    }
+    return res.redirect('/');
+  });
+}
+
+router.get('/google', (req, res) => {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  if (!clientId || !clientSecret) {
+    req.flash('error', 'Google Sign-In is not configured on the server.');
+    return res.redirect('/auth/login');
+  }
+
+  const mode = req.query.mode === 'connect' ? 'connect' : 'login';
+  if (mode === 'connect' && (!req.session || !req.session.user)) {
+    req.flash('error', 'Please log in first to connect your Google account.');
+    return res.redirect('/auth/login');
+  }
+
+  const crypto = require('crypto');
+  const state = crypto.randomBytes(16).toString('hex');
+  req.session.googleOAuth = { state, mode };
+
+  const params = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: getGoogleRedirectUri(req),
+    response_type: 'code',
+    scope: 'openid email profile',
+    access_type: 'online',
+    prompt: 'select_account',
+    state
+  });
+
+  req.session.save((err) => {
+    if (err) {
+      console.error('Google OAuth state save error:', err);
+      req.flash('error', 'Unable to start Google Sign-In.');
+      return res.redirect('/auth/login');
+    }
+    res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
+  });
+});
+
+router.get('/google/callback', async (req, res) => {
+  try {
+    const { code, state, error } = req.query;
+    const oauthSession = req.session.googleOAuth;
+    delete req.session.googleOAuth;
+
+    if (error || !code || !oauthSession || !state || state !== oauthSession.state) {
+      req.flash('error', 'Google authentication was cancelled or invalid.');
+      return res.redirect(oauthSession && oauthSession.mode === 'connect' ? '/users/profile' : '/auth/login');
+    }
+
+    const axios = require('axios');
+    const tokenRes = await axios.post('https://oauth2.googleapis.com/token', new URLSearchParams({
+      code: String(code),
+      client_id: process.env.GOOGLE_CLIENT_ID,
+      client_secret: process.env.GOOGLE_CLIENT_SECRET,
+      redirect_uri: getGoogleRedirectUri(req),
+      grant_type: 'authorization_code'
+    }).toString(), {
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      timeout: 15000
+    });
+
+    const accessToken = tokenRes.data && tokenRes.data.access_token;
+    if (!accessToken) {
+      req.flash('error', 'Failed to obtain Google access token.');
+      return res.redirect('/auth/login');
+    }
+
+    const profileRes = await axios.get('https://www.googleapis.com/oauth2/v3/userinfo', {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      timeout: 15000
+    });
+
+    const profile = profileRes.data || {};
+    const googleId = profile.sub;
+    const googleEmail = (profile.email || '').toLowerCase().trim();
+    const googleName = (profile.name || googleEmail.split('@')[0] || 'Rapira User').trim();
+
+    if (!googleId || !googleEmail) {
+      req.flash('error', 'Could not read your Google account email.');
+      return res.redirect('/auth/login');
+    }
+
+    // Mode 1: Existing logged-in user connecting Google from Profile
+    if (oauthSession.mode === 'connect') {
+      if (!req.session.user || !req.session.user.id) {
+        req.flash('error', 'Session expired. Please log in again.');
+        return res.redirect('/auth/login');
+      }
+
+      const conflict = await User.findOne({ googleId, _id: { $ne: req.session.user.id } }).lean();
+      if (conflict) {
+        req.flash('error', 'This Google account is already connected to another Rapira account.');
+        return res.redirect('/users/profile');
+      }
+
+      const currentUser = await User.findById(req.session.user.id);
+      if (!currentUser) {
+        req.flash('error', 'User account not found.');
+        return res.redirect('/auth/login');
+      }
+
+      currentUser.googleId = googleId;
+      currentUser.googleEmail = googleEmail;
+      currentUser.isVerified = true;
+      await currentUser.save();
+
+      req.flash('success', `Google account (${googleEmail}) connected to your profile!`);
+      return res.redirect('/users/profile');
+    }
+
+    // Mode 2: Sign-In or Sign-Up
+    let user = await User.findOne({ $or: [{ googleId }, { email: googleEmail }] });
+
+    if (user) {
+      if (user.isBlocked) {
+        req.flash('error', 'Your account has been blocked. Please contact support.');
+        return res.redirect('/auth/login');
+      }
+
+      if (!user.googleId) {
+        user.googleId = googleId;
+        user.googleEmail = googleEmail;
+        user.isVerified = true;
+        await user.save();
+      }
+
+      // If this user signed up via Google and hasn't accepted Terms yet, ask for consent first
+      if (user.createdViaGoogle && !user.termsAccepted) {
+        req.session.pendingGoogleUserId = String(user._id);
+        return req.session.save(() => res.redirect('/auth/google/consent'));
+      }
+
+      return completeGoogleLoginSession(req, res, user, 'Welcome back! Signed in with Google.');
+    }
+
+    // Brand-new Google Sign-Up: create user (pending Terms & Conditions consent)
+    const crypto = require('crypto');
+    const newUser = new User({
+      name: googleName,
+      email: googleEmail,
+      password: crypto.randomBytes(32).toString('hex'),
+      role: 'user',
+      isVerified: true,
+      googleId,
+      googleEmail,
+      createdViaGoogle: true,
+      termsAccepted: false,
+      profileImage: profile.picture || null
+    });
+    await newUser.save();
+
+    req.session.pendingGoogleUserId = String(newUser._id);
+    return req.session.save(() => res.redirect('/auth/google/consent'));
+  } catch (err) {
+    console.error('Google OAuth callback error:', err.response?.data || err.message);
+    req.flash('error', 'Google Sign-In failed. Please try again.');
+    return res.redirect('/auth/login');
+  }
+});
+
+// First-time Google Sign-Up Terms & Conditions Consent Page
+router.get('/google/consent', async (req, res) => {
+  try {
+    const userId = req.session.pendingGoogleUserId;
+    if (!userId) {
+      return res.redirect('/auth/login');
+    }
+    const user = await User.findById(userId).select('name email').lean();
+    if (!user) {
+      delete req.session.pendingGoogleUserId;
+      return res.redirect('/auth/login');
+    }
+    res.render('auth/google-consent', {
+      title: 'Accept Terms & Conditions - Rapira',
+      googleUser: user,
+      layout: 'layouts/main'
+    });
+  } catch (err) {
+    console.error('Google consent page error:', err);
+    res.redirect('/auth/login');
+  }
+});
+
+router.post('/google/consent', async (req, res) => {
+  try {
+    const userId = req.session.pendingGoogleUserId;
+    if (!userId) {
+      req.flash('error', 'Google sign-up session expired. Please sign in again.');
+      return res.redirect('/auth/login');
+    }
+    if (req.body.acceptTerms !== 'on') {
+      req.flash('error', 'You must agree to the Terms of Service and Privacy Policy to continue.');
+      return res.redirect('/auth/google/consent');
+    }
+
+    const user = await User.findById(userId);
+    if (!user) {
+      delete req.session.pendingGoogleUserId;
+      req.flash('error', 'Account not found.');
+      return res.redirect('/auth/login');
+    }
+
+    user.termsAccepted = true;
+    user.termsAcceptedAt = new Date();
+    await user.save();
+
+    delete req.session.pendingGoogleUserId;
+    return completeGoogleLoginSession(req, res, user, 'Welcome to Rapira! Your account is ready.');
+  } catch (err) {
+    console.error('Google consent submit error:', err);
+    req.flash('error', 'Failed to complete sign-up.');
+    return res.redirect('/auth/login');
+  }
+});
+
+// Disconnect Google Account from Profile
+router.post('/google/disconnect', isLoggedIn, async (req, res) => {
+  try {
+    await User.findByIdAndUpdate(req.session.user.id, {
+      googleId: null,
+      googleEmail: null
+    });
+    req.flash('success', 'Google account disconnected.');
+  } catch (err) {
+    console.error('Google disconnect error:', err);
+    req.flash('error', 'Failed to disconnect Google account.');
+  }
+  res.redirect('/users/profile');
+});
+
 module.exports = router;

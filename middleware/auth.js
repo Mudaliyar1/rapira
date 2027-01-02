@@ -1,27 +1,43 @@
 // Authentication middleware
 const Artist = require('../models/Artist');
 
+// Deduplicate repetitive per-request session logs (log once per session ID)
+const loggedSessionIds = new Set();
+const loggedFailedSessionIds = new Set();
+const STATIC_ASSET_RE = /\.(js|css|png|jpe?g|gif|svg|ico|woff2?|map)$/i;
+
 module.exports = {
   // Check if user is logged in
   isLoggedIn: (req, res, next) => {
     // Check if session exists and has user data
     if (req.session && req.session.user) {
-      // Log session info for debugging
-      console.log('Session check - User is logged in:', {
-        email: req.session.user.email,
-        role: req.session.user.role,
-        sessionID: req.session.id,
-        cookieMaxAge: req.session.cookie.maxAge
-      });
+      const sid = req.session.id;
+      if (sid && !loggedSessionIds.has(sid)) {
+        if (loggedSessionIds.size > 2000) loggedSessionIds.clear();
+        loggedSessionIds.add(sid);
+        console.log('Session check - User is logged in:', {
+          email: req.session.user.email,
+          role: req.session.user.role,
+          sessionID: sid,
+          cookieMaxAge: req.session.cookie.maxAge
+        });
+      }
       return next();
     }
 
-    // Log failed session check
-    console.log('Session check failed - No valid session:', {
-      sessionExists: !!req.session,
-      hasUser: req.session && !!req.session.user,
-      sessionID: req.session ? req.session.id : 'none'
-    });
+    // Log failed session check (once per session ID, skip static/service-worker requests)
+    if (!STATIC_ASSET_RE.test(req.path || '')) {
+      const sid = req.session ? req.session.id : 'none';
+      if (!loggedFailedSessionIds.has(sid)) {
+        if (loggedFailedSessionIds.size > 2000) loggedFailedSessionIds.clear();
+        loggedFailedSessionIds.add(sid);
+        console.log('Session check failed - No valid session:', {
+          sessionExists: !!req.session,
+          hasUser: req.session && !!req.session.user,
+          sessionID: sid
+        });
+      }
+    }
 
     // Provide context-specific error messages
     let errorMessage = 'You must be logged in to access this page';

@@ -1,5 +1,9 @@
 const User = require('../models/User');
 
+// Track last logged page per user to avoid repetitive logs on every request
+const lastLoggedPageByUser = new Map();
+const STATIC_PATH_RE = /\.(js|css|png|jpe?g|gif|svg|ico|woff2?|map|xml|txt|webmanifest)$/i;
+
 // Middleware to track which page user is currently viewing
 const trackUserPage = async (req, res, next) => {
   // Only track if user is logged in
@@ -7,8 +11,9 @@ const trackUserPage = async (req, res, next) => {
     return next();
   }
 
-  // SKIP API calls and AJAX requests - only track page views
-  if (req.path.startsWith('/api/') || 
+  // SKIP static assets, service workers, API calls and AJAX requests
+  if (STATIC_PATH_RE.test(req.path || '') ||
+      req.path.startsWith('/api/') ||
       req.path.includes('/feed') ||
       req.path.includes('/check-') ||
       req.path.includes('/verify') ||
@@ -288,8 +293,13 @@ const trackUserPage = async (req, res, next) => {
         lastPageUpdate: new Date()
       },
       { new: false }
-    ).then(result => {
-      console.log(`${debugLog} → Tracked as: "${pageName}"`);
+    ).then(() => {
+      const uid = String(req.session.user.id);
+      if (lastLoggedPageByUser.get(uid) !== currentPath) {
+        if (lastLoggedPageByUser.size > 2000) lastLoggedPageByUser.clear();
+        lastLoggedPageByUser.set(uid, currentPath);
+        console.log(`${debugLog} → Tracked as: "${pageName}"`);
+      }
     }).catch(err => {
       console.error(`${debugLog} → Error: ${err.message}`);
     });
