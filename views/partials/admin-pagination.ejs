@@ -1,23 +1,40 @@
-<% if (pagination && pagination.totalPages > 1) { %>
+<% if (pagination && pagination.totalItems > 0) { %>
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-3 border-top border-secondary">
     <small class="text-white-50">
       Showing <%= ((pagination.page - 1) * pagination.limit) + 1 %>-<%= Math.min(pagination.page * pagination.limit, pagination.totalItems) %>
       of <%= pagination.totalItems %>
     </small>
-    <nav aria-label="Pagination">
-      <ul class="pagination pagination-sm mb-0">
-        <li class="page-item <%= pagination.page <= 1 ? 'disabled' : '' %>">
-          <a class="page-link" href="?page=<%= pagination.page - 1 %>&<%= pagination.queryString %>">Previous</a>
-        </li>
-        <% for (let p = Math.max(1, pagination.page - 2); p <= Math.min(pagination.totalPages, pagination.page + 2); p++) { %>
-          <li class="page-item <%= p === pagination.page ? 'active' : '' %>">
-            <a class="page-link" href="?page=<%= p %>&<%= pagination.queryString %>"><%= p %></a>
-          </li>
-        <% } %>
-        <li class="page-item <%= pagination.page >= pagination.totalPages ? 'disabled' : '' %>">
-          <a class="page-link" href="?page=<%= pagination.page + 1 %>&<%= pagination.queryString %>">Next</a>
-        </li>
-      </ul>
-    </nav>
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <form method="GET" class="d-flex align-items-center gap-1" onsubmit="var qs='<%= pagination.queryString || '' %>'; if(qs){ var f=this; new URLSearchParams(qs).forEach(function(v,k){ if(k!=='limit' && k!=='page'){ var inp=document.createElement('input'); inp.type='hidden'; inp.name=k; inp.value=v; f.appendChild(inp); } }); }">
+        <span class="small text-white-50">Show</span>
+        <input type="number" name="limit" min="1" max="10000" value="<%= pagination.limit %>"
+               class="form-control form-control-sm bg-dark text-white border-secondary text-center" style="width: 78px;" aria-label="Records per page">
+        <button type="submit" class="btn btn-sm btn-outline-light">Apply</button>
+      </form>
+      <% if (pagination.totalPages > 1) { %>
+        <nav aria-label="Pagination">
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item <%= pagination.page <= 1 ? 'disabled' : '' %>">
+              <a class="page-link" href="?page=<%= pagination.page - 1 %>&<%= pagination.queryString %>">Previous</a>
+            </li>
+            <% for (let p = Math.max(1, pagination.page - 2); p <= Math.min(pagination.totalPages, pagination.page + 2); p++) { %>
+              <li class="page-item <%= p === pagination.page ? 'active' : '' %>">
+                <a class="page-link" href="?page=<%= p %>&<%= pagination.queryString %>"><%= p %></a>
+              </li>
+            <% } %>
+            <li class="page-item <%= pagination.page >= pagination.totalPages ? 'disabled' : '' %>">
+              <a class="page-link" href="?page=<%= pagination.page + 1 %>&<%= pagination.queryString %>">Next</a>
+            </li>
+          </ul>
+        </nav>
+        <form method="GET" class="d-flex align-items-center gap-1" onsubmit="var qs='<%= pagination.queryString || '' %>'; if(qs){ var f=this; new URLSearchParams(qs).forEach(function(v,k){ if(k!=='page'){ var inp=document.createElement('input'); inp.type='hidden'; inp.name=k; inp.value=v; f.appendChild(inp); } }); }">
+          <span class="small text-white-50">Page</span>
+          <input type="number" name="page" min="1" max="<%= pagination.totalPages %>" value="<%= pagination.page %>"
+                 class="form-control form-control-sm bg-dark text-white border-secondary text-center" style="width: 68px;" aria-label="Go to page number">
+          <span class="small text-white-50">/ <%= pagination.totalPages %></span>
+          <button type="submit" class="btn btn-sm btn-outline-light">Go</button>
+        </form>
+      <% } %>
+    </div>
   </div>
 <% } %>

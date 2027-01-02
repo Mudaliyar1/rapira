@@ -34,14 +34,14 @@ const bcrypt = require('bcryptjs');
 
 function getAdminPagination(req, defaultLimit = 25) {
   const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
-  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || defaultLimit, 10), 100);
+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || defaultLimit, 1), 10000);
   return { page, limit, skip: (page - 1) * limit };
 }
 
 function buildAdminPagination(req, page, limit, totalItems) {
   const query = new URLSearchParams(req.query);
   query.delete('page');
-  query.delete('limit');
+  query.set('limit', String(limit));
   const totalPages = Math.max(Math.ceil(totalItems / limit), 1);
   return {
     page,
@@ -1098,6 +1098,65 @@ router.post('/users/:id/update', isLoggedIn, hasAdminPermission('manage_users_li
     console.error('Update user error:', error);
     req.flash('error', 'Failed to update user');
     res.redirect(`/admin/users/${req.params.id}/edit`);
+  }
+});
+
+// Bulk delete users (skips self and admin/superAdmin accounts)
+router.post('/users/delete-selected', isLoggedIn, hasAdminPermission('manage_users_list'), async (req, res) => {
+  try {
+    const rawIds = Array.isArray(req.body.userIds)
+      ? req.body.userIds
+      : (req.body.userIds ? [req.body.userIds] : []);
+    const validIds = rawIds.filter(id => mongoose.Types.ObjectId.isValid(id));
+
+    if (!validIds.length) {
+      req.flash('error', 'Select at least one user to delete.');
+      return res.redirect('/admin/users');
+    }
+
+    let deletedCount = 0;
+    let skippedAdmins = 0;
+
+    for (const userId of validIds) {
+      if (String(userId) === String(req.session.user.id)) {
+        skippedAdmins++;
+        continue;
+      }
+
+      const targetUser = await User.findById(userId);
+      if (!targetUser) continue;
+
+      if (targetUser.role === 'admin' || targetUser.role === 'superAdmin') {
+        skippedAdmins++;
+        continue;
+      }
+
+      if (targetUser.role === 'artist') {
+        const artist = await Artist.findOne({ user: targetUser._id });
+        if (artist) {
+          await Concert.deleteMany({ artist: artist._id });
+          await Content.deleteMany({ artist: artist._id });
+          await Artist.findByIdAndDelete(artist._id);
+        }
+      }
+
+      await Ticket.deleteMany({ user: targetUser._id });
+      await UserRole.deleteMany({ user: targetUser._id });
+      await cleanupVenuesOwnedByUser(targetUser._id);
+      await User.findByIdAndDelete(targetUser._id);
+      deletedCount++;
+    }
+
+    if (deletedCount > 0) {
+      req.flash('success', `Deleted ${deletedCount} user(s) successfully.${skippedAdmins ? ` (${skippedAdmins} admin/self account(s) skipped)` : ''}`);
+    } else {
+      req.flash('error', 'No eligible users were deleted.');
+    }
+    res.redirect('/admin/users');
+  } catch (error) {
+    console.error('Bulk delete users error:', error);
+    req.flash('error', 'Failed to bulk delete users');
+    res.redirect('/admin/users');
   }
 });
 

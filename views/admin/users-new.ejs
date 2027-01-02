@@ -130,7 +130,16 @@
         <span class="badge bg-info ms-2"><%= stats.filtered %> results</span>
       <% } %>
     </h5>
-    <div class="d-flex gap-2">
+    <div class="d-flex gap-2 align-items-center">
+      <form action="/admin/users/delete-selected" method="POST" id="bulkDeleteUsersForm" class="d-inline d-flex gap-1 align-items-center" onsubmit="var count=JSON.parse(sessionStorage.getItem('rapira_selected_user_ids')||'[]').length; if(!confirm('Are you sure you want to permanently delete ' + count + ' selected user(s)?')) return false; sessionStorage.removeItem('rapira_selected_user_ids'); return true;">
+        <div id="bulkDeleteUsersInputs"></div>
+        <button type="submit" class="btn btn-sm btn-outline-danger" id="bulkDeleteUsersBtn" disabled>
+          <i class="bi bi-trash me-1"></i> Delete Selected (<span id="selectedUsersCount">0</span>)
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="clearSelectedUsersBtn" title="Clear selection across all pages">
+          Clear
+        </button>
+      </form>
       <button class="btn btn-sm btn-outline-light" id="exportUsers">
         <i class="bi bi-download me-1"></i> Export
       </button>
@@ -141,6 +150,9 @@
       <table class="table table-hover align-middle mb-0" style="min-width: 800px;">
         <thead>
           <tr>
+            <th style="width: 40px;">
+              <input type="checkbox" class="form-check-input" id="selectAllUsers" aria-label="Select all users">
+            </th>
             <th class="text-white">Name</th>
             <th class="text-white">Email</th>
             <th class="text-white">Role</th>
@@ -152,7 +164,13 @@
         <tbody>
           <% if (users && users.length > 0) { %>
             <% users.forEach(user => { %>
+              <% const isProtectedAdmin = user.role === 'admin' || user.role === 'superAdmin'; %>
               <tr>
+                <td>
+                  <% if (!isProtectedAdmin) { %>
+                    <input type="checkbox" class="form-check-input user-select-check" value="<%= user._id %>" aria-label="Select user <%= user.name %>">
+                  <% } %>
+                </td>
                 <td>
                   <div class="d-flex align-items-center">
                     <% if (user.profileImage) { %>
@@ -218,7 +236,7 @@
             <% }); %>
           <% } else { %>
             <tr>
-              <td colspan="6" class="text-center py-4 text-white">No users found</td>
+              <td colspan="7" class="text-center py-4 text-white">No users found</td>
             </tr>
           <% } %>
         </tbody>
@@ -240,6 +258,93 @@
 <%- contentFor('scripts') %>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+  // Cross-page bulk delete selection handling (persisted in sessionStorage)
+  const STORAGE_KEY = 'rapira_selected_user_ids';
+  const selectAllUsers = document.getElementById('selectAllUsers');
+  const bulkDeleteBtn = document.getElementById('bulkDeleteUsersBtn');
+  const clearSelectedBtn = document.getElementById('clearSelectedUsersBtn');
+  const selectedUsersCount = document.getElementById('selectedUsersCount');
+  const bulkDeleteInputs = document.getElementById('bulkDeleteUsersInputs');
+  const getUserChecks = () => Array.from(document.querySelectorAll('.user-select-check'));
+
+  function getSavedIds() {
+    try {
+      const parsed = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveIds(ids) {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(new Set(ids))));
+  }
+
+  function renderSelectionUI() {
+    const saved = getSavedIds();
+    const savedSet = new Set(saved);
+    const all = getUserChecks();
+
+    all.forEach(c => {
+      c.checked = savedSet.has(c.value);
+    });
+
+    if (selectedUsersCount) selectedUsersCount.textContent = String(saved.length);
+    if (bulkDeleteBtn) {
+      bulkDeleteBtn.disabled = saved.length === 0;
+      bulkDeleteBtn.classList.toggle('btn-danger', saved.length > 0);
+      bulkDeleteBtn.classList.toggle('btn-outline-danger', saved.length === 0);
+    }
+    if (clearSelectedBtn) {
+      clearSelectedBtn.classList.toggle('d-none', saved.length === 0);
+    }
+    if (selectAllUsers) {
+      const checkedOnPage = all.filter(c => c.checked).length;
+      selectAllUsers.checked = all.length > 0 && checkedOnPage === all.length;
+    }
+    if (bulkDeleteInputs) {
+      bulkDeleteInputs.innerHTML = '';
+      saved.forEach(id => {
+        const inp = document.createElement('input');
+        inp.type = 'hidden';
+        inp.name = 'userIds';
+        inp.value = id;
+        bulkDeleteInputs.appendChild(inp);
+      });
+    }
+  }
+
+  if (selectAllUsers) {
+    selectAllUsers.addEventListener('change', function() {
+      const savedSet = new Set(getSavedIds());
+      getUserChecks().forEach(c => {
+        if (selectAllUsers.checked) savedSet.add(c.value);
+        else savedSet.delete(c.value);
+      });
+      saveIds(Array.from(savedSet));
+      renderSelectionUI();
+    });
+  }
+
+  document.addEventListener('change', function(e) {
+    if (e.target && e.target.classList.contains('user-select-check')) {
+      const savedSet = new Set(getSavedIds());
+      if (e.target.checked) savedSet.add(e.target.value);
+      else savedSet.delete(e.target.value);
+      saveIds(Array.from(savedSet));
+      renderSelectionUI();
+    }
+  });
+
+  if (clearSelectedBtn) {
+    clearSelectedBtn.addEventListener('click', function() {
+      sessionStorage.removeItem(STORAGE_KEY);
+      renderSelectionUI();
+    });
+  }
+
+  renderSelectionUI();
+
   // Toggle statistics section
   const toggleStatsBtn = document.getElementById('toggleStats');
   const statsSection = document.getElementById('statsSection');
