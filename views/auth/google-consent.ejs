@@ -8,12 +8,12 @@
   }
 
   .rapira-consent-shell {
-    max-width: 520px;
+    max-width: 560px;
     width: 100%;
     background: #fffaf5;
     border: 1px solid rgba(139, 30, 30, 0.16);
     border-radius: 24px;
-    padding: 2.4rem 2.2rem;
+    padding: 2.2rem 2rem;
     box-shadow: 0 20px 48px rgba(31, 25, 24, 0.08);
     color: #1f1918;
   }
@@ -54,7 +54,7 @@
     border: 1px solid rgba(139, 30, 30, 0.14);
     border-radius: 14px;
     padding: 0.85rem 1rem;
-    margin: 1.25rem 0;
+    margin: 1.15rem 0;
   }
 
   .rapira-consent-avatar {
@@ -71,12 +71,64 @@
     flex-shrink: 0;
   }
 
-  .rapira-consent-box {
+  .rapira-dpdp-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .rapira-dpdp-scroll {
+    max-height: 190px;
+    overflow-y: auto;
     background: #ffffff;
     border: 1px solid rgba(139, 30, 30, 0.18);
     border-radius: 14px;
     padding: 1rem 1.1rem;
-    margin-bottom: 1.35rem;
+    margin-bottom: 0.65rem;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: #4a3d39;
+  }
+
+  .rapira-dpdp-scroll h6 {
+    color: #1f1918;
+    font-weight: 700;
+    font-size: 0.88rem;
+    margin-top: 0.75rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .rapira-dpdp-scroll h6:first-child {
+    margin-top: 0;
+  }
+
+  .rapira-scroll-hint {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #8b1e1e;
+    margin-bottom: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .rapira-scroll-hint.is-done {
+    color: #065f46;
+  }
+
+  .rapira-consent-box {
+    background: #ffffff;
+    border: 1px solid rgba(139, 30, 30, 0.18);
+    border-radius: 14px;
+    padding: 0.95rem 1.1rem;
+    margin-bottom: 1.25rem;
+    transition: opacity 0.2s ease;
+  }
+
+  .rapira-consent-box.is-locked {
+    opacity: 0.62;
   }
 
   .rapira-consent-box .form-check-input {
@@ -86,6 +138,10 @@
     border: 1.5px solid rgba(139, 30, 30, 0.45);
     background-color: #fffaf5;
     cursor: pointer;
+  }
+
+  .rapira-consent-box .form-check-input:disabled {
+    cursor: not-allowed;
   }
 
   .rapira-consent-box .form-check-input:checked {
@@ -107,12 +163,17 @@
     border-radius: 12px;
     padding: 0.82rem 1.25rem;
     cursor: pointer;
-    transition: background-color 0.18s ease, transform 0.15s ease;
+    transition: background-color 0.18s ease, transform 0.15s ease, opacity 0.15s ease;
   }
 
-  .rapira-consent-submit:hover {
+  .rapira-consent-submit:hover:not(:disabled) {
     background: #721616;
     transform: translateY(-1px);
+  }
+
+  .rapira-consent-submit:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
   }
 
   .rapira-consent-cancel {
@@ -147,7 +208,7 @@
 
     <h1 class="rapira-consent-title">One Last <span>Step</span></h1>
     <p class="small mb-0" style="color: #5c4f4b;">
-      Confirm your account details and accept Rapira's terms to activate your profile.
+      Review the DPDP Act Data Notice below and accept Rapira's terms to activate your account.
     </p>
 
     <div class="rapira-consent-user-pill">
@@ -163,12 +224,74 @@
       </span>
     </div>
 
+    <div class="rapira-dpdp-header">
+      <span class="small fw-bold" style="color: #1f1918;">
+        <i class="bi bi-shield-lock me-1 text-danger"></i>DPDP Act (2023) Consent Notice
+      </span>
+      <span class="badge rounded-pill" id="dpdpReadBadge" style="background: rgba(139, 30, 30, 0.1); color: #8b1e1e;">
+        Scroll to read
+      </span>
+    </div>
+
+    <div class="rapira-dpdp-scroll" id="dpdpScrollBox" tabindex="0">
+      <h6>Notice Under Section 5 of the Digital Personal Data Protection Act, 2023 (DPDP Act, India)</h6>
+      <p class="mb-2">
+        <strong>Data Fiduciary:</strong> Rapira ("Platform", operating at rapira.in). This notice is provided to you
+        ("Data Principal") in accordance with Section 5(1) and Section 6 of the Digital Personal Data Protection Act,
+        2023 (No. 22 of 2023) enacted by the Parliament of India.
+      </p>
+
+      <h6>1. Itemized Personal Data Collected (Section 5(1)(i))</h6>
+      <ul class="ps-3 mb-2">
+        <li><strong>Identity &amp; Account Data:</strong> Full name, verified email address, Google account identifier, and profile photograph.</li>
+        <li><strong>Profile &amp; Role Data:</strong> Optional city, age, bio, social links, and — if you apply as an Artist, Producer, Distributor, Venue Owner, or Cover Art Designer — application details and government ID proof uploaded for verification.</li>
+        <li><strong>Transaction &amp; Order Data:</strong> Concert ticket bookings, merchandise orders, creative orders, and Razorpay order/payment/refund reference IDs (Rapira does not store your raw card/UPI PINs).</li>
+        <li><strong>Security &amp; Session Data:</strong> Session identifiers and activity timestamps strictly for authentication, anti-fraud, and platform safety.</li>
+      </ul>
+
+      <h6>2. Specified Purpose of Processing (Section 5(1)(i) &amp; Section 6(1))</h6>
+      <p class="mb-2">
+        Your personal data is processed strictly for: (a) creating and authenticating your Rapira account; (b) issuing
+        concert QR tickets, merchandise deliveries, and creative service orders; (c) processing payments and refunds
+        via Razorpay; (d) verifying creator/partner applications; and (e) sending essential transactional emails and
+        enforcing platform safety.
+      </p>
+
+      <h6>3. Manner of Exercising Your Rights (Sections 6(4), 11, 12, 13 &amp; 14)</h6>
+      <ul class="ps-3 mb-2">
+        <li><strong>Right to Withdraw Consent (Sec. 6(4)):</strong> You may withdraw your consent at any time with the same ease by disconnecting Google or deleting your account from <strong>Profile → Delete Account</strong>. Withdrawal does not affect processing done prior to withdrawal.</li>
+        <li><strong>Right to Access Information (Sec. 11):</strong> You may view a summary of your personal data, orders, tickets, and refund status directly in your Profile/Dashboard or request details via our Contact page.</li>
+        <li><strong>Right to Correction &amp; Erasure (Sec. 12):</strong> You may update your profile details anytime via <strong>Profile → Edit Profile</strong>, and request complete erasure via <strong>Profile → Delete Account</strong> (subject to statutory retention for tax/financial records).</li>
+        <li><strong>Right of Grievance Redressal (Sec. 13):</strong> For any privacy complaint or data request, contact our Grievance Officer via <a href="/contact" target="_blank" style="color: #8b1e1e; font-weight: 600;">/contact</a>. If unresolved, you have the right to approach the <strong>Data Protection Board of India</strong>.</li>
+        <li><strong>Right to Nominate (Sec. 14):</strong> You may nominate an individual to exercise your rights under the DPDP Act in the event of death or incapacity by contacting our Grievance Officer.</li>
+      </ul>
+
+      <h6>4. Age &amp; Children's Data (Section 9)</h6>
+      <p class="mb-2">
+        By consenting, you confirm that you are 18 years of age or older, or that you are registering with the
+        verifiable consent of your parent or lawful guardian as required under Section 9 of the DPDP Act, 2023.
+      </p>
+
+      <h6>5. Duties of Data Principal (Section 15) &amp; Retention</h6>
+      <p class="mb-0">
+        Under Section 15 of the DPDP Act, you agree to provide authentic information, not impersonate another person,
+        and not file false or frivolous grievances. Data is processed using trusted infrastructure providers (MongoDB,
+        Cloudinary, Razorpay, Google OAuth, Brevo) and retained only as long as your account is active or as mandated
+        under applicable Indian laws. Full details: <a href="/privacy-policy" target="_blank" style="color: #8b1e1e; font-weight: 600;">Privacy Policy</a> &amp; <a href="/terms-of-service" target="_blank" style="color: #8b1e1e; font-weight: 600;">Terms of Service</a>.
+      </p>
+    </div>
+
+    <div class="rapira-scroll-hint" id="dpdpScrollHint">
+      <i class="bi bi-arrow-down-circle"></i>
+      <span>Please scroll to the bottom of the DPDP Act notice to unlock the checkbox.</span>
+    </div>
+
     <form action="/auth/google/consent" method="POST">
-      <div class="rapira-consent-box">
+      <div class="rapira-consent-box is-locked" id="dpdpConsentBox">
         <div class="form-check d-flex align-items-start gap-2 m-0">
-          <input class="form-check-input flex-shrink-0" type="checkbox" id="acceptTerms" name="acceptTerms" required>
+          <input class="form-check-input flex-shrink-0" type="checkbox" id="acceptTerms" name="acceptTerms" required disabled>
           <label class="form-check-label small" for="acceptTerms" style="color: #1f1918; line-height: 1.5; cursor: pointer;">
-            I agree to Rapira's
+            I have read the DPDP Act (2023) notice and agree to Rapira's
             <a href="/terms-of-service" target="_blank" style="color: #8b1e1e; font-weight: 700;">Terms of Service</a>
             and
             <a href="/privacy-policy" target="_blank" style="color: #8b1e1e; font-weight: 700;">Privacy Policy</a>.
@@ -176,14 +299,51 @@
         </div>
       </div>
 
-      <button type="submit" class="rapira-consent-submit">
+      <button type="submit" class="rapira-consent-submit" id="dpdpSubmitBtn" disabled>
         <span>Agree &amp; Complete Sign Up</span>
         <i class="bi bi-arrow-right"></i>
       </button>
 
-      <a href="/auth/login" class="rapira-consent-cancel">
+      <a href="/auth/google/cancel" class="rapira-consent-cancel">
         Cancel &amp; Return to Login
       </a>
     </form>
   </div>
 </div>
+
+<script>
+  (function () {
+    const scrollBox = document.getElementById('dpdpScrollBox');
+    const checkbox = document.getElementById('acceptTerms');
+    const consentBox = document.getElementById('dpdpConsentBox');
+    const submitBtn = document.getElementById('dpdpSubmitBtn');
+    const hint = document.getElementById('dpdpScrollHint');
+    const badge = document.getElementById('dpdpReadBadge');
+
+    if (!scrollBox || !checkbox) return;
+
+    function unlockIfScrolled() {
+      const atBottom = scrollBox.scrollTop + scrollBox.clientHeight >= scrollBox.scrollHeight - 10;
+      const noScrollNeeded = scrollBox.scrollHeight <= scrollBox.clientHeight + 2;
+      if (atBottom || noScrollNeeded) {
+        checkbox.disabled = false;
+        consentBox.classList.remove('is-locked');
+        if (hint) {
+          hint.classList.add('is-done');
+          hint.innerHTML = '<i class="bi bi-check-circle-fill"></i><span>Thank you! You can now check the box and complete sign up.</span>';
+        }
+        if (badge) {
+          badge.textContent = 'Read';
+          badge.style.background = 'rgba(16, 185, 129, 0.14)';
+          badge.style.color = '#065f46';
+        }
+      }
+    }
+
+    scrollBox.addEventListener('scroll', unlockIfScrolled);
+    checkbox.addEventListener('change', () => {
+      submitBtn.disabled = !checkbox.checked;
+    });
+    unlockIfScrolled();
+  })();
+</script>

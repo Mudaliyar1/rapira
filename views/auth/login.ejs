@@ -42,6 +42,18 @@
         <p class="rapira-auth-subtitle">Sign in to your Rapira account</p>
       </div>
 
+      <a href="/auth/google" class="btn w-100 d-flex align-items-center justify-content-center gap-2 mb-3"
+         style="background: #ffffff; color: #1f1918; border: 1px solid rgba(31, 25, 24, 0.2); border-radius: 10px; padding: 0.68rem 1rem; font-weight: 600;">
+        <i class="bi bi-google text-danger"></i>
+        <span>Continue with Google</span>
+      </a>
+
+      <div class="d-flex align-items-center my-3 gap-2">
+        <hr class="flex-grow-1 m-0" style="border-color: rgba(139, 30, 30, 0.2);">
+        <span class="small" style="color: #7c6f6a;">OR SIGN IN WITH EMAIL</span>
+        <hr class="flex-grow-1 m-0" style="border-color: rgba(139, 30, 30, 0.2);">
+      </div>
+
       <form action="/auth/login" method="POST">
         <!-- Email Field -->
         <div class="rapira-auth-field">
@@ -75,18 +87,6 @@
 
         <!-- Submit Button -->
         <button type="submit" class="rapira-auth-btn-primary">Sign In</button>
-
-        <div class="d-flex align-items-center my-3 gap-2">
-          <hr class="flex-grow-1 m-0" style="border-color: rgba(139, 30, 30, 0.2);">
-          <span class="small" style="color: #7c6f6a;">OR</span>
-          <hr class="flex-grow-1 m-0" style="border-color: rgba(139, 30, 30, 0.2);">
-        </div>
-
-        <a href="/auth/google" class="btn w-100 d-flex align-items-center justify-content-center gap-2 mb-3"
-           style="background: #ffffff; color: #1f1918; border: 1px solid rgba(31, 25, 24, 0.2); border-radius: 10px; padding: 0.65rem 1rem; font-weight: 600;">
-          <i class="bi bi-google text-danger"></i>
-          <span>Continue with Google</span>
-        </a>
 
         <!-- Footer Link -->
         <p class="rapira-auth-footer-text">

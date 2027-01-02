@@ -57,6 +57,16 @@
           </ul>
           
           <form action="/users/delete-account" method="POST" class="mt-3">
+            <% if (user.createdViaGoogle) { %>
+            <div class="mb-3">
+              <label for="confirmEmail" class="form-label fw-semibold">
+                <i class="bi bi-google me-1"></i> Enter your Google email (<%= user.email %>) to confirm:
+              </label>
+              <input type="email" class="form-control" id="confirmEmail" name="confirmEmail"
+                     placeholder="Type <%= user.email %> to confirm" required>
+              <small class="form-text text-muted">Since you signed up with Google, type your account email address to confirm deletion.</small>
+            </div>
+            <% } else { %>
             <div class="mb-3">
               <label for="password" class="form-label fw-semibold">
                 <i class="bi bi-lock me-1"></i> Enter your password to confirm:
@@ -70,6 +80,7 @@
               </div>
               <small class="form-text text-muted">For security, you must enter your current password to delete your account.</small>
             </div>
+            <% } %>
 
             <div class="form-check mb-3">
               <input class="form-check-input" type="checkbox" value="yes" id="confirmDelete" name="confirmDelete" required>

@@ -788,6 +788,9 @@ router.get('/google', (req, res) => {
     prompt: 'select_account',
     state
   });
+  if (mode === 'connect' && req.session.user && req.session.user.email) {
+    params.set('login_hint', req.session.user.email);
+  }
 
   req.session.save((err) => {
     if (err) {
@@ -862,6 +865,11 @@ router.get('/google/callback', async (req, res) => {
         return res.redirect('/auth/login');
       }
 
+      if (googleEmail !== (currentUser.email || '').toLowerCase().trim()) {
+        req.flash('error', `Email mismatch: you can only connect the Google account matching your Rapira email (${currentUser.email}). You selected ${googleEmail}.`);
+        return res.redirect('/users/profile');
+      }
+
       currentUser.googleId = googleId;
       currentUser.googleEmail = googleEmail;
       currentUser.isVerified = true;
@@ -896,23 +904,13 @@ router.get('/google/callback', async (req, res) => {
       return completeGoogleLoginSession(req, res, user, 'Welcome back! Signed in with Google.');
     }
 
-    // Brand-new Google Sign-Up: create user (pending Terms & Conditions consent)
-    const crypto = require('crypto');
-    const newUser = new User({
-      name: googleName,
-      email: googleEmail,
-      password: crypto.randomBytes(32).toString('hex'),
-      role: 'user',
-      isVerified: true,
+    // Brand-new Google Sign-Up: keep profile in session only (do NOT create DB user until consent!)
+    req.session.pendingGoogleSignup = {
       googleId,
-      googleEmail,
-      createdViaGoogle: true,
-      termsAccepted: false,
-      profileImage: profile.picture || null
-    });
-    await newUser.save();
-
-    req.session.pendingGoogleUserId = String(newUser._id);
+      email: googleEmail,
+      name: googleName,
+      picture: profile.picture || null
+    };
     return req.session.save(() => res.redirect('/auth/google/consent'));
   } catch (err) {
     console.error('Google OAuth callback error:', err.response?.data || err.message);
@@ -924,6 +922,15 @@ router.get('/google/callback', async (req, res) => {
 // First-time Google Sign-Up Terms & Conditions Consent Page
 router.get('/google/consent', async (req, res) => {
   try {
+    const pendingSignup = req.session.pendingGoogleSignup;
+    if (pendingSignup) {
+      return res.render('auth/google-consent', {
+        title: 'Accept Terms & Conditions - Rapira',
+        googleUser: { name: pendingSignup.name, email: pendingSignup.email },
+        layout: 'layouts/main'
+      });
+    }
+
     const userId = req.session.pendingGoogleUserId;
     if (!userId) {
       return res.redirect('/auth/login');
@@ -946,17 +953,50 @@ router.get('/google/consent', async (req, res) => {
 
 router.post('/google/consent', async (req, res) => {
   try {
+    const pendingSignup = req.session.pendingGoogleSignup;
     const userId = req.session.pendingGoogleUserId;
-    if (!userId) {
+
+    if (!pendingSignup && !userId) {
       req.flash('error', 'Google sign-up session expired. Please sign in again.');
       return res.redirect('/auth/login');
     }
     if (req.body.acceptTerms !== 'on') {
-      req.flash('error', 'You must agree to the Terms of Service and Privacy Policy to continue.');
+      req.flash('error', 'You must agree to the DPDP Act Notice, Terms of Service, and Privacy Policy to continue.');
       return res.redirect('/auth/google/consent');
     }
 
-    const user = await User.findById(userId);
+    let user;
+    if (pendingSignup) {
+      // Re-check in case user was created in the meantime
+      user = await User.findOne({ $or: [{ googleId: pendingSignup.googleId }, { email: pendingSignup.email }] });
+      if (!user) {
+        const crypto = require('crypto');
+        user = new User({
+          name: pendingSignup.name,
+          email: pendingSignup.email,
+          password: crypto.randomBytes(32).toString('hex'),
+          role: 'user',
+          isVerified: true,
+          googleId: pendingSignup.googleId,
+          googleEmail: pendingSignup.email,
+          createdViaGoogle: true,
+          termsAccepted: true,
+          termsAcceptedAt: new Date(),
+          profileImage: pendingSignup.picture || null
+        });
+        await user.save();
+      } else {
+        user.googleId = user.googleId || pendingSignup.googleId;
+        user.googleEmail = user.googleEmail || pendingSignup.email;
+        user.termsAccepted = true;
+        user.termsAcceptedAt = new Date();
+        await user.save();
+      }
+      delete req.session.pendingGoogleSignup;
+      return completeGoogleLoginSession(req, res, user, 'Welcome to Rapira! Your account is ready.');
+    }
+
+    user = await User.findById(userId);
     if (!user) {
       delete req.session.pendingGoogleUserId;
       req.flash('error', 'Account not found.');
@@ -974,6 +1014,13 @@ router.post('/google/consent', async (req, res) => {
     req.flash('error', 'Failed to complete sign-up.');
     return res.redirect('/auth/login');
   }
+});
+
+router.get('/google/cancel', (req, res) => {
+  delete req.session.pendingGoogleSignup;
+  delete req.session.pendingGoogleUserId;
+  req.flash('info', 'Google sign-up was cancelled. No account was created.');
+  res.redirect('/auth/login');
 });
 
 // Disconnect Google Account from Profile

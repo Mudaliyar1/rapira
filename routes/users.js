@@ -593,17 +593,25 @@ router.post('/delete-account', isLoggedIn, async (req, res) => {
       return res.redirect('/users/profile');
     }
 
-    // Verify password before deletion
-    const { password } = req.body;
-    if (!password) {
-      req.flash('error', 'Password is required to delete your account.');
-      return res.redirect('/users/confirm-delete-account');
-    }
+    // Verify Google email (for Google sign-up users) or password (for email/password users)
+    if (user.createdViaGoogle) {
+      const confirmEmail = (req.body.confirmEmail || '').trim().toLowerCase();
+      if (!confirmEmail || confirmEmail !== (user.email || '').trim().toLowerCase()) {
+        req.flash('error', 'Please enter your exact Google email address to confirm account deletion.');
+        return res.redirect('/users/confirm-delete-account');
+      }
+    } else {
+      const { password } = req.body;
+      if (!password) {
+        req.flash('error', 'Password is required to delete your account.');
+        return res.redirect('/users/confirm-delete-account');
+      }
 
-    const isPasswordValid = await user.comparePassword(password);
-    if (!isPasswordValid) {
-      req.flash('error', 'Incorrect password. Account deletion cancelled.');
-      return res.redirect('/users/confirm-delete-account');
+      const isPasswordValid = await user.comparePassword(password);
+      if (!isPasswordValid) {
+        req.flash('error', 'Incorrect password. Account deletion cancelled.');
+        return res.redirect('/users/confirm-delete-account');
+      }
     }
 
     let artistData = null;
